@@ -80,6 +80,13 @@
 - لا يحتاج الإذن `geckoViewAddons` لأنه لا يستخدم native messaging بعد.
 - اختبار قواعد الحجب: `node tools/blocker_test.js` (يعمل في CI).
 
+## حالة البناء
+
+آخر بناء ناجح على GitHub Actions: commit `e5f7935` — مهام CI الثلاث خضراء:
+- `Scaffold consistency` + `Dependency audit` + حاجب الإعلانات
+- `Build & test`: **21 اختبار وحدة** + `assembleDebug` + `assembleRelease` (R8)
+- الإصدار `v0.9.0` يحمل APKs مقسّمة حسب المعمارية (ABI splits).
+
 ## بناء أول مرة (خطوة بخطوة)
 
 ```bash

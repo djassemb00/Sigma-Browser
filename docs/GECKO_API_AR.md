@@ -1,5 +1,8 @@
 # جرد واجهات GeckoView المستخدمة
 
+> ✅ **تم التحقق بالبناء الفعلي** (GeckoView `150.0.20260415192539`, commit `e5f7935`).
+> ما يلي يعكس ما نجح فعليًا، وليس تقديرًا.
+
 الهدف: إذا فشل `./gradlew assembleDebug` بسبب عدم تطابق API، فإن هذا الملف يحدّد **أين** تبدأ. كل صف يشير إلى الاستخدام الفعلي في الكود، مع احتمال المخاطرة (لم يُصرَّف المشروع في بيئة التطوير لغياب JDK/Android SDK).
 
 الإصدار المثبّت: `150.0.20260415192539` — انظر `gradle/libs.versions.toml`.
@@ -29,7 +32,7 @@
 | `ProgressDelegate.onPageStart/onPageStop/onProgress/onSecurityChange` | العنوان، التحميل، القفل |
 | `NavigationDelegate.onCanGoBack/onCanGoForward` | أزرار الرجوع/التقدّم |
 | `ContentDelegate.onTitleChange/onCloseRequest` | العنوان وإغلاق `window.close()` |
-| `ContentDelegate.onExternalResponse(session, WebResponseInfo)` | التحميلات (قد يكون مُهمَلًا `deprecated` — تحذير لا خطأ) |
+| `ContentDelegate.onExternalResponse(session, WebResponse)` | التحميلات (الاسم/النوع من ترويسات `webresponseinfo-*`) |
 | `PermissionDelegate.onContentPermissionRequest` | أذونات المواقع |
 
 ## 4. أذونات المواقع
@@ -44,7 +47,18 @@
 - `WebResponseInfo.uri/filename/contentType` — موجودة في الإصدارات الحديثة؛ `contentLength` غير مستخدم.
 - `DownloadManager` من نظام أندرويد (ليس GeckoView).
 
-## 6. وضع سطح المكتب
+## 6. أخطاء واجهة واجهناها وأُصلحت
+
+| الخطأ | الصواب |
+|---|---|
+| `onContentPermissionRequest(session, permission, callback)` | `onContentPermissionRequest(session, perm): GeckoResult<Int>` مع `ContentPermission.VALUE_ALLOW/VALUE_DENY` |
+| `ContentPermission.permission` كـ String | هو **int** (`PERMISSION_GEOLOCATION` …) |
+| `onProgress` | `onProgressChange` |
+| `GeckoSession.WebResponseInfo` | `org.mozilla.geckoview.WebResponse` |
+| `GeckoView.setSession(null)` | `releaseSession()` |
+| `GeckoSessionSettingsSettings` | خطأ استيراد مكرر — لا تُكرر الاستيرادات |
+
+## 7. وضع سطح المكتب
 
 - `session.settings.userAgentMode` (خاصية Kotlin من `setUserAgentMode/getUserAgentMode`).
 - `GeckoSessionSettings.USER_AGENT_MODE_DESKTOP` و`USER_AGENT_MODE_MOBILE`.

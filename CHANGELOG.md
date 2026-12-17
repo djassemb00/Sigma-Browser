@@ -86,3 +86,16 @@
 - `keystore.properties.example` كنموذج.
 - خطوة CI تبني `:app:assembleRelease` لاكتشاف مشاكل R8 مبكرًا.
 - [`docs/RELEASE_AR.md`](docs/RELEASE_AR.md): التوقيع، R8، وقائمة Google Play (targetSdk 36، Data safety، الاختبار المغلق).
+
+## أول بناء ناجح (CI — commit e5f7935)
+### أُصلح (ظهرت فقط عند التصريف الحقيقي)
+- **أذونات المواقع**: ترحيل إلى واجهة GeckoView الحالية — `onContentPermissionRequest` يعيد `GeckoResult<Int>`، و`ContentPermission.permission` من نوع `int`، مع إكمال النتيجة لاحقًا عند قرار المستخدم.
+- **التقدّم**: `onProgress` → `onProgressChange`.
+- **التحميلات**: `GeckoSession.WebResponseInfo` → `WebResponse`، وقراءة `webresponseinfo-filename` / `webresponseinfo-contenttype` من الترويسات.
+- **العرض**: `setSession(null)` ممنوع → `releaseSession()` مع null-safety.
+- **استيرادات**: حذف استيراد `GeckoSession` مكرر وإصلاح `GeckoSessionSettingsSettings`.
+- **UrlParser**: لم يعد يعتبر `localhost:8080` أو `example.com:8443` مخططًا (كان اختبار الوحدة يكشفه).
+- **الاعتماديات**: إضافة `compose.foundation` الصريحة إلى `:app`.
+### أُضيف
+- تقسيم APK حسب المعمارية (arm64-v8a / armeabi-v7a / x86_64).
+- CI يرفع APK إلى GitHub Releases عند التشغيل اليدوي.

@@ -6,7 +6,19 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 ## الحالة | Status
 
-🚧 **نسخة v0.9.0** — متصفح يعمل محليًا بميزات MVP الأساسية، ولم يُوقَّع/يُنشر بعد.
+🚧 **نسخة v0.9.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8).
+
+## التثبيت (بناء تجريبي)
+
+نزّل APK من [الإصدار v0.9.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.9.0):
+
+| الملف | الأجهزة |
+|---|---|
+| `app-arm64-v8a-release.apk` | معظم الهواتف الحديثة (موصى به) |
+| `app-armeabi-v7a-release.apk` | أجهزة 32-بت |
+| `app-x86_64-release.apk` | المحاكيات |
+
+الملفات موقّعة بمفتاح CI للتجربة فقط — ليست للنشر على Google Play (انظر [`docs/RELEASE_AR.md`](docs/RELEASE_AR.md)).
 
 **يعمل الآن:**
 - Gradle متعدد الوحدات: `:app` · `:core:designsystem` · `:core:data` · `:core:engine` · `:feature:browser` · `:feature:library` · `:feature:settings`
