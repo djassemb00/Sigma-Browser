@@ -54,4 +54,21 @@
     <string name="browser_dismiss">إغلاق</string>
     <string name="browser_search_in">ابحث في %1$s</string>
     <string name="browser_home">الصفحة الرئيسية</string>
+    <string name="browser_brand_name">سيغما</string>
+    <string name="browser_brand_subtitle">متصفح عربي يحترم خصوصيتك</string>
+    <string name="browser_home_greeting">إلى أين الآن؟</string>
+    <string name="browser_privacy_pill">محمي</string>
+    <string name="browser_search_via">البحث عبر %1$s</string>
+    <string name="browser_search_switch_hint">اضغط على اسم المحرك لتغييره</string>
+    <string name="browser_speed_dial">مواقعك السريعة</string>
+    <string name="browser_privacy_note">سجلّك ومفضّلتك على هذا الجهاز فقط</string>
+    <string name="browser_engine_change">تغيير محرك البحث</string>
+    <string name="browser_quick_x">X</string>
+    <string name="browser_quick_reddit">Reddit</string>
+    <string name="browser_quick_stackoverflow">Stack Overflow</string>
+    <string name="browser_quick_maps">الخرائط</string>
+    <string name="browser_section_tools">أدوات</string>
+    <string name="browser_section_library">المكتبة</string>
+    <string name="browser_tabs_count">التبويبات · %1$d</string>
+    <string name="browser_menu_private_hint">بلا سجل ولا كوكيز محفوظة</string>
 </resources>

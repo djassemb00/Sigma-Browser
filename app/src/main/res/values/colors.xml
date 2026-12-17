@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="sigma_window_light">#FAFDFB</color>
-    <color name="sigma_window_dark">#0E1513</color>
+    <color name="sigma_window_light">#F4F8F6</color>
+    <color name="sigma_window_dark">#0D1513</color>
     <color name="ic_launcher_background">#006B5F</color>
 </resources>

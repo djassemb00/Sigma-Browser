@@ -1,7 +1,11 @@
 package app.sigma.feature.browser
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,29 +16,40 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.sigma.designsystem.theme.SigmaThemeColors
+import app.sigma.designsystem.theme.SiteAvatar
 
+/**
+ * Tabs overview.
+ *
+ * Cards, not a list: a tab is a place, and a grid makes two or three open pages
+ * scannable at a glance — the pattern every mainstream mobile browser settled
+ * on. The active tab is outlined instead of filled, so colour keeps meaning
+ * "brand", not "selected".
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TabsSheet(
@@ -46,9 +61,13 @@ fun TabsSheet(
     onCloseAll: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val colors = MaterialTheme.colorScheme
+    val palette = SigmaThemeColors
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = colors.background,
     ) {
         Column(
             modifier = Modifier
@@ -59,44 +78,81 @@ fun TabsSheet(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(R.string.browser_tabs),
+                    text = stringResource(R.string.browser_tabs_count, tabs.size),
                     style = MaterialTheme.typography.titleLarge,
+                    color = colors.onBackground,
                 )
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = onCloseAll) {
                     Icon(
                         imageVector = Icons.Default.Delete,
                         contentDescription = stringResource(R.string.browser_close_all),
+                        modifier = Modifier.size(20.dp),
+                        tint = colors.onSurfaceVariant,
                     )
-                }
-                TextButton(onClick = { onNewTab(true) }) {
-                    Icon(
-                        imageVector = Icons.Default.Lock,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.browser_private_tab))
-                }
-                TextButton(onClick = { onNewTab(false) }) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.browser_new_tab))
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Surface(
+                    onClick = { onNewTab(false) },
+                    shape = RoundedCornerShape(50),
+                    color = colors.primary,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(17.dp),
+                            tint = colors.onPrimary,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.browser_new_tab),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.onPrimary,
+                        )
+                    }
+                }
+                Surface(
+                    onClick = { onNewTab(true) },
+                    shape = RoundedCornerShape(50),
+                    color = palette.chipSurface,
+                    border = BorderStroke(1.dp, palette.cardBorder),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Lock,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = palette.privateAccent,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.browser_private_tab),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = palette.privateAccent,
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
 
             tabs.chunked(2).forEach { rowTabs ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     rowTabs.forEach { tab ->
                         TabCard(
@@ -113,7 +169,7 @@ fun TabsSheet(
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(28.dp))
         }
     }
 }
@@ -126,48 +182,89 @@ private fun TabCard(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    val colors = MaterialTheme.colorScheme
+    val palette = SigmaThemeColors
+    val shape = RoundedCornerShape(20.dp)
+
+    Surface(
         modifier = modifier
-            .height(112.dp)
+            .height(116.dp)
+            .clip(shape)
+            .then(
+                if (isActive) {
+                    Modifier.border(2.dp, colors.primary, shape)
+                } else {
+                    Modifier.border(BorderStroke(1.dp, palette.cardBorder), shape)
+                },
+            )
             .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isActive) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
-            },
-        ),
+        shape = shape,
+        color = if (isActive) {
+            colors.primaryContainer.copy(alpha = 0.45f)
+        } else {
+            palette.cardSurface
+        },
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (tab.isPrivate) {
-                    Icon(
-                        imageVector = Icons.Default.Lock,
-                        contentDescription = stringResource(R.string.browser_private_tab),
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Spacer(Modifier.width(4.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(palette.privateAccent.copy(alpha = 0.15f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Lock,
+                            contentDescription = stringResource(R.string.browser_private_tab),
+                            modifier = Modifier.size(15.dp),
+                            tint = palette.privateAccent,
+                        )
+                    }
+                } else if (tab.url.isNotBlank()) {
+                    SiteAvatar(url = tab.url, size = 30.dp, cornerRadius = 10.dp)
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(palette.chipSurface),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp),
+                            tint = colors.onSurfaceVariant,
+                        )
+                    }
                 }
-                Text(
-                    text = tab.displayTitle.ifBlank { stringResource(R.string.browser_untitled) },
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(onClick = onClose, modifier = Modifier.size(24.dp)) {
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = onClose, modifier = Modifier.size(26.dp)) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = stringResource(R.string.browser_close_tab),
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(15.dp),
+                        tint = colors.onSurfaceVariant,
                     )
                 }
             }
-            Spacer(Modifier.height(4.dp))
+
+            Spacer(Modifier.height(10.dp))
+
+            Text(
+                text = tab.displayTitle.ifBlank { stringResource(R.string.browser_untitled) },
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.weight(1f))
             Text(
                 text = tab.host,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

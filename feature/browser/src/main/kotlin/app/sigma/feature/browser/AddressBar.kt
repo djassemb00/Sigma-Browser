@@ -1,5 +1,6 @@
 package app.sigma.feature.browser
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -43,10 +44,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.sigma.designsystem.theme.SigmaThemeColors
+import app.sigma.designsystem.theme.SiteAvatar
 
 /**
- * Unified address + search bar. It reflects the active tab and submits through
- * [onSubmit]; URL/search normalisation lives in the ViewModel, not here.
+ * Unified address + search bar.
+ *
+ * Reads as a page identity (site initial, lock, progress) rather than a text
+ * box, which is what makes a browser feel trustworthy: the user can tell where
+ * they are before reading a single character of the URL.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -65,17 +71,18 @@ fun AddressBar(
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val colors = MaterialTheme.colorScheme
+    val palette = SigmaThemeColors
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp,
+        color = palette.barSurface,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 6.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -84,54 +91,64 @@ fun AddressBar(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp),
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                        .height(46.dp),
+                    shape = RoundedCornerShape(23.dp),
+                    color = palette.chipSurface,
+                    border = BorderStroke(1.dp, palette.cardBorder),
                 ) {
-                    BasicTextField(
-                        value = text,
-                        onValueChange = onTextChange,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            color = MaterialTheme.colorScheme.onSurface,
-                        ),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Uri,
-                            imeAction = ImeAction.Go,
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onGo = {
-                                onSubmit()
-                                keyboard?.hide()
-                                focusManager.clearFocus()
-                            },
-                        ),
-                        decorationBox = { innerTextField ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = if (isSecure) Icons.Default.Lock else Icons.Default.Search,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Row(
+                        modifier = Modifier.padding(start = 12.dp, end = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (text.startsWith("http")) {
+                            SiteAvatar(
+                                url = text,
+                                size = 22.dp,
+                                cornerRadius = 8.dp,
+                                textStyle = MaterialTheme.typography.labelSmall,
+                            )
+                        } else {
+                            Icon(
+                                imageVector = if (isSecure) Icons.Default.Lock else Icons.Default.Search,
+                                contentDescription = null,
+                                modifier = Modifier.size(17.dp),
+                                tint = if (isSecure) colors.primary else colors.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(Modifier.width(9.dp))
+                        Box(modifier = Modifier.weight(1f)) {
+                            if (text.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.browser_address_hint),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
-                                Spacer(Modifier.width(8.dp))
-                                Box(Modifier.weight(1f)) {
-                                    if (text.isEmpty()) {
-                                        Text(
-                                            text = stringResource(R.string.browser_address_hint),
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                    innerTextField()
-                                }
                             }
-                        },
-                    )
+                            BasicTextField(
+                                value = text,
+                                onValueChange = onTextChange,
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                    color = colors.onSurface,
+                                ),
+                                cursorBrush = SolidColor(colors.primary),
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Uri,
+                                    imeAction = ImeAction.Go,
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onGo = {
+                                        onSubmit()
+                                        keyboard?.hide()
+                                        focusManager.clearFocus()
+                                    },
+                                ),
+                            )
+                        }
+                    }
                 }
 
                 IconButton(onClick = onToggleBookmark, enabled = text.isNotBlank()) {
@@ -144,11 +161,8 @@ fun AddressBar(
                                 R.string.browser_bookmark_add
                             },
                         ),
-                        tint = if (isBookmarked) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                        modifier = Modifier.size(21.dp),
+                        tint = if (isBookmarked) colors.primary else colors.onSurfaceVariant,
                     )
                 }
 
@@ -158,34 +172,46 @@ fun AddressBar(
                         contentDescription = stringResource(
                             if (isLoading) R.string.browser_stop else R.string.browser_reload,
                         ),
+                        modifier = Modifier.size(20.dp),
+                        tint = colors.onSurfaceVariant,
                     )
                 }
             }
 
             if (suggestions.isNotEmpty()) {
-                Column(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                    suggestions.forEach { suggestion ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onSuggestionClick(suggestion) }
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = suggestion,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    color = palette.cardSurface,
+                    border = BorderStroke(1.dp, palette.cardBorder),
+                    shadowElevation = 6.dp,
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        suggestions.forEach { suggestion ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onSuggestionClick(suggestion) }
+                                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                SiteAvatar(
+                                    url = suggestion,
+                                    size = 26.dp,
+                                    cornerRadius = 9.dp,
+                                    textStyle = MaterialTheme.typography.labelSmall,
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    text = suggestion,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                 }
@@ -195,10 +221,11 @@ fun AddressBar(
                 LinearProgressIndicator(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 4.dp)
-                        .height(2.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = Color.Transparent,
+                        .padding(top = 6.dp)
+                        .height(3.dp)
+                        .clip(RoundedCornerShape(50)),
+                    color = colors.primary,
+                    trackColor = palette.chipSurface,
                 )
             }
         }

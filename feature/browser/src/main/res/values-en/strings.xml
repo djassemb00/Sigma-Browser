@@ -54,4 +54,21 @@
     <string name="browser_dismiss">Dismiss</string>
     <string name="browser_search_in">Search with %1$s</string>
     <string name="browser_home">Home</string>
+    <string name="browser_brand_name">Sigma</string>
+    <string name="browser_brand_subtitle">An Arabic-first private browser</string>
+    <string name="browser_home_greeting">Where to?</string>
+    <string name="browser_privacy_pill">Protected</string>
+    <string name="browser_search_via">Searching with %1$s</string>
+    <string name="browser_search_switch_hint">Tap the engine name to switch</string>
+    <string name="browser_speed_dial">Your shortcuts</string>
+    <string name="browser_privacy_note">History and bookmarks stay on this device</string>
+    <string name="browser_engine_change">Change search engine</string>
+    <string name="browser_quick_x">X</string>
+    <string name="browser_quick_reddit">Reddit</string>
+    <string name="browser_quick_stackoverflow">Stack Overflow</string>
+    <string name="browser_quick_maps">Maps</string>
+    <string name="browser_section_tools">Tools</string>
+    <string name="browser_section_library">Library</string>
+    <string name="browser_tabs_count">Tabs · %1$d</string>
+    <string name="browser_menu_private_hint">No history, no saved cookies</string>
 </resources>

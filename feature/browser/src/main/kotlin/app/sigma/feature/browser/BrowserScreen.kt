@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -47,6 +49,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.widget.Toast
+import app.sigma.designsystem.theme.SigmaThemeColors
 import app.sigma.engine.PermissionRequest
 import app.sigma.engine.SitePermission
 import app.sigma.data.SearchEngine
@@ -431,54 +434,95 @@ private fun BrowserBottomBar(
     onOpenTabs: () -> Unit,
     onOpenMenu: () -> Unit,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp,
-    ) {
+    val colors = MaterialTheme.colorScheme
+    val palette = SigmaThemeColors
+
+    Surface(color = palette.barSurface) {
         Column {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            HorizontalDivider(color = palette.cardBorder.copy(alpha = 0.7f))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .height(56.dp)
-                    .padding(horizontal = 8.dp),
+                    .height(58.dp)
+                    .padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                IconButton(onClick = onBack, enabled = canGoBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.browser_back),
-                    )
+                BarAction(
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.browser_back),
+                    enabled = canGoBack,
+                    onClick = onBack,
+                )
+                BarAction(
+                    icon = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = stringResource(R.string.browser_forward),
+                    enabled = canGoForward,
+                    onClick = onForward,
+                )
+                BarAction(
+                    icon = Icons.Default.Home,
+                    contentDescription = stringResource(R.string.browser_home),
+                    enabled = !isOnHome,
+                    onClick = onHome,
+                )
+
+                // Tab counter, the way desktop-class browsers show it: the
+                // number itself is the button.
+                Surface(
+                    onClick = onOpenTabs,
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (tabCount > 1) colors.primaryContainer else palette.chipSurface,
+                    border = BorderStroke(
+                        1.dp,
+                        if (tabCount > 1) colors.primary.copy(alpha = 0.35f) else palette.cardBorder,
+                    ),
+                ) {
+                    Box(
+                        modifier = Modifier.size(width = 40.dp, height = 32.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = tabCount.toString(),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = if (tabCount > 1) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                        )
+                    }
                 }
-                IconButton(onClick = onForward, enabled = canGoForward) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = stringResource(R.string.browser_forward),
-                    )
-                }
-                IconButton(onClick = onHome, enabled = !isOnHome) {
-                    Icon(
-                        imageVector = Icons.Default.Home,
-                        contentDescription = stringResource(R.string.browser_home),
-                    )
-                }
-                TextButton(onClick = onOpenTabs) {
-                    Icon(
-                        imageVector = Icons.Default.List,
-                        contentDescription = stringResource(R.string.browser_open_tabs),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(text = tabCount.toString())
-                }
-                IconButton(onClick = onOpenMenu) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = stringResource(R.string.browser_menu),
-                    )
-                }
+
+                BarAction(
+                    icon = Icons.Default.MoreVert,
+                    contentDescription = stringResource(R.string.browser_menu),
+                    enabled = true,
+                    onClick = onOpenMenu,
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun BarAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(44.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(22.dp),
+            tint = if (enabled) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+            },
+        )
     }
 }
