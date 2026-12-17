@@ -6,13 +6,18 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the debug APK to (e.g. v0.9.0)"
+        required: false
+        default: "" 
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   scaffold-check:
@@ -83,6 +88,18 @@ jobs:
       - name: Lint (non-blocking)
         continue-on-error: true
         run: ./gradlew lintDebug --stacktrace
+
+      - name: Attach debug APK to release
+        if: github.event_name == 'workflow_dispatch' && inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --title "Sigma Browser $TAG" \
+              --notes "Debug build from GitHub Actions ($GITHUB_SHA)." --target "$GITHUB_SHA"
+          fi
+          gh release upload "$TAG" app/build/outputs/apk/debug/*.apk --clobber
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
