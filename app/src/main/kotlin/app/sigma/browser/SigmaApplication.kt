@@ -11,17 +11,18 @@ import app.sigma.data.SqliteHistoryRepository
 import app.sigma.data.SqliteTabSessionRepository
 import app.sigma.data.TabSessionRepository
 import app.sigma.data.UserSettings
-import app.sigma.engine.GeckoBrowserEngine
+import app.sigma.engine.BrowserEngine
 
 /**
  * Process-wide singletons. The engine must outlive every Activity so the
- * GeckoRuntime is created once and tabs survive configuration changes.
+ * runtime is created once and tabs survive configuration changes.
  *
  * Manual DI keeps the build free of annotation processors; see docs/BUILD.md.
  */
 class SigmaApplication : Application() {
 
-    val engine: GeckoBrowserEngine by lazy { GeckoBrowserEngine(this) }
+    /** GeckoView in the "gecko" flavor, the system WebView in "lite". */
+    val engine: BrowserEngine by lazy { createBrowserEngine(this).also { it.preWarm() } }
 
     private val database: SigmaDatabase by lazy { SigmaDatabase(this) }
 

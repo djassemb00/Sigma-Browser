@@ -74,8 +74,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # Flavors turn testDebugUnitTest into per-flavor tasks; `test` runs them all.
       - name: Unit tests
-        run: bash tools/ci_gradle.sh testDebugUnitTest
+        run: bash tools/ci_gradle.sh test
 
       - name: Assemble debug APK
         run: bash tools/ci_gradle.sh assembleDebug
@@ -124,23 +125,36 @@ jobs:
         continue-on-error: true
         run: ./gradlew lintDebug --stacktrace
 
-      - name: Attach debug APK to release
+      - name: Attach release APKs to release
         if: github.event_name == 'workflow_dispatch' && inputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
         run: |
+          set -euo pipefail
           if ! gh release view "$TAG" > /dev/null 2>&1; then
             gh release create "$TAG" --title "Sigma Browser $TAG" \
-              --notes "Build from GitHub Actions ($GITHUB_SHA). Release APKs are signed with the CI debug key — fine for sideloading, not for Play." \
+              --notes "Build from GitHub Actions ($GITHUB_SHA). APKs are signed with the CI debug key — fine for sideloading, not for Play." \
               --target "$GITHUB_SHA"
           fi
-          gh release upload "$TAG" app/build/outputs/apk/release/*.apk --clobber
+          rm -rf /tmp/assets && mkdir -p /tmp/assets
+          shopt -s nullglob
+          for apk in app/build/outputs/apk/*/release/*.apk; do
+            flavor=$(basename "$(dirname "$(dirname "$apk")")")
+            base=$(basename "$apk" .apk)     # app-lite-arm64-v8a-release
+            base=${base#app-}                # lite-arm64-v8a-release
+            base=${base%-release}            # lite-arm64-v8a
+            base=${base#"$flavor"-}          # arm64-v8a (empty when not split)
+            asset="sigma-$flavor${base:+-$base}.apk"
+            cp "$apk" "/tmp/assets/$asset"
+          done
+          ls -lh /tmp/assets
+          gh release upload "$TAG" /tmp/assets/*.apk --clobber
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: sigma-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/*/debug/*.apk
           if-no-files-found: warn
           retention-days: 14

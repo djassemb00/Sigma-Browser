@@ -265,7 +265,10 @@ for module in sorted({p for p in ROOT.glob("*/src/main/res/values-en")}):
 MODULES = {
     "app.sigma.browser": "app",
     "app.sigma.data": "core/data",
-    "app.sigma.engine": "core/engine",
+    # The WebView package must win over "app.sigma.engine" (dict order matters).
+    "app.sigma.engine.webview": "core/engine-webview",
+    # The engine contract moved here; concrete engines live in their own modules.
+    "app.sigma.engine": "core/engine-api",
     "app.sigma.designsystem": "core/designsystem",
     "app.sigma.feature.browser": "feature/browser",
     "app.sigma.feature.library": "feature/library",

@@ -47,7 +47,9 @@ class MainActivity : ComponentActivity() {
             SigmaTheme(darkTheme = darkTheme) {
                 SigmaApp(
                     browserViewModel = browserViewModel,
-                    engine = sigmaApp.engine,
+                    viewport = { tabId, modifier ->
+                        EngineViewport(sigmaApp.engine, tabId, modifier)
+                    },
                     historyRepository = sigmaApp.historyRepository,
                     bookmarkRepository = sigmaApp.bookmarkRepository,
                     collectionRepository = sigmaApp.collectionRepository,

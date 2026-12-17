@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lite build label: tells the two installs apart on the home screen. -->
+    <string name="app_name">سيغما لايت</string>
+</resources>

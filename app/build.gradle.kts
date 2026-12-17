@@ -35,8 +35,22 @@ android {
         applicationId = "app.sigma.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.12.0"
+        versionCode = 13
+        versionName = "0.13.0"
+    }
+
+    // Two engines, one codebase. "gecko" bundles GeckoView (privacy, ad blocker,
+    // per-tab isolation, ~85 MB). "lite" uses the system WebView (~8 MB).
+    flavorDimensions += "engine"
+    productFlavors {
+        create("gecko") {
+            dimension = "engine"
+        }
+        create("lite") {
+            dimension = "engine"
+            applicationIdSuffix = ".lite"
+            versionNameSuffix = "-lite"
+        }
     }
 
     signingConfigs {
@@ -113,10 +127,14 @@ kotlin {
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
-    implementation(project(":core:engine"))
+    implementation(project(":core:engine-api"))
     implementation(project(":feature:browser"))
     implementation(project(":feature:library"))
     implementation(project(":feature:settings"))
+
+    // Exactly one engine lands in each APK; both satisfy the same contract.
+    "geckoImplementation"(project(":core:engine"))
+    "liteImplementation"(project(":core:engine-webview"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

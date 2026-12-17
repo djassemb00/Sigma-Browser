@@ -128,3 +128,18 @@
 - `versionCode 12` / `versionName 0.12.0`.
 ### ملاحظة
 - الحجم المتبقي (~90 ميغابايت) هو محرك GeckoView نفسه: `libxul.so` + `omni.ja` (JavaScript للمتصفح، WebRender، فكّ الترميز، الحاجب). لا يمكن تقليصه من جهة التطبيق؛ البديل الوحيد هو نسخة «lite» مبنية على WebView النظامي وحجمها أقل من 10 ميغابايت لكن بلا عزل GeckoView ولا الحاجب المدمج.
+
+## 0.13.0 — نسخة Lite بمحرك WebView
+### أُضيف
+- **نكهتان (flavors) من نفس الكود**:
+  - `gecko`: محرك GeckoView الكامل (~85 ميغابايت) — خصوصية، حاجب إعلانات، عزل لكل تبويب.
+  - `lite`: محرك WebView النظامي (~8 ميغابايت متوقع) — يُثبّت بجانب النسخة الكاملة باسم «سيغما لايت» (`app.sigma.browser.lite`).
+- وحدة `:core:engine-api`: عقد المحرك (`BrowserEngine`, `TabListener`, `UrlParser`, `PermissionRequest`) بلا أي اعتماد على GeckoView.
+- وحدة `:core:engine-webview`: `WebViewBrowserEngine` + `WebViewViewport` — تبويب/WebView لكل تبويب، تحميلات عبر `DownloadManager`، إذن الموقع عبر نافذة الموافقة نفسها، والكاميرا/الميكروفون مرفوضة كما في Gecko.
+### تغيّر
+- `BrowserScreen`/`BrowserRoute` لم تعُد تعرف محركًا معيّنًا: تستقبل `viewport` كـ slot، ويختار `:app` التنفيذ حسب النكهة (`app/src/gecko`, `app/src/lite`).
+- CI: تشغيل الاختبارات عبر `test` (لكل نكهة)، ورفع الأصول بأسماء `sigma-gecko-<abi>.apk` و`sigma-lite-<abi>.apk`.
+- `versionCode 13` / `versionName 0.13.0` (`0.13.0-lite` للنسخة الخفيفة).
+### قيود معروفة في Lite
+- التصفح الخاص تقريبي: لا يوجد وعاء كوكيز منفصل في WebView؛ يُمنع كوكيز الطرف الثالث ويُمسح الكاش عند الإغلاق فقط.
+- لا يوجد حاجب إعلانات مدمج ولا عزل عمليات Gecko.

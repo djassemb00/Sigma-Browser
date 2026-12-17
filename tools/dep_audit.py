@@ -18,6 +18,8 @@ MODULES = {
     "core:designsystem": ROOT / "core/designsystem",
     "core:data": ROOT / "core/data",
     "core:engine": ROOT / "core/engine",
+    "core:engine-api": ROOT / "core/engine-api",
+    "core:engine-webview": ROOT / "core/engine-webview",
     "feature:browser": ROOT / "feature/browser",
     "feature:library": ROOT / "feature/library",
     "feature:settings": ROOT / "feature/settings",

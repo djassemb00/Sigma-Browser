@@ -33,7 +33,8 @@ kotlin {
 dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:data"))
-    implementation(project(":core:engine"))
+    // Only the engine contract: the concrete engine is injected by :app per flavor.
+    implementation(project(":core:engine-api"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

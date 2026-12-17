@@ -47,11 +47,9 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.widget.Toast
-import app.sigma.engine.BrowserViewport
 import app.sigma.engine.PermissionRequest
 import app.sigma.engine.SitePermission
 import app.sigma.data.SearchEngine
-import app.sigma.engine.GeckoBrowserEngine
 
 /**
  * Entry point used by :app. Back handling and navigation callbacks live here;
@@ -60,7 +58,6 @@ import app.sigma.engine.GeckoBrowserEngine
 @Composable
 fun BrowserRoute(
     viewModel: BrowserViewModel,
-    engine: GeckoBrowserEngine,
     onOpenHistory: () -> Unit,
     onOpenBookmarks: () -> Unit,
     onOpenCollectionsList: () -> Unit,
@@ -68,6 +65,7 @@ fun BrowserRoute(
     engines: List<SearchEngine>,
     searchEngine: SearchEngine,
     onSelectSearchEngine: (SearchEngine) -> Unit,
+    viewport: @Composable (tabId: String?, modifier: Modifier) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -116,7 +114,7 @@ fun BrowserRoute(
 
     BrowserScreen(
         state = state,
-        engine = engine,
+        viewport = viewport,
         modifier = modifier,
         onAddressChange = viewModel::onAddressTextChanged,
         onNavigate = viewModel::navigate,
@@ -161,7 +159,7 @@ fun BrowserRoute(
 @Composable
 fun BrowserScreen(
     state: BrowserUiState,
-    engine: GeckoBrowserEngine,
+    viewport: @Composable (tabId: String?, modifier: Modifier) -> Unit,
     onAddressChange: (String) -> Unit,
     onNavigate: (String) -> Unit,
     onReloadOrStop: () -> Unit,
@@ -282,11 +280,7 @@ fun BrowserScreen(
             // The error screen is Compose content too, so the view is dropped
             // while it is shown.
             if (state.hasActiveContent && state.loadErrorUrl == null) {
-                BrowserViewport(
-                    engine = engine,
-                    tabId = state.activeTabId,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                viewport(state.activeTabId, Modifier.fillMaxSize())
             }
 
             if (state.isHomeVisible) {
