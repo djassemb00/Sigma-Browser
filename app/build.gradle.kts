@@ -35,8 +35,8 @@ android {
         applicationId = "app.sigma.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.11.0"
+        versionCode = 12
+        versionName = "0.12.0"
     }
 
     signingConfigs {
@@ -94,6 +94,13 @@ android {
         resources.excludes += setOf(
             "/META-INF/{AL2.0,LGPL2.1}",
         )
+        // GeckoView stores ~130 MB of native code (libxul.so). The Android
+        // default keeps .so files uncompressed, which made the download 180 MB.
+        // Legacy packaging compresses them (~2x smaller APK) at the cost of
+        // unpacking at install time — the right trade-off for a sideload build.
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 }
 
