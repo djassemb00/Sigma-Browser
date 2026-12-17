@@ -15,4 +15,7 @@
     <string name="library_back">Back</string>
     <string name="library_delete">Delete</string>
     <string name="library_open">Open</string>
+    <string name="library_collections">Collections</string>
+    <string name="library_empty_collections">No collections yet. Save a page from the browser menu.</string>
+    <string name="library_collection_count">%1$d items</string>
 </resources>

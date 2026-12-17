@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.sigma.data.BookmarkRepository
+import app.sigma.data.CollectionNames
+import app.sigma.data.CollectionRepository
 import app.sigma.data.HistoryRepository
 import app.sigma.data.SavedTab
 import app.sigma.data.TabSessionRepository
@@ -27,6 +29,7 @@ class BrowserViewModel(
     private val historyRepository: HistoryRepository,
     private val bookmarkRepository: BookmarkRepository,
     private val tabSessionRepository: TabSessionRepository,
+    private val collectionRepository: CollectionRepository,
     private val settings: UserSettings,
 ) : ViewModel() {
 
@@ -307,6 +310,64 @@ class BrowserViewModel(
         _state.update { it.copy(loadErrorUrl = null) }
     }
 
+    fun openCollectionsDialog() {
+        _state.update {
+            it.copy(isCollectionsDialogVisible = true, isMenuVisible = false, newCollectionName = "")
+        }
+        loadCollections()
+    }
+
+    fun dismissCollectionsDialog() {
+        _state.update { it.copy(isCollectionsDialogVisible = false) }
+    }
+
+    fun onNewCollectionNameChanged(name: String) {
+        _state.update { it.copy(newCollectionName = name) }
+    }
+
+    fun saveActivePageToCollection(collectionId: String) {
+        val tab = _state.value.activeTab ?: return
+        // Private pages must never leak into persistent storage.
+        if (tab.url.isBlank() || tab.isPrivate) return
+        viewModelScope.launch {
+            collectionRepository.addItem(collectionId, tab.url, tab.displayTitle)
+            val name = _state.value.collections.firstOrNull { it.id == collectionId }?.name.orEmpty()
+            _state.update {
+                it.copy(isCollectionsDialogVisible = false, savedToCollection = name)
+            }
+        }
+    }
+
+    fun createCollectionAndSave() {
+        val name = CollectionNames.normalize(_state.value.newCollectionName) ?: return
+        val tab = _state.value.activeTab ?: return
+        if (tab.isPrivate) return
+        viewModelScope.launch {
+            val id = collectionRepository.create(name)
+            if (tab.url.isNotBlank()) {
+                collectionRepository.addItem(id, tab.url, tab.displayTitle)
+            }
+            _state.update {
+                it.copy(
+                    isCollectionsDialogVisible = false,
+                    newCollectionName = "",
+                    savedToCollection = name,
+                )
+            }
+        }
+    }
+
+    fun dismissSavedNotice() {
+        _state.update { it.copy(savedToCollection = null) }
+    }
+
+    private fun loadCollections() {
+        viewModelScope.launch {
+            val all = runCatching { collectionRepository.collections() }.getOrDefault(emptyList())
+            _state.update { it.copy(collections = all) }
+        }
+    }
+
     fun toggleDesktopMode() {
         val tab = _state.value.activeTab ?: return
         val enabled = !tab.isDesktopMode
@@ -410,6 +471,7 @@ class BrowserViewModel(
             historyRepository: HistoryRepository,
             bookmarkRepository: BookmarkRepository,
             tabSessionRepository: TabSessionRepository,
+            collectionRepository: CollectionRepository,
             settings: UserSettings,
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -418,6 +480,7 @@ class BrowserViewModel(
                     historyRepository = historyRepository,
                     bookmarkRepository = bookmarkRepository,
                     tabSessionRepository = tabSessionRepository,
+                    collectionRepository = collectionRepository,
                     settings = settings,
                 )
             }

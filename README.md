@@ -6,7 +6,7 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 ## الحالة | Status
 
-🚧 **نسخة v0.7.0** — متصفح يعمل محليًا بميزات MVP الأساسية، ولم يُوقَّع/يُنشر بعد.
+🚧 **نسخة v0.8.0** — متصفح يعمل محليًا بميزات MVP الأساسية، ولم يُوقَّع/يُنشر بعد.
 
 **يعمل الآن:**
 - Gradle متعدد الوحدات: `:app` · `:core:designsystem` · `:core:data` · `:core:engine` · `:feature:browser` · `:feature:library` · `:feature:settings`
@@ -26,9 +26,10 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 - **وضع سطح المكتب** لكل تبويب (تبديل فوري UA + إعادة تحميل)
 - **معالجة فشل التحميل**: تنبيه مع «إعادة المحاولة» (والإيقاف اليدوي لا يُعدّ خطأً)
 - **نسخ الرابط** من قائمة المتصفح
+- **المجموعات**: احفظ الصفحة في مجموعة من القائمة، وتصفّح المجموعات من تبويب في المكتبة (التبويبات الخاصة لا تُحفظ)
 - **إعدادات محرك البحث**: DuckDuckGo · Google · Bing · Startpage · Brave · Ecosia
 - واجهة Compose: شريط عنوان موحّد بنجمة المفضلة، صفحة بداية عربية، تبويبات، قائمة
-- `UrlParser` + `SearchEngine` + `ThemeMode` + `PermissionMapper` + `BookmarkBackup` مع 22 اختبار وحدة
+- `UrlParser` + `SearchEngine` + `ThemeMode` + `PermissionMapper` + `BookmarkBackup` مع 24 اختبار وحدة
 - فتح روابط `http/https` من تطبيقات أخرى
 - CI: فحص بنية + اختبارات + بناء APK
 
@@ -49,7 +50,7 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 ```
 app/                     التطبيق، التنقل، Activity، نقطة تجميع التبعيات
 core/designsystem/       الثيم، الألوان، الخطوط العربية
-core/data/               SQLite (السجل/المفضلة) + إعدادات محرك البحث
+core/data/               SQLite (السجل/المفضلة/الجلسة/المجموعات) + إعدادات محرك البحث
 core/engine/             واجهة المحرك + GeckoView + UrlParser + حاجب الإعلانات
 feature/browser/         شاشة التصفح، التبويبات، القائمة، الصفحة الرئيسية
 feature/library/         شاشات السجل والمفضلة

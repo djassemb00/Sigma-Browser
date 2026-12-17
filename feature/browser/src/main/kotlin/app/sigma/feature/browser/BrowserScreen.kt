@@ -59,6 +59,7 @@ fun BrowserRoute(
     engine: GeckoBrowserEngine,
     onOpenHistory: () -> Unit,
     onOpenBookmarks: () -> Unit,
+    onOpenCollectionsList: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -129,6 +130,13 @@ fun BrowserRoute(
         onShare = shareCurrentUrl,
         onCopyLink = copyCurrentUrl,
         onOpenDownloads = openDownloads,
+        onOpenCollections = viewModel::openCollectionsDialog,
+        onOpenCollectionsList = onOpenCollectionsList,
+        onSaveToCollection = viewModel::saveActivePageToCollection,
+        onCreateCollection = viewModel::createCollectionAndSave,
+        onNewCollectionName = viewModel::onNewCollectionNameChanged,
+        onDismissCollections = viewModel::dismissCollectionsDialog,
+        onDismissSavedNotice = viewModel::dismissSavedNotice,
         onCloseAll = viewModel::closeAllTabs,
         onReopenClosedTab = viewModel::reopenClosedTab,
         onDismissClosedTab = viewModel::dismissClosedTab,
@@ -158,10 +166,17 @@ fun BrowserScreen(
     onCloseTab: (String) -> Unit,
     onOpenHistory: () -> Unit,
     onOpenBookmarks: () -> Unit,
+    onOpenCollectionsList: () -> Unit,
     onOpenSettings: () -> Unit,
     onShare: () -> Unit,
     onCopyLink: () -> Unit,
     onOpenDownloads: () -> Unit,
+    onOpenCollections: () -> Unit,
+    onSaveToCollection: (String) -> Unit,
+    onCreateCollection: () -> Unit,
+    onNewCollectionName: (String) -> Unit,
+    onDismissCollections: () -> Unit,
+    onDismissSavedNotice: () -> Unit,
     onCloseAll: () -> Unit,
     onReopenClosedTab: () -> Unit,
     onDismissClosedTab: () -> Unit,
@@ -188,6 +203,22 @@ fun BrowserScreen(
         } else {
             onDismissClosedTab()
         }
+    }
+
+    val savedToCollection = state.savedToCollection
+    val savedMessage = if (savedToCollection != null) {
+        stringResource(R.string.browser_saved_to_collection, savedToCollection)
+    } else {
+        ""
+    }
+
+    LaunchedEffect(savedToCollection) {
+        if (savedToCollection == null) return@LaunchedEffect
+        snackbarHostState.showSnackbar(
+            message = savedMessage,
+            duration = SnackbarDuration.Short,
+        )
+        onDismissSavedNotice()
     }
 
     LaunchedEffect(state.loadErrorUrl) {
@@ -273,6 +304,17 @@ fun BrowserScreen(
         PermissionDialog(request = request, onDecision = onPermissionDecision)
     }
 
+    if (state.isCollectionsDialogVisible) {
+        CollectionsDialog(
+            collections = state.collections,
+            newCollectionName = state.newCollectionName,
+            onNameChange = onNewCollectionName,
+            onSaveExisting = onSaveToCollection,
+            onCreateAndSave = onCreateCollection,
+            onDismiss = onDismissCollections,
+        )
+    }
+
     if (state.isMenuVisible) {
         BrowserMenu(
             onDismiss = onDismissMenu,
@@ -290,6 +332,11 @@ fun BrowserScreen(
                 onDismissMenu()
                 onCopyLink()
             },
+            onOpenCollections = {
+                onDismissMenu()
+                onOpenCollections()
+            },
+            canSaveToCollection = activeTab?.isPrivate != true,
             onShare = {
                 onDismissMenu()
                 onShare()
@@ -301,6 +348,10 @@ fun BrowserScreen(
             onOpenBookmarks = {
                 onDismissMenu()
                 onOpenBookmarks()
+            },
+            onOpenCollectionsList = {
+                onDismissMenu()
+                onOpenCollectionsList()
             },
             onOpenSettings = {
                 onDismissMenu()

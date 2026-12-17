@@ -1,5 +1,6 @@
 package app.sigma.feature.browser
 
+import app.sigma.data.Collection
 import app.sigma.data.HistoryEntry
 import app.sigma.engine.PermissionRequest
 
@@ -16,6 +17,10 @@ data class BrowserUiState(
     val closedTab: ClosedTab? = null,
     val recentHistory: List<HistoryEntry> = emptyList(),
     val loadErrorUrl: String? = null,
+    val isCollectionsDialogVisible: Boolean = false,
+    val collections: List<Collection> = emptyList(),
+    val newCollectionName: String = "",
+    val savedToCollection: String? = null,
 ) {
     val activeTab: BrowserTabUi?
         get() = tabs.firstOrNull { it.id == activeTabId }

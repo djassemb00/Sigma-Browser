@@ -44,12 +44,16 @@ class SigmaDatabase(context: Context) : SQLiteOpenHelper(
         db.execSQL("CREATE INDEX idx_bookmarks_created ON bookmarks(created_at DESC)")
 
         createSavedTabs(db)
+        createCollections(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         // Migrations are additive; browsing data is never dropped here.
         if (oldVersion < 2) {
             createSavedTabs(db)
+        }
+        if (oldVersion < 3) {
+            createCollections(db)
         }
     }
 
@@ -66,8 +70,35 @@ class SigmaDatabase(context: Context) : SQLiteOpenHelper(
         )
     }
 
+    private fun createCollections(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE collections (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE collection_items (
+                id TEXT PRIMARY KEY,
+                collection_id TEXT NOT NULL,
+                url TEXT NOT NULL,
+                title TEXT NOT NULL,
+                added_at INTEGER NOT NULL,
+                UNIQUE(collection_id, url)
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            "CREATE INDEX idx_collection_items ON collection_items(collection_id, added_at DESC)",
+        )
+    }
+
     companion object {
         const val DATABASE_NAME = "sigma.db"
-        const val DATABASE_VERSION = 2
+        const val DATABASE_VERSION = 3
     }
 }

@@ -12,7 +12,7 @@
     <string name="settings_clear_confirm">مسح</string>
     <string name="settings_cancel">إلغاء</string>
     <string name="settings_about">حول التطبيق</string>
-    <string name="settings_version">الإصدار 0.7.0</string>
+    <string name="settings_version">الإصدار 0.8.0</string>
     <string name="settings_about_body">سيغما متصفح عربي مبني على محرك GeckoView. لا يجمع بيانات التصفح، ويحجب الإعلانات والمتتبعات على الجهاز.</string>
     <string name="settings_history_cleared">تم مسح السجل</string>
     <string name="settings_bookmarks_cleared">تم مسح المفضلة</string>

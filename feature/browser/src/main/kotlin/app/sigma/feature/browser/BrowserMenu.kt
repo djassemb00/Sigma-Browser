@@ -1,6 +1,8 @@
 package app.sigma.feature.browser
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,10 +38,13 @@ fun BrowserMenu(
     isDesktopMode: Boolean,
     onToggleDesktopMode: () -> Unit,
     onOpenDownloads: () -> Unit,
+    onOpenCollections: () -> Unit,
+    canSaveToCollection: Boolean,
     onCopyLink: () -> Unit,
     onShare: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenBookmarks: () -> Unit,
+    onOpenCollectionsList: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     ModalBottomSheet(
@@ -49,6 +54,7 @@ fun BrowserMenu(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(bottom = 16.dp),
         ) {
@@ -56,6 +62,11 @@ fun BrowserMenu(
                 icon = Icons.Default.Lock,
                 label = stringResource(R.string.browser_new_private_tab),
                 onClick = onNewPrivateTab,
+            )
+            MenuRow(
+                icon = Icons.Default.Star,
+                label = stringResource(R.string.browser_collections),
+                onClick = onOpenCollectionsList,
             )
             MenuRow(
                 icon = Icons.Default.Settings,
@@ -69,6 +80,13 @@ fun BrowserMenu(
                 label = stringResource(R.string.browser_downloads),
                 onClick = onOpenDownloads,
             )
+            if (canSaveToCollection) {
+                MenuRow(
+                    icon = Icons.Default.Star,
+                    label = stringResource(R.string.browser_save_to_collection),
+                    onClick = onOpenCollections,
+                )
+            }
             MenuRow(
                 icon = Icons.Default.List,
                 label = stringResource(R.string.browser_copy_link),
@@ -88,6 +106,11 @@ fun BrowserMenu(
                 icon = Icons.Default.Star,
                 label = stringResource(R.string.browser_bookmarks),
                 onClick = onOpenBookmarks,
+            )
+            MenuRow(
+                icon = Icons.Default.Star,
+                label = stringResource(R.string.browser_collections),
+                onClick = onOpenCollectionsList,
             )
             MenuRow(
                 icon = Icons.Default.Settings,

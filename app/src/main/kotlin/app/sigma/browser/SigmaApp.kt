@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.sigma.data.BookmarkRepository
+import app.sigma.data.CollectionRepository
 import app.sigma.data.HistoryRepository
 import app.sigma.data.UserSettings
 import app.sigma.engine.GeckoBrowserEngine
@@ -15,7 +16,7 @@ import app.sigma.feature.library.LibraryRoute
 import app.sigma.feature.library.LibraryTab
 import app.sigma.feature.settings.SettingsRoute
 
-private enum class AppDestination { BROWSER, HISTORY, BOOKMARKS, SETTINGS }
+private enum class AppDestination { BROWSER, HISTORY, BOOKMARKS, COLLECTIONS, SETTINGS }
 
 /**
  * Minimal state-based navigation: three destinations plus the browser. The
@@ -28,6 +29,7 @@ fun SigmaApp(
     engine: GeckoBrowserEngine,
     historyRepository: HistoryRepository,
     bookmarkRepository: BookmarkRepository,
+    collectionRepository: CollectionRepository,
     settings: UserSettings,
 ) {
     var destinationName by rememberSaveable { mutableStateOf(AppDestination.BROWSER.name) }
@@ -39,16 +41,21 @@ fun SigmaApp(
             engine = engine,
             onOpenHistory = { destinationName = AppDestination.HISTORY.name },
             onOpenBookmarks = { destinationName = AppDestination.BOOKMARKS.name },
+            onOpenCollectionsList = { destinationName = AppDestination.COLLECTIONS.name },
             onOpenSettings = { destinationName = AppDestination.SETTINGS.name },
         )
 
-        AppDestination.HISTORY, AppDestination.BOOKMARKS -> LibraryRoute(
+        AppDestination.HISTORY,
+        AppDestination.BOOKMARKS,
+        AppDestination.COLLECTIONS,
+        -> LibraryRoute(
             historyRepository = historyRepository,
             bookmarkRepository = bookmarkRepository,
-            initialTab = if (destination == AppDestination.HISTORY) {
-                LibraryTab.HISTORY
-            } else {
-                LibraryTab.BOOKMARKS
+            collectionRepository = collectionRepository,
+            initialTab = when (destination) {
+                AppDestination.HISTORY -> LibraryTab.HISTORY
+                AppDestination.BOOKMARKS -> LibraryTab.BOOKMARKS
+                else -> LibraryTab.COLLECTIONS
             },
             onBack = { destinationName = AppDestination.BROWSER.name },
             onOpenUrl = { url ->

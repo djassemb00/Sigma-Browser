@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
                 historyRepository = sigmaApp.historyRepository,
                 bookmarkRepository = sigmaApp.bookmarkRepository,
                 tabSessionRepository = sigmaApp.tabSessionRepository,
+                collectionRepository = sigmaApp.collectionRepository,
                 settings = sigmaApp.settings,
             ),
         )[BrowserViewModel::class.java]
@@ -49,6 +50,7 @@ class MainActivity : ComponentActivity() {
                     engine = sigmaApp.engine,
                     historyRepository = sigmaApp.historyRepository,
                     bookmarkRepository = sigmaApp.bookmarkRepository,
+                    collectionRepository = sigmaApp.collectionRepository,
                     settings = sigmaApp.settings,
                 )
             }

@@ -43,4 +43,11 @@
     <string name="browser_link_copied">تم نسخ الرابط</string>
     <string name="browser_load_failed">تعذّر تحميل الصفحة</string>
     <string name="browser_retry">إعادة المحاولة</string>
+    <string name="browser_save_to_collection">حفظ في مجموعة</string>
+    <string name="browser_new_collection_hint">اسم مجموعة جديدة</string>
+    <string name="browser_create_and_save">إنشاء وحفظ</string>
+    <string name="browser_saved_to_collection">تم الحفظ في «%1$s»</string>
+    <string name="browser_collections_empty">لا توجد مجموعات بعد — اكتب اسمًا لإنشاء واحدة.</string>
+    <string name="browser_cancel">إلغاء</string>
+    <string name="browser_collections">المجموعات</string>
 </resources>

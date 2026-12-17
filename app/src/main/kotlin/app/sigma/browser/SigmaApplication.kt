@@ -2,9 +2,11 @@ package app.sigma.browser
 
 import android.app.Application
 import app.sigma.data.BookmarkRepository
+import app.sigma.data.CollectionRepository
 import app.sigma.data.HistoryRepository
 import app.sigma.data.SigmaDatabase
 import app.sigma.data.SqliteBookmarkRepository
+import app.sigma.data.SqliteCollectionRepository
 import app.sigma.data.SqliteHistoryRepository
 import app.sigma.data.SqliteTabSessionRepository
 import app.sigma.data.TabSessionRepository
@@ -28,6 +30,8 @@ class SigmaApplication : Application() {
     val bookmarkRepository: BookmarkRepository by lazy { SqliteBookmarkRepository(database) }
 
     val tabSessionRepository: TabSessionRepository by lazy { SqliteTabSessionRepository(database) }
+
+    val collectionRepository: CollectionRepository by lazy { SqliteCollectionRepository(database) }
 
     val settings: UserSettings by lazy { UserSettings(this) }
 }

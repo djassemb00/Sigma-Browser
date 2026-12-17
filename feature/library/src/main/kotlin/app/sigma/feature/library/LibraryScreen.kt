@@ -46,17 +46,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sigma.data.BookmarkEntry
+import app.sigma.data.Collection
+import app.sigma.data.CollectionItem
+import app.sigma.data.CollectionRepository
 import app.sigma.data.BookmarkRepository
 import app.sigma.data.HistoryEntry
 import app.sigma.data.HistoryRepository
 import kotlinx.coroutines.launch
 
-enum class LibraryTab { HISTORY, BOOKMARKS }
+enum class LibraryTab { HISTORY, BOOKMARKS, COLLECTIONS }
 
 @Composable
 fun LibraryRoute(
     historyRepository: HistoryRepository,
     bookmarkRepository: BookmarkRepository,
+    collectionRepository: CollectionRepository,
     initialTab: LibraryTab,
     onBack: () -> Unit,
     onOpenUrl: (String) -> Unit,
@@ -69,26 +73,46 @@ fun LibraryRoute(
     var bookmarks by remember { mutableStateOf<List<BookmarkEntry>>(emptyList()) }
     var reloadKey by remember { mutableIntStateOf(0) }
     var confirmClear by remember { mutableStateOf(false) }
+    var collections by remember { mutableStateOf<List<Collection>>(emptyList()) }
+    var expandedCollectionId by rememberSaveable { mutableStateOf<String?>(null) }
+    var collectionItems by remember { mutableStateOf<List<CollectionItem>>(emptyList()) }
 
     val tab = LibraryTab.valueOf(selected)
     val scope = rememberCoroutineScope()
+    val clearAction: (() -> Unit)? = if (tab == LibraryTab.COLLECTIONS) {
+        null
+    } else {
+        val action = { confirmClear = true }
+        action
+    }
 
     LaunchedEffect(tab, query, reloadKey) {
-        if (tab == LibraryTab.HISTORY) {
-            history = if (query.isBlank()) {
-                historyRepository.recent()
-            } else {
-                historyRepository.search(query)
-            }
-        } else {
-            val all = bookmarkRepository.all()
-            bookmarks = if (query.isBlank()) {
-                all
-            } else {
-                all.filter {
-                    it.title.contains(query, ignoreCase = true) ||
-                        it.url.contains(query, ignoreCase = true)
+        when (tab) {
+            LibraryTab.HISTORY -> {
+                history = if (query.isBlank()) {
+                    historyRepository.recent()
+                } else {
+                    historyRepository.search(query)
                 }
+            }
+
+            LibraryTab.BOOKMARKS -> {
+                val all = bookmarkRepository.all()
+                bookmarks = if (query.isBlank()) {
+                    all
+                } else {
+                    all.filter {
+                        it.title.contains(query, ignoreCase = true) ||
+                            it.url.contains(query, ignoreCase = true)
+                    }
+                }
+            }
+
+            LibraryTab.COLLECTIONS -> {
+                collections = collectionRepository.collections()
+                collectionItems = expandedCollectionId
+                    ?.let { id -> collectionRepository.items(id) }
+                    .orEmpty()
             }
         }
     }
@@ -103,13 +127,17 @@ fun LibraryRoute(
         ) {
             LibraryTopBar(
                 title = stringResource(
-                    if (tab == LibraryTab.HISTORY) R.string.library_history else R.string.library_bookmarks,
+                    when (tab) {
+                        LibraryTab.HISTORY -> R.string.library_history
+                        LibraryTab.BOOKMARKS -> R.string.library_bookmarks
+                        LibraryTab.COLLECTIONS -> R.string.library_collections
+                    },
                 ),
                 onBack = onBack,
-                onClear = { confirmClear = true },
+                onClear = clearAction,
             )
 
-            TabRow(selectedTabIndex = if (tab == LibraryTab.HISTORY) 0 else 1) {
+            TabRow(selectedTabIndex = LibraryTab.entries.indexOf(tab)) {
                 Tab(
                     selected = tab == LibraryTab.HISTORY,
                     onClick = { selected = LibraryTab.HISTORY.name },
@@ -120,24 +148,62 @@ fun LibraryRoute(
                     onClick = { selected = LibraryTab.BOOKMARKS.name },
                     text = { Text(stringResource(R.string.library_bookmarks)) },
                 )
+                Tab(
+                    selected = tab == LibraryTab.COLLECTIONS,
+                    onClick = { selected = LibraryTab.COLLECTIONS.name },
+                    text = { Text(stringResource(R.string.library_collections)) },
+                )
             }
 
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                singleLine = true,
-                placeholder = { Text(stringResource(R.string.library_search_hint)) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            )
+            if (tab != LibraryTab.COLLECTIONS) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    singleLine = true,
+                    placeholder = { Text(stringResource(R.string.library_search_hint)) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                )
+            }
 
             when {
                 tab == LibraryTab.HISTORY && history.isEmpty() ->
                     EmptyState(R.string.library_empty_history, Modifier.weight(1f).fillMaxWidth())
                 tab == LibraryTab.BOOKMARKS && bookmarks.isEmpty() ->
                     EmptyState(R.string.library_empty_bookmarks, Modifier.weight(1f).fillMaxWidth())
+                tab == LibraryTab.COLLECTIONS && collections.isEmpty() ->
+                    EmptyState(R.string.library_empty_collections, Modifier.weight(1f).fillMaxWidth())
+                tab == LibraryTab.COLLECTIONS -> CollectionsList(
+                    collections = collections,
+                    expandedId = expandedCollectionId,
+                    collectionItems = collectionItems,
+                    onToggle = { id ->
+                        if (expandedCollectionId == id) {
+                            expandedCollectionId = null
+                            collectionItems = emptyList()
+                        } else {
+                            expandedCollectionId = id
+                            scope.launch { collectionItems = collectionRepository.items(id) }
+                        }
+                    },
+                    onDeleteCollection = { id ->
+                        scope.launch {
+                            collectionRepository.delete(id)
+                            if (expandedCollectionId == id) expandedCollectionId = null
+                            reloadKey++
+                        }
+                    },
+                    onDeleteItem = { itemId ->
+                        scope.launch {
+                            collectionRepository.removeItem(itemId)
+                            reloadKey++
+                        }
+                    },
+                    onOpenUrl = onOpenUrl,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
                 tab == LibraryTab.HISTORY -> LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
                     items(history, key = { it.id }) { entry ->
                         LibraryRow(
@@ -174,7 +240,7 @@ fun LibraryRoute(
         }
     }
 
-    if (confirmClear) {
+    if (confirmClear && tab != LibraryTab.COLLECTIONS) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text(stringResource(R.string.library_clear_title)) },
@@ -219,7 +285,7 @@ fun LibraryRoute(
 private fun LibraryTopBar(
     title: String,
     onBack: () -> Unit,
-    onClear: () -> Unit,
+    onClear: (() -> Unit)?,
 ) {
     Row(
         modifier = Modifier
@@ -238,11 +304,76 @@ private fun LibraryTopBar(
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = onClear) {
-            Icon(
-                imageVector = Icons.Default.Delete,
-                contentDescription = stringResource(R.string.library_clear),
-            )
+        if (onClear != null) {
+            IconButton(onClick = onClear) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.library_clear),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CollectionsList(
+    collections: List<Collection>,
+    expandedId: String?,
+    collectionItems: List<CollectionItem>,
+    onToggle: (String) -> Unit,
+    onDeleteCollection: (String) -> Unit,
+    onDeleteItem: (String) -> Unit,
+    onOpenUrl: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(modifier = modifier) {
+        collections.forEach { collection ->
+            item(key = collection.id) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onToggle(collection.id) }
+                        .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = collection.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.library_collection_count,
+                                collection.itemCount,
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(onClick = { onDeleteCollection(collection.id) }) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.library_clear),
+                        )
+                    }
+                }
+            }
+
+            if (collection.id == expandedId) {
+                collectionItems.forEach { collectionItem ->
+                    item(key = collectionItem.id) {
+                        LibraryRow(
+                            title = collectionItem.title.ifBlank { collectionItem.url },
+                            subtitle = collectionItem.url,
+                            meta = null,
+                            onOpen = { onOpenUrl(collectionItem.url) },
+                            onDelete = { onDeleteItem(collectionItem.id) },
+                        )
+                    }
+                }
+            }
         }
     }
 }
