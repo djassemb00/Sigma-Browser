@@ -188,8 +188,6 @@ fun BrowserScreen(
     val activeTab = state.activeTab
     val snackbarHostState = remember { SnackbarHostState() }
     val undoLabel = stringResource(R.string.browser_undo)
-    val retryLabel = stringResource(R.string.browser_retry)
-    val loadFailedMessage = stringResource(R.string.browser_load_failed)
 
     LaunchedEffect(state.closedTab) {
         val closed = state.closedTab ?: return@LaunchedEffect
@@ -219,20 +217,6 @@ fun BrowserScreen(
             duration = SnackbarDuration.Short,
         )
         onDismissSavedNotice()
-    }
-
-    LaunchedEffect(state.loadErrorUrl) {
-        if (state.loadErrorUrl == null) return@LaunchedEffect
-        val result = snackbarHostState.showSnackbar(
-            message = loadFailedMessage,
-            actionLabel = retryLabel,
-            duration = SnackbarDuration.Long,
-        )
-        if (result == SnackbarResult.ActionPerformed) {
-            onRetryLoad()
-        } else {
-            onDismissLoadError()
-        }
     }
 
     Scaffold(
@@ -282,6 +266,15 @@ fun BrowserScreen(
                 HomeScreen(
                     recent = state.recentHistory,
                     onNavigate = onNavigate,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            state.loadErrorUrl?.let { failedUrl ->
+                LoadErrorScreen(
+                    url = failedUrl,
+                    onRetry = onRetryLoad,
+                    onDismiss = onDismissLoadError,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

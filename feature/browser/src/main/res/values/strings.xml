@@ -41,7 +41,6 @@
     <string name="browser_mobile_site">العودة إلى موقع الجوال</string>
     <string name="browser_copy_link">نسخ الرابط</string>
     <string name="browser_link_copied">تم نسخ الرابط</string>
-    <string name="browser_load_failed">تعذّر تحميل الصفحة</string>
     <string name="browser_retry">إعادة المحاولة</string>
     <string name="browser_save_to_collection">حفظ في مجموعة</string>
     <string name="browser_new_collection_hint">اسم مجموعة جديدة</string>
@@ -50,4 +49,7 @@
     <string name="browser_collections_empty">لا توجد مجموعات بعد — اكتب اسمًا لإنشاء واحدة.</string>
     <string name="browser_cancel">إلغاء</string>
     <string name="browser_collections">المجموعات</string>
+    <string name="browser_error_title">تعذّر الوصول إلى الصفحة</string>
+    <string name="browser_error_body">تحقّق من اتصالك بالإنترنت أو من صحة العنوان، ثم أعد المحاولة.</string>
+    <string name="browser_dismiss">إغلاق</string>
 </resources>
