@@ -47,6 +47,7 @@ import android.widget.Toast
 import app.sigma.engine.BrowserViewport
 import app.sigma.engine.PermissionRequest
 import app.sigma.engine.SitePermission
+import app.sigma.data.SearchEngine
 import app.sigma.engine.GeckoBrowserEngine
 
 /**
@@ -61,6 +62,9 @@ fun BrowserRoute(
     onOpenBookmarks: () -> Unit,
     onOpenCollectionsList: () -> Unit,
     onOpenSettings: () -> Unit,
+    engines: List<SearchEngine>,
+    searchEngine: SearchEngine,
+    onSelectSearchEngine: (SearchEngine) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -127,6 +131,9 @@ fun BrowserRoute(
         onOpenHistory = onOpenHistory,
         onOpenBookmarks = onOpenBookmarks,
         onOpenSettings = onOpenSettings,
+        engines = engines,
+        searchEngine = searchEngine,
+        onSelectSearchEngine = onSelectSearchEngine,
         onShare = shareCurrentUrl,
         onCopyLink = copyCurrentUrl,
         onOpenDownloads = openDownloads,
@@ -168,6 +175,9 @@ fun BrowserScreen(
     onOpenBookmarks: () -> Unit,
     onOpenCollectionsList: () -> Unit,
     onOpenSettings: () -> Unit,
+    engines: List<SearchEngine>,
+    searchEngine: SearchEngine,
+    onSelectSearchEngine: (SearchEngine) -> Unit,
     onShare: () -> Unit,
     onCopyLink: () -> Unit,
     onOpenDownloads: () -> Unit,
@@ -265,6 +275,9 @@ fun BrowserScreen(
             if (!state.hasActiveContent) {
                 HomeScreen(
                     recent = state.recentHistory,
+                    engines = engines,
+                    selectedEngine = searchEngine,
+                    onSelectEngine = onSelectSearchEngine,
                     onNavigate = onNavigate,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -403,17 +416,19 @@ private fun BrowserBottomBar(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 3.dp,
+        tonalElevation = 2.dp,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .height(52.dp)
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly,
-        ) {
+        Column {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .height(56.dp)
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
             IconButton(onClick = onBack, enabled = canGoBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,

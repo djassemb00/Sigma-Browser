@@ -1,6 +1,7 @@
 package app.sigma.browser
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -8,6 +9,7 @@ import androidx.compose.runtime.setValue
 import app.sigma.data.BookmarkRepository
 import app.sigma.data.CollectionRepository
 import app.sigma.data.HistoryRepository
+import app.sigma.data.SearchEngine
 import app.sigma.data.UserSettings
 import app.sigma.engine.GeckoBrowserEngine
 import app.sigma.feature.browser.BrowserRoute
@@ -33,6 +35,7 @@ fun SigmaApp(
     settings: UserSettings,
 ) {
     var destinationName by rememberSaveable { mutableStateOf(AppDestination.BROWSER.name) }
+    val searchEngine by settings.searchEngine.collectAsStateWithLifecycle()
     val destination = AppDestination.valueOf(destinationName)
 
     when (destination) {
@@ -42,6 +45,9 @@ fun SigmaApp(
             onOpenHistory = { destinationName = AppDestination.HISTORY.name },
             onOpenBookmarks = { destinationName = AppDestination.BOOKMARKS.name },
             onOpenCollectionsList = { destinationName = AppDestination.COLLECTIONS.name },
+            engines = SearchEngine.entries,
+            searchEngine = searchEngine,
+            onSelectSearchEngine = settings::setSearchEngine,
             onOpenSettings = { destinationName = AppDestination.SETTINGS.name },
         )
 

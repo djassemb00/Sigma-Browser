@@ -52,4 +52,5 @@
     <string name="browser_error_title">Could not reach the page</string>
     <string name="browser_error_body">Check your connection or the address, then try again.</string>
     <string name="browser_dismiss">Dismiss</string>
+    <string name="browser_search_in">Search with %1$s</string>
 </resources>
