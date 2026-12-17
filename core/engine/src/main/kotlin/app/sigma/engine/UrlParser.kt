@@ -28,6 +28,15 @@ object UrlParser {
 
     private val IPV4 = Regex("^\\d{1,3}(?:\\.\\d{1,3}){3}(?::\\d{1,5})?(?:[/?#].*)?$")
 
+    /**
+     * True for "nothing is displayed yet": empty input and the placeholder page
+     * Gecko attaches to a fresh session. The home screen shows in that state.
+     */
+    fun isBlankPage(url: String?): Boolean {
+        val trimmed = url?.trim().orEmpty()
+        return trimmed.isEmpty() || trimmed.equals("about:blank", ignoreCase = true)
+    }
+
     /** Returns a loadable URL, or null for blank input. */
     fun normalize(
         input: String,

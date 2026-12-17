@@ -64,6 +64,7 @@ fun SettingsRoute(
     settings: UserSettings,
     historyRepository: HistoryRepository,
     bookmarkRepository: BookmarkRepository,
+    versionName: String,
     onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
@@ -233,7 +234,7 @@ fun SettingsRoute(
             SectionHeader(stringResource(R.string.settings_about))
             ActionRow(
                 icon = { Icon(Icons.Default.Info, contentDescription = null) },
-                label = stringResource(R.string.settings_version),
+                label = stringResource(R.string.settings_version, versionName),
                 onClick = {},
                 enabled = false,
             )

@@ -53,4 +53,5 @@
     <string name="browser_error_body">تحقّق من اتصالك بالإنترنت أو من صحة العنوان، ثم أعد المحاولة.</string>
     <string name="browser_dismiss">إغلاق</string>
     <string name="browser_search_in">ابحث في %1$s</string>
+    <string name="browser_home">الصفحة الرئيسية</string>
 </resources>

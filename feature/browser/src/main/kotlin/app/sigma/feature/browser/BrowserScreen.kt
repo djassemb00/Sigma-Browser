@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
@@ -107,6 +108,7 @@ fun BrowserRoute(
     BackHandler(
         enabled = !state.isTabsSheetVisible &&
             !state.isMenuVisible &&
+            !state.isHomeVisible &&
             state.activeTab?.canGoBack == true,
     ) {
         viewModel.goBack()
@@ -122,6 +124,7 @@ fun BrowserRoute(
         onToggleBookmark = viewModel::toggleBookmark,
         onBack = viewModel::goBack,
         onForward = viewModel::goForward,
+        onHome = viewModel::goHome,
         onOpenTabs = viewModel::openTabsSheet,
         onDismissTabs = viewModel::dismissTabsSheet,
         onOpenMenu = viewModel::openMenu,
@@ -165,6 +168,7 @@ fun BrowserScreen(
     onToggleBookmark: () -> Unit,
     onBack: () -> Unit,
     onForward: () -> Unit,
+    onHome: () -> Unit,
     onOpenTabs: () -> Unit,
     onDismissTabs: () -> Unit,
     onOpenMenu: () -> Unit,
@@ -236,7 +240,9 @@ fun BrowserScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            AddressBar(
+            // The home screen owns its own search field; the omnibox would
+            // only duplicate it and steal vertical space.
+            if (state.hasActiveContent) AddressBar(
                 text = state.addressText,
                 isSecure = activeTab?.isSecure == true,
                 isLoading = activeTab?.isLoading == true,
@@ -258,6 +264,8 @@ fun BrowserScreen(
                 tabCount = state.tabs.size,
                 onBack = onBack,
                 onForward = onForward,
+                onHome = onHome,
+                isOnHome = state.isHomeVisible,
                 onOpenTabs = onOpenTabs,
                 onOpenMenu = onOpenMenu,
             )
@@ -268,13 +276,20 @@ fun BrowserScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            BrowserViewport(
-                engine = engine,
-                tabId = state.activeTabId,
-                modifier = Modifier.fillMaxSize(),
-            )
+            // GeckoView is an embedded Android view: it always draws above
+            // Compose content, so it must not exist while the home screen
+            // shows — otherwise it covers the home screen completely.
+            // The error screen is Compose content too, so the view is dropped
+            // while it is shown.
+            if (state.hasActiveContent && state.loadErrorUrl == null) {
+                BrowserViewport(
+                    engine = engine,
+                    tabId = state.activeTabId,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
 
-            if (!state.hasActiveContent) {
+            if (state.isHomeVisible) {
                 HomeScreen(
                     recent = state.recentHistory,
                     engines = engines,
@@ -326,6 +341,10 @@ fun BrowserScreen(
     if (state.isMenuVisible) {
         BrowserMenu(
             onDismiss = onDismissMenu,
+            onHome = {
+                onDismissMenu()
+                onHome()
+            },
             onNewPrivateTab = { onNewTab(true) },
             isDesktopMode = activeTab?.isDesktopMode == true,
             onToggleDesktopMode = {
@@ -413,6 +432,8 @@ private fun BrowserBottomBar(
     tabCount: Int,
     onBack: () -> Unit,
     onForward: () -> Unit,
+    onHome: () -> Unit,
+    isOnHome: Boolean,
     onOpenTabs: () -> Unit,
     onOpenMenu: () -> Unit,
 ) {
@@ -441,6 +462,12 @@ private fun BrowserBottomBar(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = stringResource(R.string.browser_forward),
+                    )
+                }
+                IconButton(onClick = onHome, enabled = !isOnHome) {
+                    Icon(
+                        imageVector = Icons.Default.Home,
+                        contentDescription = stringResource(R.string.browser_home),
                     )
                 }
                 TextButton(onClick = onOpenTabs) {

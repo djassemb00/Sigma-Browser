@@ -3,8 +3,15 @@ package app.sigma.feature.browser
 import app.sigma.data.Collection
 import app.sigma.data.HistoryEntry
 import app.sigma.engine.PermissionRequest
+import app.sigma.engine.UrlParser
 
-/** Everything the browser UI needs to render, as one immutable snapshot. */
+/**
+ * Everything the browser UI needs to render, as one immutable snapshot.
+ *
+ * [isHomeVisible] is tracked explicitly rather than derived from the tab URL:
+ * Gecko reports `about:blank` for an empty session and a restored tab must not
+ * swallow the home screen.
+ */
 data class BrowserUiState(
     val tabs: List<BrowserTabUi> = emptyList(),
     val activeTabId: String? = null,
@@ -21,12 +28,18 @@ data class BrowserUiState(
     val collections: List<Collection> = emptyList(),
     val newCollectionName: String = "",
     val savedToCollection: String? = null,
+    val isHomeVisible: Boolean = true,
 ) {
     val activeTab: BrowserTabUi?
         get() = tabs.firstOrNull { it.id == activeTabId }
 
+    /**
+     * Whether real web content must be on screen. The GeckoView is an embedded
+     * Android view and always draws above Compose content, so it is only
+     * mounted when this is true — otherwise it would cover the home screen.
+     */
     val hasActiveContent: Boolean
-        get() = !activeTab?.url.isNullOrBlank()
+        get() = !isHomeVisible && !UrlParser.isBlankPage(activeTab?.url)
 }
 
 /** Last closed tab, kept only long enough to offer undo. */

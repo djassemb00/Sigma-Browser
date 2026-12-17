@@ -55,7 +55,15 @@ class BrowserViewModel(
         override fun onUrlChanged(tabId: String, url: String) {
             updateTab(tabId) { it.copy(url = url) }
             if (_state.value.activeTabId == tabId) {
-                _state.update { it.copy(addressText = url, loadErrorUrl = null) }
+                // "about:blank" means an empty session, not a page to show.
+                val blankPage = UrlParser.isBlankPage(url)
+                _state.update {
+                    it.copy(
+                        addressText = if (blankPage) "" else url,
+                        loadErrorUrl = null,
+                        isHomeVisible = blankPage,
+                    )
+                }
                 refreshBookmarkState(url)
             }
         }
@@ -88,6 +96,7 @@ class BrowserViewModel(
         override fun onLoadFailed(tabId: String) {
             val tab = _state.value.tabs.firstOrNull { it.id == tabId } ?: return
             if (_state.value.activeTabId != tabId) return
+            if (_state.value.isHomeVisible) return
             if (tab.url.isBlank()) return
             _state.update { it.copy(loadErrorUrl = tab.url) }
         }
@@ -119,13 +128,12 @@ class BrowserViewModel(
 
     private suspend fun restoreTabsOrOpenFirst() {
         val saved = runCatching { tabSessionRepository.load() }.getOrDefault(emptyList())
-        if (saved.isEmpty()) {
-            openNewTab()
-        } else {
-            saved.sortedBy { it.position }.forEach { tab ->
-                openNewTab(url = tab.url)
-            }
+        saved.sortedBy { it.position }.forEach { tab ->
+            openNewTab(url = tab.url)
         }
+        // Cold start always lands on the new-tab page: the restored tabs stay
+        // in the tab list, but the home screen is what the user must see.
+        openNewTab()
         pendingExternalUrl?.let { url ->
             pendingExternalUrl = null
             navigate(url)
@@ -140,11 +148,14 @@ class BrowserViewModel(
             url = url.orEmpty(),
             isPrivate = isPrivate,
         )
+        val blankPage = UrlParser.isBlankPage(url)
         _state.update { state ->
             state.copy(
                 tabs = state.tabs + tab,
                 activeTabId = tabId,
-                addressText = url.orEmpty(),
+                addressText = if (blankPage) "" else url.orEmpty(),
+                isHomeVisible = blankPage,
+                loadErrorUrl = null,
                 isTabsSheetVisible = false,
                 isMenuVisible = false,
                 isBookmarked = false,
@@ -169,7 +180,9 @@ class BrowserViewModel(
             state.copy(
                 tabs = remaining,
                 activeTabId = nextActiveId,
-                addressText = nextTab?.url.orEmpty(),
+                addressText = if (UrlParser.isBlankPage(nextTab?.url)) "" else nextTab?.url.orEmpty(),
+                isHomeVisible = UrlParser.isBlankPage(nextTab?.url),
+                loadErrorUrl = null,
                 isBookmarked = false,
             )
         }
@@ -210,6 +223,8 @@ class BrowserViewModel(
                 tabs = emptyList(),
                 activeTabId = null,
                 addressText = "",
+                isHomeVisible = true,
+                loadErrorUrl = null,
                 isTabsSheetVisible = false,
                 isMenuVisible = false,
                 isBookmarked = false,
@@ -223,9 +238,11 @@ class BrowserViewModel(
         engine.selectTab(tabId)
         _state.update { state ->
             val tab = state.tabs.firstOrNull { it.id == tabId }
+            val blankPage = UrlParser.isBlankPage(tab?.url)
             state.copy(
                 activeTabId = tabId,
-                addressText = tab?.url.orEmpty(),
+                addressText = if (blankPage) "" else tab?.url.orEmpty(),
+                isHomeVisible = blankPage,
                 isTabsSheetVisible = false,
                 isMenuVisible = false,
                 loadErrorUrl = null,
@@ -279,6 +296,7 @@ class BrowserViewModel(
         _state.update { state ->
             state.copy(
                 addressText = url,
+                isHomeVisible = false,
                 loadErrorUrl = null,
                 tabs = state.tabs.map {
                     if (it.id == tabId) it.copy(url = url, isLoading = true) else it
@@ -286,6 +304,22 @@ class BrowserViewModel(
             )
         }
         refreshBookmarkState(url)
+    }
+
+    /** Leaves the page and shows the new-tab page without losing history. */
+    fun goHome() {
+        clearSuggestions()
+        _state.value.activeTabId?.let(engine::stop)
+        _state.update {
+            it.copy(
+                isHomeVisible = true,
+                addressText = "",
+                loadErrorUrl = null,
+                isBookmarked = false,
+                isMenuVisible = false,
+                isTabsSheetVisible = false,
+            )
+        }
     }
 
     fun reloadOrStop() {

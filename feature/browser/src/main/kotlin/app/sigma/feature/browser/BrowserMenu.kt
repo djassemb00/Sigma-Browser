@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun BrowserMenu(
     onDismiss: () -> Unit,
+    onHome: () -> Unit,
     onNewPrivateTab: () -> Unit,
     isDesktopMode: Boolean,
     onToggleDesktopMode: () -> Unit,
@@ -59,14 +61,14 @@ fun BrowserMenu(
                 .padding(bottom = 16.dp),
         ) {
             MenuRow(
+                icon = Icons.Default.Home,
+                label = stringResource(R.string.browser_home),
+                onClick = onHome,
+            )
+            MenuRow(
                 icon = Icons.Default.Lock,
                 label = stringResource(R.string.browser_new_private_tab),
                 onClick = onNewPrivateTab,
-            )
-            MenuRow(
-                icon = Icons.Default.Star,
-                label = stringResource(R.string.browser_collections),
-                onClick = onOpenCollectionsList,
             )
             MenuRow(
                 icon = Icons.Default.Settings,

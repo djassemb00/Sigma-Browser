@@ -1,6 +1,7 @@
 package app.sigma.engine
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,6 +12,17 @@ class UrlParserTest {
     fun `blank input returns null`() {
         assertNull(UrlParser.normalize(""))
         assertNull(UrlParser.normalize("   "))
+    }
+
+    @Test
+    fun `blank page detection`() {
+        assertTrue(UrlParser.isBlankPage(null))
+        assertTrue(UrlParser.isBlankPage(""))
+        assertTrue(UrlParser.isBlankPage("   "))
+        assertTrue(UrlParser.isBlankPage("about:blank"))
+        assertTrue(UrlParser.isBlankPage("ABOUT:BLANK"))
+        assertFalse(UrlParser.isBlankPage("https://example.com"))
+        assertFalse(UrlParser.isBlankPage("about:config"))
     }
 
     @Test

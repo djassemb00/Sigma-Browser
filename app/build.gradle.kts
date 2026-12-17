@@ -35,8 +35,8 @@ android {
         applicationId = "app.sigma.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.9.0"
+        versionCode = 11
+        versionName = "0.11.0"
     }
 
     signingConfigs {
@@ -76,6 +76,8 @@ android {
 
     buildFeatures {
         compose = true
+        // The settings screen shows the real version from BuildConfig.
+        buildConfig = true
     }
 
     // GeckoView ships native libraries for every ABI; splitting keeps each APK small.
