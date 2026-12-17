@@ -80,6 +80,45 @@
 - لا يحتاج الإذن `geckoViewAddons` لأنه لا يستخدم native messaging بعد.
 - اختبار قواعد الحجب: `node tools/blocker_test.js` (يعمل في CI).
 
+## بناء أول مرة (خطوة بخطوة)
+
+```bash
+# 1) تحقق من المتطلبات (JDK 17 + Android SDK 36)
+tools/preflight.sh
+
+# 2) إن لم يوجد SDK، ثبّته مرة واحدة:
+#    Android Studio > SDK Manager > Android 16 (API 36) + Build-Tools 36.0.0
+#    أو من سطر الأوامر:
+sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+# 3) ابنِ
+./gradlew testDebugUnitTest
+./gradlew assembleDebug
+```
+
+إن لم يعرف Gradle مكان الـ SDK، أنشئ `local.properties` (مستثنى من Git):
+
+```properties
+sdk.dir=/path/to/Android/Sdk
+```
+
+### أخطاء شائعة وحلولها
+
+| الخطأ | السبب | الحل |
+|---|---|---|
+| `SDK location not found` | لا `ANDROID_HOME` ولا `local.properties` | أضف `sdk.dir` |
+| `Unsupported class file major version` | JDK أحدث/أقدم من 17 | استخدم Temurin 17 |
+| `Could not resolve androidx.*` | لا وصول إلى `google()` / `mavenCentral()` | شبكة أو وكيل يمنع مستودعات Maven |
+| `Could not resolve org.mozilla.geckoview` | `maven.mozilla.org` محجوب | تحقق من الوصول للمستودع |
+| `uses-sdk:minSdkVersion 26 cannot be smaller` | مكتبة تتطلب API 26 | مقصود: `minSdk = 26` |
+| `Missing class org.mozilla.*` عند release | قاعدة R8 ناقصة | قواعد GeckoView تأتي من AAR؛ لا تُضِف `-keep` عشوائيًا |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | `applicationIdSuffix .debug` | أزل النسخة القديمة |
+| `Keystore was tampered with` | كلمة مرور/alias خاطئة في `keystore.properties` | صحّح القيم |
+
+### CI
+
+`.github/workflows/android.yml` يبني ويختبر ويشغّل `assembleRelease` على GitHub Actions. يحتاج فقط أن تكون Actions مفعّلة في المستودع وأن يكون الدفع إلى GitHub يعمل. إن تعذّر الدفع، تحقق من `git remote -v` وصلاحية بيانات الاعتماد.
+
 ## فحص السقالة
 
 `tools/check_scaffold.py` يتحقق من: syntax-adjacent structure, الحزم والاستيراد عبر الوحدات، مراجع الموارد في اللغتين، تطابق أسماء الوسائط المسماة مع تعريفات الدوال/data classes، وتكرار أسماء الوسائط في التعريف نفسه — وهذا الأخير كشف خطأً حقيقيًا قبل التصريف.

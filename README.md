@@ -38,6 +38,7 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 ## البناء | Build
 
 ```bash
+tools/preflight.sh             # فحص JDK/SDK/التوقيع قبل البناء
 ./gradlew assembleDebug        # بناء APK
 ./gradlew testDebugUnitTest    # اختبارات الوحدة
 ./gradlew installDebug         # تثبيت على جهاز
