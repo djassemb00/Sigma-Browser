@@ -45,7 +45,7 @@ object FaviconCache {
             misses[host] = System.currentTimeMillis()
             return null
         }
-        val image = bitmap.asImageBitmap()
+        val image: ImageBitmap = bitmap
         icons.put(host, image)
         misses.remove(host)
         return image
