@@ -31,10 +31,12 @@ fun BrowserViewport(
         modifier = modifier,
         factory = { context -> GeckoView(context) },
         update = { view ->
-            if (view.session !== session) {
+            if (session == null) {
+                view.releaseSession()
+            } else if (view.session !== session) {
                 view.setSession(session)
             }
         },
-        onRelease = { view -> view.setSession(null) },
+        onRelease = { view -> view.releaseSession() },
     )
 }

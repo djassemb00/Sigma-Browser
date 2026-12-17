@@ -7,11 +7,10 @@ import android.os.Build
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
-import org.mozilla.geckoview.GeckoSession
-import org.mozilla.geckoview.GeckoSessionSettingsSettings
 import java.util.UUID
 
 /**
@@ -33,7 +32,7 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
         appContext.getSystemService(DownloadManager::class.java)
     }
 
-    private val pendingPermissions = mutableMapOf<Long, GeckoSession.PermissionDelegate.Callback>()
+    private val pendingPermissions = mutableMapOf<Long, GeckoResult<Int>>()
 
     private var nextPermissionId = 1L
 
@@ -51,10 +50,9 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
     private var released = false
 
     override fun resolvePermission(requestId: Long, allow: Boolean) {
-        val callback = pendingPermissions.remove(requestId) ?: return
-        mainHandler.post {
-            if (allow) callback.grant() else callback.reject()
-        }
+        val result = pendingPermissions.remove(requestId) ?: return
+        val value = if (allow) ALLOW else DENY
+        mainHandler.post { runCatching { result.complete(value) } }
     }
 
     override fun preWarm() {
@@ -128,7 +126,9 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
         released = true
         tabs.values.forEach(GeckoTab::close)
         tabs.clear()
-        pendingPermissions.values.forEach { it.reject() }
+        pendingPermissions.values.forEach { result ->
+            runCatching { result.complete(DENY) }
+        }
         pendingPermissions.clear()
     }
 
@@ -184,26 +184,33 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
     private fun handleContentPermission(
         tabId: String,
         permission: GeckoSession.PermissionDelegate.ContentPermission,
-        callback: GeckoSession.PermissionDelegate.Callback,
-    ) {
+    ): GeckoResult<Int> {
+        val result = GeckoResult<Int>()
         val raw = permission.permission
 
         // Muted autoplay is granted silently: prompting for it would be noise.
-        if (PermissionMapper.isAutoplay(raw)) {
-            callback.grant()
-            return
+        if (isAutoplay(raw)) {
+            result.complete(ALLOW)
+            return result
         }
 
-        val sitePermission = PermissionMapper.toSitePermission(raw)
+        val sitePermission = when (raw) {
+            GeckoSession.PermissionDelegate.PERMISSION_GEOLOCATION -> SitePermission.LOCATION
+            GeckoSession.PermissionDelegate.PERMISSION_DESKTOP_NOTIFICATION ->
+                SitePermission.NOTIFICATIONS
+            else -> null
+        }
+
         if (sitePermission == null) {
-            callback.reject()
-            return
+            // Unknown permissions are denied: never grant what we cannot explain.
+            result.complete(DENY)
+            return result
         }
 
-        val uriString = permission.uri ?: ""
+        val uriString = permission.uri
         val host = runCatching { Uri.parse(uriString).host }.getOrNull() ?: uriString
         val requestId = nextPermissionId++
-        pendingPermissions[requestId] = callback
+        pendingPermissions[requestId] = result
         tabs[tabId]?.listener?.onPermissionRequested(
             PermissionRequest(
                 id = requestId,
@@ -212,11 +219,19 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
                 permission = sitePermission,
             ),
         )
+        return result
     }
+
+    private fun isAutoplay(permission: Int): Boolean =
+        permission == GeckoSession.PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE ||
+            permission == GeckoSession.PermissionDelegate.PERMISSION_AUTOPLAY_INAUDIBLE
 
     private companion object {
         /** Built-in extensions are loaded from the APK, without signing. */
         const val BLOCKER_ASSET = "resource://android/assets/blocker/"
+
+        private val ALLOW = GeckoSession.PermissionDelegate.ContentPermission.VALUE_ALLOW
+        private val DENY = GeckoSession.PermissionDelegate.ContentPermission.VALUE_DENY
 
         const val DEFAULT_DOWNLOAD_NAME = "download"
         const val MAX_FILE_NAME = 80
@@ -293,11 +308,8 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
             session.permissionDelegate = object : GeckoSession.PermissionDelegate {
                 override fun onContentPermissionRequest(
                     session: GeckoSession,
-                    permission: GeckoSession.PermissionDelegate.ContentPermission,
-                    callback: GeckoSession.PermissionDelegate.Callback,
-                ) {
-                    handleContentPermission(id, permission, callback)
-                }
+                    perm: GeckoSession.PermissionDelegate.ContentPermission,
+                ): GeckoResult<Int> = handleContentPermission(id, perm)
             }
 
             session.contentDelegate = object : GeckoSession.ContentDelegate {

@@ -35,9 +35,9 @@
 ## 4. أذونات المواقع
 
 - `PermissionDelegate.ContentPermission.permission` (نص) و`ContentPermission.uri` (قد يكون `null` — عولج بـ `?: ""`).
-- الثوابت المقروءة في `PermissionMapper`: `PERMISSION_GEOLOCATION`, `PERMISSION_DESKTOP_NOTIFICATION`, `PERMISSION_AUTOPLAY_INAUDIBLE`, `PERMISSION_AUTOPLAY_AUDIBLE`.
-- `PermissionDelegate.Callback.grant()/reject()`.
-- **أي ثابت جديد** (مثل الكاميرا/الميكروفون) يجب إضافته في `PermissionMapper` مع اختبار.
+- `ContentPermission.permission` هو **int** (وليس String).
+- `onContentPermissionRequest(session, perm)` يعيد `GeckoResult<Int>`؛ القبول/الرفض عبر `ContentPermission.VALUE_ALLOW` / `VALUE_DENY`، ويُكمل النتيجة لاحقًا عند قرار المستخدم (`GeckoResult.complete`).
+- الثوابت المستخدمة: `PERMISSION_GEOLOCATION`, `PERMISSION_DESKTOP_NOTIFICATION`, `PERMISSION_AUTOPLAY_AUDIBLE`, `PERMISSION_AUTOPLAY_INAUDIBLE`.
 
 ## 5. التحميلات
 
