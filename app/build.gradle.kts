@@ -78,6 +78,16 @@ android {
         compose = true
     }
 
+    // GeckoView ships native libraries for every ABI; splitting keeps each APK small.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = false
+        }
+    }
+
     packaging {
         resources.excludes += setOf(
             "/META-INF/{AL2.0,LGPL2.1}",

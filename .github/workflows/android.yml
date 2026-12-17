@@ -97,9 +97,10 @@ jobs:
         run: |
           if ! gh release view "$TAG" > /dev/null 2>&1; then
             gh release create "$TAG" --title "Sigma Browser $TAG" \
-              --notes "Debug build from GitHub Actions ($GITHUB_SHA)." --target "$GITHUB_SHA"
+              --notes "Build from GitHub Actions ($GITHUB_SHA). Release APKs are signed with the CI debug key — fine for sideloading, not for Play." \
+              --target "$GITHUB_SHA"
           fi
-          gh release upload "$TAG" app/build/outputs/apk/debug/*.apk --clobber
+          gh release upload "$TAG" app/build/outputs/apk/release/*.apk --clobber
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
