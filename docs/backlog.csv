@@ -50,7 +50,7 @@ SIG-082,إطلاق تدريجي,AAB موقّع، 10% ثم 50% ثم 100%، مرا
 SIG-083,حملة الإطلاق,3 منشورات، مجتمعات عربية، Product Hunt، قائمة انتظار,8,P1,2,marketing,TODO
 SIG-084,لوحة المؤشرات,متابعة أسبوعية: تثبيت، احتفاظ، crash، تقييمات,8,P1,1,analytics,TODO
 SIG-090,المزامنة E2EE,حساب اختياري، تشفير من طرف العميل، Supabase RLS,9,P1,3,sync,TODO
-SIG-091,استيراد المفضلة,استيراد HTML من Chrome/Firefox مع معاينة,9,P1,2,sync,TODO
+SIG-091,استيراد المفضلة,استيراد HTML من Chrome/Firefox + تصدير بصيغة Netscape، مع تنقية التكرار,9,P1,2,sync,DONE
 SIG-092,الإضافات الموقّعة,قائمة منسّقة + تثبيت/تعطيل/إزالة,9,P2,3,feature,TODO
 SIG-093,قفل بيومتري,قفل التبويبات الخاصة ببصمة/رمز,9,P2,1,privacy,TODO
 SIG-100,Sigma VPN,VpnService + DNS filtering + حجب على مستوى الجهاز,10,P2,8,premium,TODO

@@ -1,6 +1,8 @@
 package app.sigma.feature.settings
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,7 +20,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -37,15 +41,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.sigma.data.BookmarkBackup
 import app.sigma.data.BookmarkRepository
 import app.sigma.data.HistoryRepository
 import app.sigma.data.SearchEngine
 import app.sigma.data.ThemeMode
 import app.sigma.data.UserSettings
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private const val BACKUP_FILE_NAME = "sigma-bookmarks.html"
 
 private enum class ConfirmAction { CLEAR_HISTORY, CLEAR_BOOKMARKS }
 
@@ -61,10 +71,56 @@ fun SettingsRoute(
     val selectedEngine by settings.searchEngine.collectAsStateWithLifecycle()
     val selectedTheme by settings.theme.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<ConfirmAction?>(null) }
-    var clearedMessage by remember { mutableStateOf<String?>(null) }
+    var feedbackMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val historyCleared = stringResource(R.string.settings_history_cleared)
     val bookmarksCleared = stringResource(R.string.settings_bookmarks_cleared)
+    val context = LocalContext.current
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/html"),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val html = BookmarkBackup.toHtml(bookmarkRepository.all())
+                val bytes = html.toByteArray(Charsets.UTF_8)
+                val ok = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } != null
+                    }.getOrDefault(false)
+                }
+                feedbackMessage = context.getString(
+                    if (ok) R.string.settings_exported else R.string.settings_operation_failed,
+                )
+            }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val html = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    }.getOrNull()
+                }
+                if (html == null) {
+                    feedbackMessage = context.getString(R.string.settings_operation_failed)
+                } else {
+                    var added = 0
+                    BookmarkBackup.parse(html).forEach { (url, title) ->
+                        if (!bookmarkRepository.isBookmarked(url)) {
+                            bookmarkRepository.toggle(url, title)
+                            added++
+                        }
+                    }
+                    feedbackMessage = context.getString(R.string.settings_imported, added)
+                }
+            }
+        }
+    }
 
     Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0)) { innerPadding ->
         Column(
@@ -151,7 +207,19 @@ fun SettingsRoute(
                 onClick = { confirm = ConfirmAction.CLEAR_BOOKMARKS },
             )
 
-            clearedMessage?.let { message ->
+            SectionHeader(stringResource(R.string.settings_data))
+            ActionRow(
+                icon = { Icon(Icons.Default.Share, contentDescription = null) },
+                label = stringResource(R.string.settings_export_bookmarks),
+                onClick = { exportLauncher.launch(BACKUP_FILE_NAME) },
+            )
+            ActionRow(
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                label = stringResource(R.string.settings_import_bookmarks),
+                onClick = { importLauncher.launch(arrayOf("*/*")) },
+            )
+
+            feedbackMessage?.let { message ->
                 Text(
                     text = message,
                     style = MaterialTheme.typography.labelMedium,
@@ -203,10 +271,10 @@ fun SettingsRoute(
                         scope.launch {
                             if (action == ConfirmAction.CLEAR_HISTORY) {
                                 historyRepository.clear()
-                                clearedMessage = historyCleared
+                                feedbackMessage = historyCleared
                             } else {
                                 bookmarkRepository.clear()
-                                clearedMessage = bookmarksCleared
+                                feedbackMessage = bookmarksCleared
                             }
                         }
                     },
