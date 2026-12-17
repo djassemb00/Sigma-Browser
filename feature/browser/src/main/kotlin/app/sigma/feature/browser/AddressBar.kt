@@ -1,5 +1,12 @@
 package app.sigma.feature.browser
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +68,7 @@ fun AddressBar(
     isSecure: Boolean,
     isLoading: Boolean,
     isBookmarked: Boolean,
+    progress: Int,
     suggestions: List<String>,
     onTextChange: (String) -> Unit,
     onSuggestionClick: (String) -> Unit,
@@ -178,7 +186,11 @@ fun AddressBar(
                 }
             }
 
-            if (suggestions.isNotEmpty()) {
+            AnimatedVisibility(
+                visible = suggestions.isNotEmpty(),
+                enter = fadeIn(tween(150)) + expandVertically(tween(180)),
+                exit = fadeOut(tween(120)) + shrinkVertically(tween(150)),
+            ) {
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -217,8 +229,14 @@ fun AddressBar(
                 }
             }
 
+            val animatedProgress by animateFloatAsState(
+                targetValue = (progress / 100f).coerceIn(0f, 1f),
+                animationSpec = tween(220),
+                label = "loadProgress",
+            )
             if (isLoading) {
                 LinearProgressIndicator(
+                    progress = { animatedProgress },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 6.dp)
@@ -226,6 +244,8 @@ fun AddressBar(
                         .clip(RoundedCornerShape(50)),
                     color = colors.primary,
                     trackColor = palette.chipSurface,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {},
                 )
             }
         }

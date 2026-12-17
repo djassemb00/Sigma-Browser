@@ -1,8 +1,16 @@
 package app.sigma.feature.browser
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,8 +21,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -23,6 +35,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
@@ -42,9 +55,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +74,7 @@ import app.sigma.data.HistoryEntry
 import app.sigma.data.SearchEngine
 import app.sigma.designsystem.theme.SigmaThemeColors
 import app.sigma.designsystem.theme.SiteAvatar
+import app.sigma.designsystem.theme.pressScale
 
 private data class Shortcut(val labelRes: Int, val url: String)
 
@@ -74,10 +92,9 @@ private val shortcuts = listOf(
 /**
  * New-tab page.
  *
- * The three things a browser start page must answer instantly: where am I
- * going (one search field), where do I usually go (shortcuts), and what did I
- * leave open (recent visits). Everything else is decoration, so the screen
- * carries a single accent colour and no clutter.
+ * Reading order is deliberate: identity (who am I using), intent (one field),
+ * habit (shortcuts with real site icons), then memory (recent visits). Each
+ * block fades in one after another, and every tappable tile answers the finger.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -110,7 +127,11 @@ fun HomeScreen(
     val heroBrush = Brush.verticalGradient(
         colors = listOf(palette.heroTop, colors.background),
         startY = 0f,
-        endY = 1200f,
+        endY = 1400f,
+    )
+    val glow = Brush.radialGradient(
+        colors = listOf(palette.heroGlow.copy(alpha = 0.55f), Color.Transparent),
+        radius = 620f,
     )
 
     Surface(modifier = modifier.fillMaxSize(), color = colors.background) {
@@ -119,64 +140,94 @@ fun HomeScreen(
                 .fillMaxSize()
                 .background(heroBrush),
         ) {
+            // Soft light source behind the wordmark; cheap to draw, adds depth.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(280.dp)
+                    .background(glow),
+            )
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    .windowInsetsPadding(WindowInsets.statusBars)
                     .padding(horizontal = 20.dp)
-                    .padding(top = 18.dp, bottom = 28.dp),
+                    .padding(top = 18.dp, bottom = 30.dp),
             ) {
-                BrandRow()
+                Reveal(0) { BrandRow() }
                 Spacer(Modifier.height(26.dp))
 
-                Text(
-                    text = stringResource(R.string.browser_home_greeting),
-                    style = MaterialTheme.typography.displaySmall,
-                    color = colors.onBackground,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = stringResource(R.string.browser_home_tagline),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                )
+                Reveal(60) {
+                    Column {
+                        Text(
+                            text = stringResource(R.string.browser_home_greeting),
+                            style = MaterialTheme.typography.displaySmall,
+                            color = colors.onBackground,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.browser_home_tagline),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
                 Spacer(Modifier.height(20.dp))
 
-                SearchCard(
-                    query = query,
-                    onQueryChange = { query = it },
-                    engine = selectedEngine,
-                    engines = engines,
-                    engineMenuOpen = engineMenuOpen,
-                    onEngineMenuOpenChange = { engineMenuOpen = it },
-                    onSelectEngine = onSelectEngine,
-                    onSubmit = { submit(query) },
-                )
-
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.browser_search_switch_hint),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.onSurfaceVariant.copy(alpha = 0.75f),
-                    modifier = Modifier.padding(start = 6.dp),
-                )
+                Reveal(120) {
+                    SearchCard(
+                        query = query,
+                        onQueryChange = { query = it },
+                        engine = selectedEngine,
+                        engines = engines,
+                        engineMenuOpen = engineMenuOpen,
+                        onEngineMenuOpenChange = { engineMenuOpen = it },
+                        onSelectEngine = onSelectEngine,
+                        onSubmit = { submit(query) },
+                        onClear = { query = "" },
+                    )
+                }
 
                 Spacer(Modifier.height(28.dp))
-                SectionHeader(stringResource(R.string.browser_speed_dial))
-                Spacer(Modifier.height(14.dp))
-                ShortcutGrid(onNavigate = onNavigate)
+                Reveal(180) {
+                    Column {
+                        SectionHeader(stringResource(R.string.browser_speed_dial))
+                        Spacer(Modifier.height(16.dp))
+                        ShortcutGrid(onNavigate = onNavigate)
+                    }
+                }
 
                 if (recent.isNotEmpty()) {
                     Spacer(Modifier.height(28.dp))
-                    SectionHeader(stringResource(R.string.browser_recent))
-                    Spacer(Modifier.height(10.dp))
-                    RecentCard(recent = recent, onNavigate = onNavigate)
+                    Reveal(240) {
+                        Column {
+                            SectionHeader(stringResource(R.string.browser_recent))
+                            Spacer(Modifier.height(12.dp))
+                            RecentCard(recent = recent, onNavigate = onNavigate)
+                        }
+                    }
                 }
 
-                Spacer(Modifier.height(26.dp))
-                PrivacyNote()
+                Spacer(Modifier.height(28.dp))
+                Reveal(300) { PrivacyNote() }
             }
         }
+    }
+}
+
+@Composable
+private fun Reveal(delayMs: Int, content: @Composable () -> Unit) {
+    val state = remember { MutableTransitionState(false).apply { targetState = true } }
+    AnimatedVisibility(
+        visibleState = state,
+        enter = fadeIn(animationSpec = tween(durationMillis = 420, delayMillis = delayMs)) +
+            slideInVertically(
+                animationSpec = tween(durationMillis = 420, delayMillis = delayMs),
+            ) { height -> height / 14 },
+    ) {
+        content()
     }
 }
 
@@ -188,13 +239,9 @@ private fun BrandRow() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
-                .size(46.dp)
-                .clip(RoundedCornerShape(15.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(colors.primary, palette.success),
-                    ),
-                ),
+                .size(48.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Brush.linearGradient(listOf(colors.primary, palette.success))),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -215,11 +262,13 @@ private fun BrandRow() {
                 text = stringResource(R.string.browser_brand_subtitle),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Surface(
-            shape = RoundedCornerShape(50),
-            color = colors.primaryContainer.copy(alpha = 0.85f),
+            shape = CircleShape,
+            color = colors.primaryContainer.copy(alpha = 0.9f),
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -253,26 +302,37 @@ private fun SearchCard(
     onEngineMenuOpenChange: (Boolean) -> Unit,
     onSelectEngine: (SearchEngine) -> Unit,
     onSubmit: () -> Unit,
+    onClear: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val palette = SigmaThemeColors
+    var focused by remember { mutableStateOf(false) }
+
+    val elevation by animateDpAsState(
+        targetValue = if (focused) 16.dp else 8.dp,
+        animationSpec = tween(220),
+        label = "searchElevation",
+    )
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
         color = palette.cardSurface,
-        border = BorderStroke(1.dp, palette.cardBorder),
-        shadowElevation = 8.dp,
+        border = BorderStroke(
+            width = if (focused) 1.5.dp else 1.dp,
+            color = if (focused) colors.primary.copy(alpha = 0.6f) else palette.cardBorder,
+        ),
+        shadowElevation = elevation,
     ) {
-        Column(modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)) {
+        Column(modifier = Modifier.padding(start = 18.dp, end = 10.dp, top = 10.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.Search,
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = colors.primary,
+                    modifier = Modifier.size(21.dp),
+                    tint = if (focused) colors.primary else colors.onSurfaceVariant,
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(11.dp))
                 Box(modifier = Modifier.weight(1f)) {
                     if (query.isEmpty()) {
                         Text(
@@ -288,7 +348,8 @@ private fun SearchCard(
                         onValueChange = onQueryChange,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 12.dp),
+                            .padding(vertical = 12.dp)
+                            .onFocusChanged { focused = it.isFocused },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
                         cursorBrush = SolidColor(colors.primary),
@@ -299,48 +360,58 @@ private fun SearchCard(
                         keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
                     )
                 }
-                if (query.isNotBlank()) {
-                    Spacer(Modifier.width(8.dp))
-                    FilledIconButton(
-                        onClick = onSubmit,
-                        modifier = Modifier.size(40.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = stringResource(R.string.browser_search_hint),
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
+                if (query.isNotEmpty()) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.browser_cancel),
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .clickable(onClick = onClear)
+                            .padding(7.dp),
+                        tint = colors.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                }
+                FilledIconButton(
+                    onClick = onSubmit,
+                    modifier = Modifier.size(42.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = stringResource(R.string.browser_search_hint),
+                        modifier = Modifier.size(19.dp),
+                    )
                 }
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 2.dp, bottom = 2.dp),
+                    .padding(top = 4.dp, bottom = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box {
                     Surface(
                         onClick = { onEngineMenuOpenChange(true) },
-                        shape = RoundedCornerShape(50),
-                        color = colors.primaryContainer,
+                        shape = CircleShape,
+                        color = colors.secondaryContainer,
                     ) {
                         Row(
-                            modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
+                            modifier = Modifier.padding(start = 11.dp, end = 7.dp, top = 6.dp, bottom = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
                                 text = engine.displayName,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = colors.onPrimaryContainer,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = colors.onSecondaryContainer,
                             )
                             Spacer(Modifier.width(2.dp))
                             Icon(
                                 imageVector = Icons.Default.KeyboardArrowDown,
                                 contentDescription = stringResource(R.string.browser_engine_change),
                                 modifier = Modifier.size(16.dp),
-                                tint = colors.onPrimaryContainer,
+                                tint = colors.onSecondaryContainer,
                             )
                         }
                     }
@@ -371,7 +442,7 @@ private fun SearchCard(
                 }
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = stringResource(R.string.browser_search_via, engine.displayName),
+                    text = stringResource(R.string.browser_search_switch_hint),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
@@ -384,25 +455,36 @@ private fun SearchCard(
 
 @Composable
 private fun ShortcutGrid(onNavigate: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val haptics = LocalHapticFeedback.current
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         shortcuts.chunked(4).forEach { rowItems ->
             Row(modifier = Modifier.fillMaxWidth()) {
                 rowItems.forEach { shortcut ->
+                    val interaction = remember { MutableInteractionSource() }
                     Column(
                         modifier = Modifier
                             .weight(1f)
+                            .pressScale(interaction)
                             .clip(RoundedCornerShape(18.dp))
-                            .clickable { onNavigate(shortcut.url) }
-                            .padding(vertical = 8.dp),
+                            .clickable(
+                                interactionSource = interaction,
+                                indication = LocalIndication.current,
+                                onClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onNavigate(shortcut.url)
+                                },
+                            )
+                            .padding(vertical = 9.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         SiteAvatar(
                             url = shortcut.url,
-                            size = 52.dp,
-                            cornerRadius = 18.dp,
+                            size = 56.dp,
+                            cornerRadius = 19.dp,
                             textStyle = MaterialTheme.typography.titleMedium,
                         )
-                        Spacer(Modifier.height(7.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(
                             text = stringResource(shortcut.labelRes),
                             style = MaterialTheme.typography.labelMedium,
@@ -432,14 +514,19 @@ private fun RecentCard(recent: List<HistoryEntry>, onNavigate: (String) -> Unit)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             recent.forEachIndexed { index, entry ->
+                val interaction = remember { MutableInteractionSource() }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onNavigate(entry.url) }
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = LocalIndication.current,
+                            onClick = { onNavigate(entry.url) },
+                        )
                         .padding(horizontal = 14.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    SiteAvatar(url = entry.url, size = 34.dp, cornerRadius = 11.dp)
+                    SiteAvatar(url = entry.url, size = 36.dp, cornerRadius = 12.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -462,14 +549,14 @@ private fun RecentCard(recent: List<HistoryEntry>, onNavigate: (String) -> Unit)
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = colors.onSurfaceVariant.copy(alpha = 0.6f),
+                        tint = colors.onSurfaceVariant.copy(alpha = 0.55f),
                     )
                 }
                 if (index != recent.lastIndex) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 60.dp, end = 14.dp)
+                            .padding(start = 62.dp, end = 14.dp)
                             .height(1.dp)
                             .background(palette.cardBorder.copy(alpha = 0.7f)),
                     )

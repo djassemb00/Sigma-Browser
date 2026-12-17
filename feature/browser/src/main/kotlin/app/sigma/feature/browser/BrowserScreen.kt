@@ -249,6 +249,7 @@ fun BrowserScreen(
                 isSecure = activeTab?.isSecure == true,
                 isLoading = activeTab?.isLoading == true,
                 isBookmarked = state.isBookmarked,
+                progress = activeTab?.progress ?: 0,
                 suggestions = state.suggestions,
                 onTextChange = onAddressChange,
                 onSuggestionClick = onNavigate,
