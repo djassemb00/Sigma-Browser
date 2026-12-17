@@ -6,20 +6,22 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 ## الحالة | Status
 
-🚧 **نسخة v0.13.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8).
+🚧 **نسخة v0.14.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8).
 
 ## التثبيت (بناء تجريبي)
 
-نزّل APK من [الإصدار v0.13.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.13.0). هناك **نسختان من نفس الكود**:
+نزّل APK من [الإصدار v0.14.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.14.0). هناك **نسختان من نفس الكود**:
 
 | الملف | الحجم | المحرك | متى تختاره |
 |---|---|---|---|
-| `sigma-lite.apk` | ~1.2 MB | WebView النظامي | أسرع تنزيلًا وتثبيتًا، يعمل على كل جهاز — بلا حاجب مدمج ولا عزل Gecko |
-| `sigma-gecko-arm64-v8a.apk` | 85.1 MB | GeckoView كامل | معظم الهواتف الحديثة، الخصوصية والحاجب المدمج (موصى به) |
-| `sigma-gecko-armeabi-v7a.apk` | 82.7 MB | GeckoView كامل | أجهزة 32-بت |
-| `sigma-gecko-x86_64.apk` | 89.6 MB | GeckoView كامل | المحاكيات |
+| `sigma-lite.apk` | 1.5 MB | WebView النظامي | أسرع تنزيلًا وتثبيتًا، يعمل على كل جهاز — بلا حاجب مدمج ولا عزل Gecko |
+| `sigma-gecko-arm64-v8a.apk` | 85.4 MB | GeckoView كامل | معظم الهواتف الحديثة، الخصوصية والحاجب المدمج (موصى به) |
+| `sigma-gecko-armeabi-v7a.apk` | 83.0 MB | GeckoView كامل | أجهزة 32-بت |
+| `sigma-gecko-x86_64.apk` | 89.9 MB | GeckoView كامل | المحاكيات |
 
 النسختان تُثبَّتان معًا (معرّف Lite هو `app.sigma.browser.lite` واسمه «سيغما لايت»)، فتقدر تقارن بينهما على نفس الجهاز.
+
+**عن التصميم:** خط **IBM Plex Sans Arabic** مضمّن بثلاثة أوزان (SIL OFL) فلا يتغيّر شكل الواجهة بين الأجهزة، ولوحة ألوان ورموز تصميم في `:core:designsystem`، وهوية مواقع مرسومة محليًا (`SiteAvatar`) بدل طلب favicon من كل نطاق تزوره.
 
 **عن الحجم:** 63.5 من الـ 85 ميغابايت في نسخة Gecko هي `libxul.so` — محرك Gecko كاملًا (تخطيط + JavaScript + WebRender + وسائط). كود التطبيق نفسه أقل من ميغابايتين، ولهذا فإن نسخة WebView تزن 1.2 ميغابايت فقط: نفس الواجهة والسجل والمفضلة والمجموعات، بمحرك النظام.
 
@@ -27,6 +29,7 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 **يعمل الآن:**
 - Gradle متعدد الوحدات: `:app` · `:core:designsystem` · `:core:data` · `:core:engine-api` · `:core:engine` (Gecko) · `:core:engine-webview` (Lite) · `:feature:browser` · `:feature:library` · `:feature:settings`
+- **تصميم v2**: خط عربي مضمّن، رموز ألوان للوضعين، بطاقات وهياكل موحّدة، وأيقونة تطبيق جديدة
 - **محرّكان بعقد واحد**: `BrowserEngine` في `:core:engine-api`، وكل واجهة التطبيق لا تعرف محركًا معيّنًا — النكهة (`gecko` / `lite`) تختار التنفيذ وقت البناء
 - محرك GeckoView: جلسة لكل تبويب، تبويب خاص، تتبّع العنوان/التحميل/التنقل
 - **سجل ومفضلة دائمة** (SQLite محلي) مع شاشات بحث وحذف ومسح كامل
