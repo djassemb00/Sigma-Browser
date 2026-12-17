@@ -81,6 +81,8 @@
 
 `tools/check_scaffold.py` يتحقق من: syntax-adjacent structure, الحزم والاستيراد عبر الوحدات، مراجع الموارد في اللغتين، تطابق أسماء الوسائط المسماة مع تعريفات الدوال/data classes، وتكرار أسماء الوسائط في التعريف نفسه — وهذا الأخير كشف خطأً حقيقيًا قبل التصريف.
 
+إذا فشل البناء بسبب API: راجع [`GECKO_API_AR.md`](GECKO_API_AR.md) — جرد كل واجهة GeckoView مستخدمة وأين تُصلَح.
+
 ## التحميلات
 
 - تُعالج في `GeckoBrowserEngine.onExternalResponse` عبر `DownloadManager` (لا خادم وسيط).
