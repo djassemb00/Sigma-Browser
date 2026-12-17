@@ -119,6 +119,10 @@ sdk.dir=/path/to/Android/Sdk
 
 `.github/workflows/android.yml` يبني ويختبر ويشغّل `assembleRelease` على GitHub Actions. يحتاج فقط أن تكون Actions مفعّلة في المستودع وأن يكون الدفع إلى GitHub يعمل. إن تعذّر الدفع، تحقق من `git remote -v` وصلاحية بيانات الاعتماد.
 
+## تدقيق الاعتماديات
+
+`tools/dep_audit.py` يربط استيرادات كل وحدة (`androidx.compose.*`, GeckoView, coroutines…) بما هو معلن في `build.gradle.kts`، وينبّه إلى استيراد بلا اعتمادية صريحة — كشف فعلًا نقص `compose.foundation` في `:app`.
+
 ## فحص السقالة
 
 `tools/check_scaffold.py` يتحقق من: syntax-adjacent structure, الحزم والاستيراد عبر الوحدات، مراجع الموارد في اللغتين، تطابق أسماء الوسائط المسماة مع تعريفات الدوال/data classes، وتكرار أسماء الوسائط في التعريف نفسه — وهذا الأخير كشف خطأً حقيقيًا قبل التصريف.

@@ -26,6 +26,9 @@ jobs:
       - name: Run static checks
         run: python3 tools/check_scaffold.py
 
+      - name: Dependency audit
+        run: python3 tools/dep_audit.py
+
   blocker-rules:
     name: Ad-blocker rules
     runs-on: ubuntu-latest
