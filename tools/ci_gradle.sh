@@ -14,7 +14,7 @@ log=$(mktemp)
 status=${PIPESTATUS[0]}
 
 if [ "$status" -ne 0 ]; then
-  grep -aE "^e: |^error:|What went wrong|Caused by:|> Task .*FAILED|FAILURE:|Unresolved reference|Could not (resolve|find|download)" "$log" \
+  grep -aE "^e: |^error:|What went wrong|Caused by:|> Task .*FAILED|FAILURE:|Unresolved reference|Could not (resolve|find|download)|Test > .*(FAILED|PASSED)|expected:|AssertionError|at app\.sigma\." "$log" \
     | head -60 \
     | while IFS= read -r line; do
         clean=${line//$'\r'/ }
