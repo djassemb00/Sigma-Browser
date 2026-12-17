@@ -36,6 +36,7 @@ fun BrowserMenu(
     isDesktopMode: Boolean,
     onToggleDesktopMode: () -> Unit,
     onOpenDownloads: () -> Unit,
+    onCopyLink: () -> Unit,
     onShare: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenBookmarks: () -> Unit,
@@ -67,6 +68,11 @@ fun BrowserMenu(
                 icon = Icons.Default.List,
                 label = stringResource(R.string.browser_downloads),
                 onClick = onOpenDownloads,
+            )
+            MenuRow(
+                icon = Icons.Default.List,
+                label = stringResource(R.string.browser_copy_link),
+                onClick = onCopyLink,
             )
             MenuRow(
                 icon = Icons.Default.Share,

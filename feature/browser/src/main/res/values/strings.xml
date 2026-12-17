@@ -39,4 +39,8 @@
     <string name="browser_undo">تراجع</string>
     <string name="browser_desktop_site">طلب موقع الكمبيوتر</string>
     <string name="browser_mobile_site">العودة إلى موقع الجوال</string>
+    <string name="browser_copy_link">نسخ الرابط</string>
+    <string name="browser_link_copied">تم نسخ الرابط</string>
+    <string name="browser_load_failed">تعذّر تحميل الصفحة</string>
+    <string name="browser_retry">إعادة المحاولة</string>
 </resources>

@@ -15,6 +15,7 @@ data class BrowserUiState(
     val suggestions: List<String> = emptyList(),
     val closedTab: ClosedTab? = null,
     val recentHistory: List<HistoryEntry> = emptyList(),
+    val loadErrorUrl: String? = null,
 ) {
     val activeTab: BrowserTabUi?
         get() = tabs.firstOrNull { it.id == activeTabId }

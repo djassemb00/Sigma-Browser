@@ -71,4 +71,7 @@ interface TabListener {
     fun onCloseRequested(tabId: String)
 
     fun onPermissionRequested(request: PermissionRequest)
+
+    /** The page finished loading with an error (offline, DNS, TLS, timeout). */
+    fun onLoadFailed(tabId: String)
 }

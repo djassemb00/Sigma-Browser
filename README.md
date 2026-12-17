@@ -6,7 +6,7 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 ## الحالة | Status
 
-🚧 **نسخة v0.6.0** — متصفح يعمل محليًا بميزات MVP الأساسية، ولم يُوقَّع/يُنشر بعد.
+🚧 **نسخة v0.7.0** — متصفح يعمل محليًا بميزات MVP الأساسية، ولم يُوقَّع/يُنشر بعد.
 
 **يعمل الآن:**
 - Gradle متعدد الوحدات: `:app` · `:core:designsystem` · `:core:data` · `:core:engine` · `:feature:browser` · `:feature:library` · `:feature:settings`
@@ -24,6 +24,8 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 - **آخر الزيارات** في الصفحة الرئيسية (بلا رفع لأي خادم)
 - **تصدير/استيراد المفضلة** بصيغة Netscape HTML — تعمل مع Chrome وFirefox
 - **وضع سطح المكتب** لكل تبويب (تبديل فوري UA + إعادة تحميل)
+- **معالجة فشل التحميل**: تنبيه مع «إعادة المحاولة» (والإيقاف اليدوي لا يُعدّ خطأً)
+- **نسخ الرابط** من قائمة المتصفح
 - **إعدادات محرك البحث**: DuckDuckGo · Google · Bing · Startpage · Brave · Ecosia
 - واجهة Compose: شريط عنوان موحّد بنجمة المفضلة، صفحة بداية عربية، تبويبات، قائمة
 - `UrlParser` + `SearchEngine` + `ThemeMode` + `PermissionMapper` + `BookmarkBackup` مع 19 اختبار وحدة

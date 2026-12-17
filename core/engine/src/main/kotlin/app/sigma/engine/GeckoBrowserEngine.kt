@@ -103,7 +103,10 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
     }
 
     override fun stop(tabId: String) {
-        tabs[tabId]?.session?.stop()
+        tabs[tabId]?.let { tab ->
+            tab.markStoppedByUser()
+            tab.session.stop()
+        }
     }
 
     override fun goBack(tabId: String) {
@@ -227,6 +230,11 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
     ) {
         private var canGoBack = false
         private var canGoForward = false
+        private var stoppedByUser = false
+
+        fun markStoppedByUser() {
+            stoppedByUser = true
+        }
 
         var isDesktopMode = false
             private set
@@ -245,12 +253,17 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
         fun open(runtime: GeckoRuntime, startUrl: String?) {
             session.progressDelegate = object : GeckoSession.ProgressDelegate {
                 override fun onPageStart(session: GeckoSession, url: String) {
+                    stoppedByUser = false
                     listener.onUrlChanged(id, url)
                     listener.onProgress(id, 0, true)
                 }
 
                 override fun onPageStop(session: GeckoSession, success: Boolean) {
                     listener.onProgress(id, 100, false)
+                    // A load the user cancelled on purpose is not an error.
+                    if (!success && !stoppedByUser) {
+                        listener.onLoadFailed(id)
+                    }
                 }
 
                 override fun onProgress(session: GeckoSession, progress: Int) {

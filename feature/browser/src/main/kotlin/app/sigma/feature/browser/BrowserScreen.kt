@@ -40,7 +40,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.app.DownloadManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
+import android.widget.Toast
 import app.sigma.engine.BrowserViewport
 import app.sigma.engine.PermissionRequest
 import app.sigma.engine.SitePermission
@@ -70,6 +73,15 @@ fun BrowserRoute(
                 putExtra(Intent.EXTRA_TEXT, url)
             }
             context.startActivity(Intent.createChooser(send, null))
+        }
+    }
+
+    val copyCurrentUrl: () -> Unit = {
+        val url = state.activeTab?.url.orEmpty()
+        if (url.isNotBlank()) {
+            context.getSystemService(ClipboardManager::class.java)
+                ?.setPrimaryClip(ClipData.newPlainText("url", url))
+            Toast.makeText(context, R.string.browser_link_copied, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -115,10 +127,13 @@ fun BrowserRoute(
         onOpenBookmarks = onOpenBookmarks,
         onOpenSettings = onOpenSettings,
         onShare = shareCurrentUrl,
+        onCopyLink = copyCurrentUrl,
         onOpenDownloads = openDownloads,
         onCloseAll = viewModel::closeAllTabs,
         onReopenClosedTab = viewModel::reopenClosedTab,
         onDismissClosedTab = viewModel::dismissClosedTab,
+        onRetryLoad = viewModel::retryLoad,
+        onDismissLoadError = viewModel::dismissLoadError,
         onPermissionDecision = viewModel::resolvePermission,
     )
 }
@@ -145,16 +160,21 @@ fun BrowserScreen(
     onOpenBookmarks: () -> Unit,
     onOpenSettings: () -> Unit,
     onShare: () -> Unit,
+    onCopyLink: () -> Unit,
     onOpenDownloads: () -> Unit,
     onCloseAll: () -> Unit,
     onReopenClosedTab: () -> Unit,
     onDismissClosedTab: () -> Unit,
+    onRetryLoad: () -> Unit,
+    onDismissLoadError: () -> Unit,
     onPermissionDecision: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val activeTab = state.activeTab
     val snackbarHostState = remember { SnackbarHostState() }
     val undoLabel = stringResource(R.string.browser_undo)
+    val retryLabel = stringResource(R.string.browser_retry)
+    val loadFailedMessage = stringResource(R.string.browser_load_failed)
 
     LaunchedEffect(state.closedTab) {
         val closed = state.closedTab ?: return@LaunchedEffect
@@ -167,6 +187,20 @@ fun BrowserScreen(
             onReopenClosedTab()
         } else {
             onDismissClosedTab()
+        }
+    }
+
+    LaunchedEffect(state.loadErrorUrl) {
+        if (state.loadErrorUrl == null) return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = loadFailedMessage,
+            actionLabel = retryLabel,
+            duration = SnackbarDuration.Long,
+        )
+        if (result == SnackbarResult.ActionPerformed) {
+            onRetryLoad()
+        } else {
+            onDismissLoadError()
         }
     }
 
@@ -251,6 +285,10 @@ fun BrowserScreen(
             onOpenDownloads = {
                 onDismissMenu()
                 onOpenDownloads()
+            },
+            onCopyLink = {
+                onDismissMenu()
+                onCopyLink()
             },
             onShare = {
                 onDismissMenu()

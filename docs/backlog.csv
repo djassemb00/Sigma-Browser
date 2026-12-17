@@ -19,7 +19,7 @@ SIG-023,التبويب الخاص,GeckoSessionSettings.usePrivateMode + عزل +
 SIG-024,استعادة الجلسة,حفظ GeckoSession.sessionState والتبويبات في Room,2,P1,1.5,browser,PARTIAL
 SIG-025,التنقل والرجوع التنبؤي,رجوع/تقدم/إعادة تحميل/إيقاف + Predictive Back API 36,2,P0,1,browser,DONE
 SIG-026,أذونات المواقع,PermissionDelegate + واجهة موافقة لكل موقع + تذكر القرار,2,P0,1.5,privacy,PARTIAL
-SIG-027,صفحات الخطأ,بلا إنترنت، DNS، SSL، 404، إعادة محاولة بالعربية,2,P1,1,ui,TODO
+SIG-027,صفحات الخطأ,تنبيه فشل التحميل مع زر إعادة المحاولة (Snackbar)؛ صفحة خطأ مخصصة ما زالت TODO,2,P1,1,ui,PARTIAL
 SIG-030,سجل التصفح,تسجيل الزيارات، بحث، حذف انتقائي، تجميع حسب اليوم,3,P0,2,data,DONE
 SIG-031,المفضلة والمجلدات,إضافة/تعديل/حذف، ترتيب، مجلدات، أيقونات,3,P0,2,data,DONE
 SIG-032,المجموعات,حفظ صفحات في مجموعات مع ملاحظات,3,P1,2,feature,TODO

@@ -52,7 +52,7 @@ class BrowserViewModel(
         override fun onUrlChanged(tabId: String, url: String) {
             updateTab(tabId) { it.copy(url = url) }
             if (_state.value.activeTabId == tabId) {
-                _state.update { it.copy(addressText = url) }
+                _state.update { it.copy(addressText = url, loadErrorUrl = null) }
                 refreshBookmarkState(url)
             }
         }
@@ -80,6 +80,13 @@ class BrowserViewModel(
 
         override fun onCloseRequested(tabId: String) {
             closeTab(tabId)
+        }
+
+        override fun onLoadFailed(tabId: String) {
+            val tab = _state.value.tabs.firstOrNull { it.id == tabId } ?: return
+            if (_state.value.activeTabId != tabId) return
+            if (tab.url.isBlank()) return
+            _state.update { it.copy(loadErrorUrl = tab.url) }
         }
 
         override fun onPermissionRequested(request: PermissionRequest) {
@@ -218,6 +225,7 @@ class BrowserViewModel(
                 addressText = tab?.url.orEmpty(),
                 isTabsSheetVisible = false,
                 isMenuVisible = false,
+                loadErrorUrl = null,
             )
         }
         _state.value.activeTab?.url?.let(::refreshBookmarkState)
@@ -268,6 +276,7 @@ class BrowserViewModel(
         _state.update { state ->
             state.copy(
                 addressText = url,
+                loadErrorUrl = null,
                 tabs = state.tabs.map {
                     if (it.id == tabId) it.copy(url = url, isLoading = true) else it
                 },
@@ -287,6 +296,15 @@ class BrowserViewModel(
 
     fun goForward() {
         _state.value.activeTabId?.let(engine::goForward)
+    }
+
+    fun retryLoad() {
+        _state.update { it.copy(loadErrorUrl = null) }
+        _state.value.activeTabId?.let(engine::reload)
+    }
+
+    fun dismissLoadError() {
+        _state.update { it.copy(loadErrorUrl = null) }
     }
 
     fun toggleDesktopMode() {
