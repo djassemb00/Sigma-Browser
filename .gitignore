@@ -29,3 +29,4 @@ Thumbs.db
 *.aab
 *.ap_
 *.dex
+__pycache__/

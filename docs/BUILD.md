@@ -75,6 +75,10 @@
 - لا يحتاج الإذن `geckoViewAddons` لأنه لا يستخدم native messaging بعد.
 - اختبار قواعد الحجب: `node tools/blocker_test.js` (يعمل في CI).
 
+## فحص السقالة
+
+`tools/check_scaffold.py` يتحقق من: syntax-adjacent structure, الحزم والاستيراد عبر الوحدات، مراجع الموارد في اللغتين، تطابق أسماء الوسائط المسماة مع تعريفات الدوال/data classes، وتكرار أسماء الوسائط في التعريف نفسه — وهذا الأخير كشف خطأً حقيقيًا قبل التصريف.
+
 ## التحميلات
 
 - تُعالج في `GeckoBrowserEngine.onExternalResponse` عبر `DownloadManager` (لا خادم وسيط).

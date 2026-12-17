@@ -66,9 +66,9 @@ def _split_top_level(raw: str) -> list[str]:
     depth = 0
     current = ""
     for char in raw:
-        if char in "([{<":
+        if char in "([{":
             depth += 1
-        elif char in ")]}>":
+        elif char in ")]}":
             depth -= 1
         if char == "," and depth == 0:
             parts.append(current)
@@ -78,6 +78,52 @@ def _split_top_level(raw: str) -> list[str]:
     if current.strip():
         parts.append(current)
     return parts
+
+
+def _declared_functions(sources: dict[Path, str]) -> dict[str, set[str]]:
+    """Map unique function/data-class names to their named parameters."""
+    declarations: dict[str, list[set[str]]] = {}
+    pattern = re.compile(r"\b(?:fun|data class|class)\s+(?:<[^>]*>\s*)?(\w+)\s*\(")
+    for src in sources.values():
+        for match in pattern.finditer(src):
+            raw = _params_inside(src, match.end() - 1)
+            if raw is None:
+                continue
+            names = set()
+            for part in _split_top_level(raw):
+                name = part.strip().split(":")[0].strip()
+                for prefix in ("vararg ", "noinline ", "crossinline ", "private ", "val ", "var "):
+                    name = name.replace(prefix, "")
+                if re.fullmatch(r"\w+", name):
+                    names.add(name)
+            declarations.setdefault(match.group(1), []).append(names)
+    return {
+        name: sets[0]
+        for name, sets in declarations.items()
+        if len(sets) == 1
+    }
+
+
+def check_named_arguments(
+    path: Path, src: str, declared: dict[str, set[str]]
+) -> None:
+    for match in re.finditer(r"(?<![\w.])([A-Z]\w*)\s*\(", src):
+        name = match.group(1)
+        params = declared.get(name)
+        if params is None:
+            continue
+        raw = _params_inside(src, match.end() - 1)
+        if raw is None:
+            continue
+        for part in _split_top_level(raw):
+            arg = part.strip()
+            named = re.match(r"(\w+)\s*=(?!=)", arg)
+            if named and named.group(1) not in params:
+                line = src[: match.start()].count("\n") + 1
+                errors.append(
+                    f"{path.relative_to(ROOT)}:{line}: "
+                    f"{name} has no parameter '{named.group(1)}'"
+                )
 
 
 def check_duplicate_params(path: Path, src: str) -> None:
@@ -105,9 +151,11 @@ packages: set[str] = set()
 declarations: dict[str, str] = {}
 imports: list[tuple[Path, str]] = []
 string_refs: list[tuple[Path, str]] = []
+sources: dict[Path, str] = {}
 
 for path in kt_files:
     src = path.read_text(encoding="utf-8")
+    sources[path] = src
     check_balance(path, src)
     check_duplicate_params(path, src)
 
@@ -245,6 +293,10 @@ for path, imp in imports:
             f"{path.relative_to(ROOT)}: imports '{imp}' from {owner} "
             f"but {current}/build.gradle.kts has no {project_path} dependency"
         )
+
+declared_functions = _declared_functions(sources)
+for path, src in sources.items():
+    check_named_arguments(path, src, declared_functions)
 
 print(f"Kotlin files: {len(kt_files)}")
 print(f"Packages: {len(packages)}")
