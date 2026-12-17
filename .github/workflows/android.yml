@@ -70,14 +70,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace
+        run: bash tools/ci_gradle.sh testDebugUnitTest
 
       - name: Assemble debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: bash tools/ci_gradle.sh assembleDebug
 
       # R8/keep-rule smoke test: unsigned artifact is fine here.
       - name: Assemble release (R8)
-        run: ./gradlew :app:assembleRelease --stacktrace
+        run: bash tools/ci_gradle.sh :app:assembleRelease
 
       # Informational until a lint baseline is generated on a real toolchain.
       - name: Lint (non-blocking)
