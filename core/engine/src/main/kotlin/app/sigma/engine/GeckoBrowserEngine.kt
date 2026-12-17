@@ -1,0 +1,295 @@
+package app.sigma.engine
+
+import android.app.DownloadManager
+import android.content.Context
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import org.mozilla.geckoview.GeckoRuntime
+import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.GeckoSessionSettings
+import java.util.UUID
+
+/**
+ * GeckoView-backed [BrowserEngine].
+ *
+ * All GeckoView calls must happen on the main thread, so this class is created
+ * and used from the UI process. Session delegates are delivered on the main
+ * thread as well; the ViewModel applies the results through thread-safe state.
+ */
+class GeckoBrowserEngine(context: Context) : BrowserEngine {
+
+    private val appContext: Context = context.applicationContext
+
+    private val tabs = LinkedHashMap<String, GeckoTab>()
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private val downloadManager: DownloadManager by lazy {
+        appContext.getSystemService(DownloadManager::class.java)
+    }
+
+    private val pendingPermissions = mutableMapOf<Long, GeckoSession.PermissionDelegate.Callback>()
+
+    private var nextPermissionId = 1L
+
+    /**
+     * Created lazily so app start-up does not block on engine initialisation.
+     * The bundled blocker extension is installed once, as early as possible.
+     */
+    private val runtime: GeckoRuntime by lazy {
+        GeckoRuntime.create(appContext).also { runtime ->
+            runtime.webExtensionController.installBuiltIn(BLOCKER_ASSET)
+        }
+    }
+
+    @Volatile
+    private var released = false
+
+    override fun resolvePermission(requestId: Long, allow: Boolean) {
+        val callback = pendingPermissions.remove(requestId) ?: return
+        mainHandler.post {
+            if (allow) callback.grant() else callback.reject()
+        }
+    }
+
+    override fun preWarm() {
+        if (!released) runtime
+    }
+
+    override fun createTab(
+        isPrivate: Boolean,
+        startUrl: String?,
+        listener: TabListener,
+    ): String {
+        check(!released) { "Engine already released" }
+
+        val id = UUID.randomUUID().toString()
+        val settings = GeckoSessionSettings.Builder()
+            .usePrivateMode(isPrivate)
+            .useTrackingProtection(true)
+            .build()
+
+        val tab = GeckoTab(
+            id = id,
+            isPrivate = isPrivate,
+            session = GeckoSession(settings),
+            listener = listener,
+        )
+        tabs[id] = tab
+        tab.open(runtime, startUrl)
+        return id
+    }
+
+    override fun closeTab(tabId: String) {
+        tabs.remove(tabId)?.close()
+    }
+
+    override fun selectTab(tabId: String) {
+        // A single GeckoView is reused; BrowserViewport attaches the selected
+        // session, so there is nothing to switch inside the engine yet.
+    }
+
+    override fun loadUrl(tabId: String, url: String) {
+        tabs[tabId]?.session?.loadUri(url)
+    }
+
+    override fun reload(tabId: String) {
+        tabs[tabId]?.session?.reload()
+    }
+
+    override fun stop(tabId: String) {
+        tabs[tabId]?.session?.stop()
+    }
+
+    override fun goBack(tabId: String) {
+        tabs[tabId]?.session?.goBack()
+    }
+
+    override fun goForward(tabId: String) {
+        tabs[tabId]?.session?.goForward()
+    }
+
+    /** Exposed for [BrowserViewport]; not part of the engine-agnostic API. */
+    fun sessionFor(tabId: String): GeckoSession? = tabs[tabId]?.session
+
+    override fun shutdown() {
+        released = true
+        tabs.values.forEach(GeckoTab::close)
+        tabs.clear()
+        pendingPermissions.values.forEach { it.reject() }
+        pendingPermissions.clear()
+    }
+
+    /**
+     * Downloads are handled by the system DownloadManager so they survive the
+     * app and appear in the standard Downloads UI.
+     *
+     * Private tabs never download: writing a file from a private session would
+     * leave a trace outside the private container.
+     */
+    private fun enqueueDownload(
+        isPrivate: Boolean,
+        response: GeckoSession.WebResponseInfo,
+    ) {
+        if (isPrivate) return
+
+        val uri = runCatching { Uri.parse(response.uri) }.getOrNull() ?: return
+        val fileName = safeFileName(response.filename, uri)
+
+        val request = DownloadManager.Request(uri)
+            .setTitle(fileName)
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // No storage permission needed for public Downloads on Android 10+.
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+        } else {
+            // Older devices would need WRITE_EXTERNAL_STORAGE; use the
+            // app-specific directory instead of asking for a broad permission.
+            request.setDestinationInExternalFilesDir(
+                appContext,
+                Environment.DIRECTORY_DOWNLOADS,
+                fileName,
+            )
+        }
+
+        response.contentType?.takeIf { it.isNotBlank() }?.let(request::setMimeType)
+
+        runCatching { downloadManager.enqueue(request) }
+    }
+
+    private fun safeFileName(name: String?, uri: Uri): String {
+        val raw = name?.takeIf { it.isNotBlank() }
+            ?: uri.lastPathSegment
+            ?: DEFAULT_DOWNLOAD_NAME
+        // Keep Unicode letters so Arabic file names stay readable.
+        val cleaned = raw.substringAfterLast('/')
+            .replace(Regex("[^\\p{L}\\p{N}._-]"), "_")
+            .take(MAX_FILE_NAME)
+        return cleaned.ifBlank { DEFAULT_DOWNLOAD_NAME }
+    }
+
+    private fun handleContentPermission(
+        tabId: String,
+        permission: GeckoSession.PermissionDelegate.ContentPermission,
+        callback: GeckoSession.PermissionDelegate.Callback,
+    ) {
+        val raw = permission.permission
+
+        // Muted autoplay is granted silently: prompting for it would be noise.
+        if (PermissionMapper.isAutoplay(raw)) {
+            callback.grant()
+            return
+        }
+
+        val sitePermission = PermissionMapper.toSitePermission(raw)
+        if (sitePermission == null) {
+            callback.reject()
+            return
+        }
+
+        val uriString = permission.uri ?: ""
+        val host = runCatching { Uri.parse(uriString).host }.getOrNull() ?: uriString
+        val requestId = nextPermissionId++
+        pendingPermissions[requestId] = callback
+        tabs[tabId]?.listener?.onPermissionRequested(
+            PermissionRequest(
+                id = requestId,
+                tabId = tabId,
+                host = host,
+                permission = sitePermission,
+            ),
+        )
+    }
+
+    private companion object {
+        /** Built-in extensions are loaded from the APK, without signing. */
+        const val BLOCKER_ASSET = "resource://android/assets/blocker/"
+
+        const val DEFAULT_DOWNLOAD_NAME = "download"
+        const val MAX_FILE_NAME = 80
+    }
+
+    private inner class GeckoTab(
+        val id: String,
+        val isPrivate: Boolean,
+        val session: GeckoSession,
+        val listener: TabListener,
+    ) {
+        private var canGoBack = false
+        private var canGoForward = false
+
+        fun open(runtime: GeckoRuntime, startUrl: String?) {
+            session.progressDelegate = object : GeckoSession.ProgressDelegate {
+                override fun onPageStart(session: GeckoSession, url: String) {
+                    listener.onUrlChanged(id, url)
+                    listener.onProgress(id, 0, true)
+                }
+
+                override fun onPageStop(session: GeckoSession, success: Boolean) {
+                    listener.onProgress(id, 100, false)
+                }
+
+                override fun onProgress(session: GeckoSession, progress: Int) {
+                    listener.onProgress(id, progress, progress < 100)
+                }
+
+                override fun onSecurityChange(
+                    session: GeckoSession,
+                    securityInfo: GeckoSession.ProgressDelegate.SecurityInformation,
+                ) {
+                    listener.onSecurityChanged(id, securityInfo.isSecure)
+                }
+            }
+
+            session.navigationDelegate = object : GeckoSession.NavigationDelegate {
+                override fun onCanGoBack(session: GeckoSession, canGoBack: Boolean) {
+                    this@GeckoTab.canGoBack = canGoBack
+                    listener.onNavigationStateChanged(id, canGoBack, canGoForward)
+                }
+
+                override fun onCanGoForward(session: GeckoSession, canGoForward: Boolean) {
+                    this@GeckoTab.canGoForward = canGoForward
+                    listener.onNavigationStateChanged(id, canGoBack, canGoForward)
+                }
+            }
+
+            session.permissionDelegate = object : GeckoSession.PermissionDelegate {
+                override fun onContentPermissionRequest(
+                    session: GeckoSession,
+                    permission: GeckoSession.PermissionDelegate.ContentPermission,
+                    callback: GeckoSession.PermissionDelegate.Callback,
+                ) {
+                    handleContentPermission(id, permission, callback)
+                }
+            }
+
+            session.contentDelegate = object : GeckoSession.ContentDelegate {
+                override fun onTitleChange(session: GeckoSession, title: String?) {
+                    listener.onTitleChanged(id, title.orEmpty())
+                }
+
+                override fun onCloseRequest(session: GeckoSession) {
+                    listener.onCloseRequested(id)
+                }
+
+                override fun onExternalResponse(
+                    session: GeckoSession,
+                    response: GeckoSession.WebResponseInfo,
+                ) {
+                    enqueueDownload(isPrivate, response)
+                }
+            }
+
+            session.open(runtime)
+            if (startUrl != null) session.loadUri(startUrl)
+        }
+
+        fun close() {
+            session.close()
+        }
+    }
+}

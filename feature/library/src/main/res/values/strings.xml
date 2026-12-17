@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_history">السجل</string>
+    <string name="library_bookmarks">المفضلة</string>
+    <string name="library_search_hint">ابحث في السجل والمفضلة</string>
+    <string name="library_empty_history">لا يوجد سجل بعد</string>
+    <string name="library_empty_bookmarks">لا توجد صفحات محفوظة بعد</string>
+    <string name="library_empty_hint">الصفحات التي تزورها ستظهر هنا</string>
+    <string name="library_clear_title">مسح البيانات</string>
+    <string name="library_clear_history_message">سيُمسح كل سجل التصفح نهائيًا من هذا الجهاز.</string>
+    <string name="library_clear_bookmarks_message">ستُمسح كل المفضلة نهائيًا من هذا الجهاز.</string>
+    <string name="library_clear">مسح الكل</string>
+    <string name="library_clear_confirm">مسح</string>
+    <string name="library_cancel">إلغاء</string>
+    <string name="library_back">رجوع</string>
+    <string name="library_delete">حذف</string>
+    <string name="library_open">فتح</string>
+</resources>

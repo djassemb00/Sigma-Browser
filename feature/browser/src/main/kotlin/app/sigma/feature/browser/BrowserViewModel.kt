@@ -1,0 +1,400 @@
+package app.sigma.feature.browser
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import app.sigma.data.BookmarkRepository
+import app.sigma.data.HistoryRepository
+import app.sigma.data.SavedTab
+import app.sigma.data.TabSessionRepository
+import app.sigma.data.UserSettings
+import app.sigma.engine.BrowserEngine
+import app.sigma.engine.PermissionRequest
+import app.sigma.engine.TabListener
+import app.sigma.engine.UrlParser
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+class BrowserViewModel(
+    private val engine: BrowserEngine,
+    private val historyRepository: HistoryRepository,
+    private val bookmarkRepository: BookmarkRepository,
+    private val tabSessionRepository: TabSessionRepository,
+    private val settings: UserSettings,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(BrowserUiState())
+    val state: StateFlow<BrowserUiState> = _state.asStateFlow()
+
+    /** Avoids writing a history row every time Gecko re-emits page stop. */
+    private val lastRecordedUrl = mutableMapOf<String, String>()
+
+    private val permissionQueue = ArrayDeque<PermissionRequest>()
+
+    /** A link received from another app before the tabs finished restoring. */
+    private var pendingExternalUrl: String? = null
+
+    private var suggestionsJob: Job? = null
+
+    private val tabListener = object : TabListener {
+
+        override fun onTitleChanged(tabId: String, title: String) {
+            updateTab(tabId) { it.copy(title = title) }
+        }
+
+        override fun onUrlChanged(tabId: String, url: String) {
+            updateTab(tabId) { it.copy(url = url) }
+            if (_state.value.activeTabId == tabId) {
+                _state.update { it.copy(addressText = url) }
+                refreshBookmarkState(url)
+            }
+        }
+
+        override fun onProgress(tabId: String, progress: Int, isLoading: Boolean) {
+            updateTab(tabId) { it.copy(progress = progress, isLoading = isLoading) }
+            if (!isLoading && progress >= 100) {
+                recordHistory(tabId)
+            }
+        }
+
+        override fun onNavigationStateChanged(
+            tabId: String,
+            canGoBack: Boolean,
+            canGoForward: Boolean,
+        ) {
+            updateTab(tabId) {
+                it.copy(canGoBack = canGoBack, canGoForward = canGoForward)
+            }
+        }
+
+        override fun onSecurityChanged(tabId: String, isSecure: Boolean) {
+            updateTab(tabId) { it.copy(isSecure = isSecure) }
+        }
+
+        override fun onCloseRequested(tabId: String) {
+            closeTab(tabId)
+        }
+
+        override fun onPermissionRequested(request: PermissionRequest) {
+            val current = _state.value.permissionRequest
+            if (current == null) {
+                _state.update { it.copy(permissionRequest = request) }
+            } else {
+                permissionQueue.addLast(request)
+            }
+        }
+    }
+
+    init {
+        viewModelScope.launch {
+            restoreTabsOrOpenFirst()
+        }
+        loadRecentHistory()
+    }
+
+    fun loadRecentHistory() {
+        viewModelScope.launch {
+            val recent = runCatching { historyRepository.recent(RECENT_LIMIT) }
+                .getOrDefault(emptyList())
+            _state.update { it.copy(recentHistory = recent) }
+        }
+    }
+
+    private suspend fun restoreTabsOrOpenFirst() {
+        val saved = runCatching { tabSessionRepository.load() }.getOrDefault(emptyList())
+        if (saved.isEmpty()) {
+            openNewTab()
+        } else {
+            saved.sortedBy { it.position }.forEach { tab ->
+                openNewTab(url = tab.url)
+            }
+        }
+        pendingExternalUrl?.let { url ->
+            pendingExternalUrl = null
+            navigate(url)
+        }
+    }
+
+    fun openNewTab(isPrivate: Boolean = false, url: String? = null) {
+        clearSuggestions()
+        val tabId = engine.createTab(isPrivate = isPrivate, startUrl = url, listener = tabListener)
+        val tab = BrowserTabUi(
+            id = tabId,
+            url = url.orEmpty(),
+            isPrivate = isPrivate,
+        )
+        _state.update { state ->
+            state.copy(
+                tabs = state.tabs + tab,
+                activeTabId = tabId,
+                addressText = url.orEmpty(),
+                isTabsSheetVisible = false,
+                isMenuVisible = false,
+                isBookmarked = false,
+            )
+        }
+        url?.let(::refreshBookmarkState)
+    }
+
+    fun closeTab(tabId: String) {
+        val closing = _state.value.tabs.firstOrNull { it.id == tabId }
+        engine.closeTab(tabId)
+        lastRecordedUrl.remove(tabId)
+
+        var nextActiveId: String? = null
+        _state.update { state ->
+            val remaining = state.tabs.filterNot { it.id == tabId }
+            nextActiveId = when {
+                state.activeTabId != tabId -> state.activeTabId
+                else -> remaining.lastOrNull()?.id
+            }
+            val nextTab = remaining.firstOrNull { it.id == nextActiveId }
+            state.copy(
+                tabs = remaining,
+                activeTabId = nextActiveId,
+                addressText = nextTab?.url.orEmpty(),
+                isBookmarked = false,
+            )
+        }
+
+        if (_state.value.tabs.isEmpty()) {
+            openNewTab(isPrivate = false)
+        } else {
+            _state.value.activeTab?.url?.let(::refreshBookmarkState)
+        }
+
+        if (closing != null && closing.url.isNotBlank() && !closing.isPrivate) {
+            _state.update {
+                it.copy(closedTab = ClosedTab(url = closing.url, title = closing.displayTitle))
+            }
+        }
+    }
+
+    fun reopenClosedTab() {
+        val closed = _state.value.closedTab ?: return
+        _state.update { it.copy(closedTab = null) }
+        openNewTab(url = closed.url)
+    }
+
+    fun dismissClosedTab() {
+        _state.update { it.copy(closedTab = null) }
+    }
+
+    fun closeAllTabs() {
+        clearSuggestions()
+        if (_state.value.tabs.isEmpty()) {
+            openNewTab()
+            return
+        }
+        _state.value.tabs.forEach { engine.closeTab(it.id) }
+        lastRecordedUrl.clear()
+        _state.update { state ->
+            state.copy(
+                tabs = emptyList(),
+                activeTabId = null,
+                addressText = "",
+                isTabsSheetVisible = false,
+                isMenuVisible = false,
+                isBookmarked = false,
+            )
+        }
+        openNewTab(isPrivate = false)
+    }
+
+    fun selectTab(tabId: String) {
+        clearSuggestions()
+        engine.selectTab(tabId)
+        _state.update { state ->
+            val tab = state.tabs.firstOrNull { it.id == tabId }
+            state.copy(
+                activeTabId = tabId,
+                addressText = tab?.url.orEmpty(),
+                isTabsSheetVisible = false,
+                isMenuVisible = false,
+            )
+        }
+        _state.value.activeTab?.url?.let(::refreshBookmarkState)
+    }
+
+    fun onAddressTextChanged(text: String) {
+        _state.update { it.copy(addressText = text) }
+        suggestionsJob?.cancel()
+
+        if (text.isBlank()) {
+            _state.update { it.copy(suggestions = emptyList()) }
+            return
+        }
+
+        suggestionsJob = viewModelScope.launch {
+            delay(SUGGESTION_DEBOUNCE_MS)
+            val suggestions = buildList {
+                bookmarkRepository.all()
+                    .filter { it.title.contains(text, ignoreCase = true) || it.url.contains(text, ignoreCase = true) }
+                    .take(3)
+                    .forEach { add(it.url) }
+                historyRepository.search(text, limit = 8).forEach { add(it.url) }
+            }.distinct().take(MAX_SUGGESTIONS)
+
+            _state.update { it.copy(suggestions = suggestions) }
+        }
+    }
+
+    fun clearSuggestions() {
+        suggestionsJob?.cancel()
+        _state.update { it.copy(suggestions = emptyList()) }
+    }
+
+    fun navigate(input: String) {
+        val url = UrlParser.normalize(
+            input = input,
+            searchTemplate = settings.searchEngine.value.queryTemplate,
+        ) ?: return
+        val tabId = _state.value.activeTabId
+        if (tabId == null) {
+            // Tabs are still restoring; remember the link and open it afterwards.
+            pendingExternalUrl = url
+            return
+        }
+
+        clearSuggestions()
+        engine.loadUrl(tabId, url)
+        _state.update { state ->
+            state.copy(
+                addressText = url,
+                tabs = state.tabs.map {
+                    if (it.id == tabId) it.copy(url = url, isLoading = true) else it
+                },
+            )
+        }
+        refreshBookmarkState(url)
+    }
+
+    fun reloadOrStop() {
+        val tab = _state.value.activeTab ?: return
+        if (tab.isLoading) engine.stop(tab.id) else engine.reload(tab.id)
+    }
+
+    fun goBack() {
+        _state.value.activeTabId?.let(engine::goBack)
+    }
+
+    fun goForward() {
+        _state.value.activeTabId?.let(engine::goForward)
+    }
+
+    fun openTabsSheet() {
+        _state.update { it.copy(isTabsSheetVisible = true) }
+    }
+
+    fun dismissTabsSheet() {
+        _state.update { it.copy(isTabsSheetVisible = false) }
+    }
+
+    fun openMenu() {
+        _state.update { it.copy(isMenuVisible = true) }
+    }
+
+    fun dismissMenu() {
+        _state.update { it.copy(isMenuVisible = false) }
+    }
+
+    fun toggleBookmark() {
+        val tab = _state.value.activeTab ?: return
+        if (tab.url.isBlank()) return
+        val title = tab.displayTitle.ifBlank { tab.host }
+        viewModelScope.launch {
+            val added = bookmarkRepository.toggle(tab.url, title)
+            _state.update { it.copy(isBookmarked = added) }
+        }
+    }
+
+    fun resolvePermission(allow: Boolean) {
+        val current = _state.value.permissionRequest ?: return
+        engine.resolvePermission(current.id, allow)
+        val next = if (permissionQueue.isEmpty()) null else permissionQueue.removeFirst()
+        _state.update { it.copy(permissionRequest = next) }
+    }
+
+    /** Persists the open, non-private tabs so they can be restored on next launch. */
+    fun saveTabs() {
+        // Never overwrite the saved session with an empty list while restoring.
+        if (_state.value.tabs.isEmpty()) return
+        val snapshot = _state.value.tabs
+            .filter { !it.isPrivate && it.url.isNotBlank() }
+            .mapIndexed { index, tab ->
+                SavedTab(
+                    url = tab.url,
+                    title = tab.displayTitle.ifBlank { tab.host },
+                    position = index,
+                )
+            }
+        viewModelScope.launch {
+            tabSessionRepository.save(snapshot)
+        }
+    }
+
+    private fun refreshBookmarkState(url: String) {
+        if (url.isBlank()) {
+            _state.update { it.copy(isBookmarked = false) }
+            return
+        }
+        viewModelScope.launch {
+            val bookmarked = bookmarkRepository.isBookmarked(url)
+            // Ignore stale results after the user switched tabs.
+            if (_state.value.activeTab?.url == url) {
+                _state.update { it.copy(isBookmarked = bookmarked) }
+            }
+        }
+    }
+
+    private fun recordHistory(tabId: String) {
+        val tab = _state.value.tabs.firstOrNull { it.id == tabId } ?: return
+        if (tab.isPrivate || tab.url.isBlank()) return
+        if (lastRecordedUrl[tabId] == tab.url) return
+        lastRecordedUrl[tabId] = tab.url
+        val title = tab.title.ifBlank { tab.host }
+        viewModelScope.launch {
+            historyRepository.record(tab.url, title)
+            loadRecentHistory()
+        }
+    }
+
+    private fun updateTab(tabId: String, transform: (BrowserTabUi) -> BrowserTabUi) {
+        _state.update { state ->
+            state.copy(
+                tabs = state.tabs.map { if (it.id == tabId) transform(it) else it },
+            )
+        }
+    }
+
+    companion object {
+        private const val SUGGESTION_DEBOUNCE_MS = 250L
+        private const val RECENT_LIMIT = 5
+        private const val MAX_SUGGESTIONS = 5
+
+        fun factory(
+            engine: BrowserEngine,
+            historyRepository: HistoryRepository,
+            bookmarkRepository: BookmarkRepository,
+            tabSessionRepository: TabSessionRepository,
+            settings: UserSettings,
+        ): ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                BrowserViewModel(
+                    engine = engine,
+                    historyRepository = historyRepository,
+                    bookmarkRepository = bookmarkRepository,
+                    tabSessionRepository = tabSessionRepository,
+                    settings = settings,
+                )
+            }
+        }
+    }
+}

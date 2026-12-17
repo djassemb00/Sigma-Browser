@@ -1,0 +1,356 @@
+package app.sigma.feature.browser
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.app.DownloadManager
+import android.content.Intent
+import app.sigma.engine.BrowserViewport
+import app.sigma.engine.PermissionRequest
+import app.sigma.engine.SitePermission
+import app.sigma.engine.GeckoBrowserEngine
+
+/**
+ * Entry point used by :app. Back handling and navigation callbacks live here;
+ * [BrowserScreen] stays stateless and preview-friendly.
+ */
+@Composable
+fun BrowserRoute(
+    viewModel: BrowserViewModel,
+    engine: GeckoBrowserEngine,
+    onOpenHistory: () -> Unit,
+    onOpenBookmarks: () -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    val shareCurrentUrl: () -> Unit = {
+        val url = state.activeTab?.url
+        if (!url.isNullOrBlank()) {
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, url)
+            }
+            context.startActivity(Intent.createChooser(send, null))
+        }
+    }
+
+    val openDownloads: () -> Unit = {
+        val intent = Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }
+    }
+
+    BackHandler(enabled = state.isMenuVisible) {
+        viewModel.dismissMenu()
+    }
+    BackHandler(enabled = state.isTabsSheetVisible) {
+        viewModel.dismissTabsSheet()
+    }
+    BackHandler(
+        enabled = !state.isTabsSheetVisible &&
+            !state.isMenuVisible &&
+            state.activeTab?.canGoBack == true,
+    ) {
+        viewModel.goBack()
+    }
+
+    BrowserScreen(
+        state = state,
+        engine = engine,
+        modifier = modifier,
+        onAddressChange = viewModel::onAddressTextChanged,
+        onNavigate = viewModel::navigate,
+        onReloadOrStop = viewModel::reloadOrStop,
+        onToggleBookmark = viewModel::toggleBookmark,
+        onBack = viewModel::goBack,
+        onForward = viewModel::goForward,
+        onOpenTabs = viewModel::openTabsSheet,
+        onDismissTabs = viewModel::dismissTabsSheet,
+        onOpenMenu = viewModel::openMenu,
+        onDismissMenu = viewModel::dismissMenu,
+        onNewTab = viewModel::openNewTab,
+        onSelectTab = viewModel::selectTab,
+        onCloseTab = viewModel::closeTab,
+        onOpenHistory = onOpenHistory,
+        onOpenBookmarks = onOpenBookmarks,
+        onOpenSettings = onOpenSettings,
+        onShare = shareCurrentUrl,
+        onOpenDownloads = openDownloads,
+        onCloseAll = viewModel::closeAllTabs,
+        onReopenClosedTab = viewModel::reopenClosedTab,
+        onDismissClosedTab = viewModel::dismissClosedTab,
+        onPermissionDecision = viewModel::resolvePermission,
+    )
+}
+
+@Composable
+fun BrowserScreen(
+    state: BrowserUiState,
+    engine: GeckoBrowserEngine,
+    onAddressChange: (String) -> Unit,
+    onNavigate: (String) -> Unit,
+    onReloadOrStop: () -> Unit,
+    onToggleBookmark: () -> Unit,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
+    onOpenTabs: () -> Unit,
+    onDismissTabs: () -> Unit,
+    onOpenMenu: () -> Unit,
+    onDismissMenu: () -> Unit,
+    onNewTab: (Boolean) -> Unit,
+    onSelectTab: (String) -> Unit,
+    onCloseTab: (String) -> Unit,
+    onOpenHistory: () -> Unit,
+    onOpenBookmarks: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onShare: () -> Unit,
+    onOpenDownloads: () -> Unit,
+    onCloseAll: () -> Unit,
+    onReopenClosedTab: () -> Unit,
+    onDismissClosedTab: () -> Unit,
+    onPermissionDecision: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val activeTab = state.activeTab
+    val snackbarHostState = remember { SnackbarHostState() }
+    val undoLabel = stringResource(R.string.browser_undo)
+
+    LaunchedEffect(state.closedTab) {
+        val closed = state.closedTab ?: return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = closed.title.ifBlank { closed.url },
+            actionLabel = undoLabel,
+            duration = SnackbarDuration.Short,
+        )
+        if (result == SnackbarResult.ActionPerformed) {
+            onReopenClosedTab()
+        } else {
+            onDismissClosedTab()
+        }
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            AddressBar(
+                text = state.addressText,
+                isSecure = activeTab?.isSecure == true,
+                isLoading = activeTab?.isLoading == true,
+                isBookmarked = state.isBookmarked,
+                suggestions = state.suggestions,
+                onTextChange = onAddressChange,
+                onSuggestionClick = onNavigate,
+                onSubmit = {
+                    if (state.addressText.isNotBlank()) onNavigate(state.addressText)
+                },
+                onReloadOrStop = onReloadOrStop,
+                onToggleBookmark = onToggleBookmark,
+            )
+        },
+        bottomBar = {
+            BrowserBottomBar(
+                canGoBack = activeTab?.canGoBack == true,
+                canGoForward = activeTab?.canGoForward == true,
+                tabCount = state.tabs.size,
+                onBack = onBack,
+                onForward = onForward,
+                onOpenTabs = onOpenTabs,
+                onOpenMenu = onOpenMenu,
+            )
+        },
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            BrowserViewport(
+                engine = engine,
+                tabId = state.activeTabId,
+                modifier = Modifier.fillMaxSize(),
+            )
+
+            if (!state.hasActiveContent) {
+                HomeScreen(
+                    recent = state.recentHistory,
+                    onNavigate = onNavigate,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+    }
+
+    if (state.isTabsSheetVisible) {
+        TabsSheet(
+            tabs = state.tabs,
+            activeTabId = state.activeTabId,
+            onSelect = onSelectTab,
+            onClose = onCloseTab,
+            onNewTab = onNewTab,
+            onCloseAll = onCloseAll,
+            onDismiss = onDismissTabs,
+        )
+    }
+
+    state.permissionRequest?.let { request ->
+        PermissionDialog(request = request, onDecision = onPermissionDecision)
+    }
+
+    if (state.isMenuVisible) {
+        BrowserMenu(
+            onDismiss = onDismissMenu,
+            onNewPrivateTab = { onNewTab(true) },
+            onOpenDownloads = {
+                onDismissMenu()
+                onOpenDownloads()
+            },
+            onShare = {
+                onDismissMenu()
+                onShare()
+            },
+            onOpenHistory = {
+                onDismissMenu()
+                onOpenHistory()
+            },
+            onOpenBookmarks = {
+                onDismissMenu()
+                onOpenBookmarks()
+            },
+            onOpenSettings = {
+                onDismissMenu()
+                onOpenSettings()
+            },
+        )
+    }
+}
+
+@Composable
+private fun PermissionDialog(
+    request: PermissionRequest,
+    onDecision: (Boolean) -> Unit,
+) {
+    val permissionLabel = stringResource(
+        when (request.permission) {
+            SitePermission.LOCATION -> R.string.browser_permission_location
+            SitePermission.NOTIFICATIONS -> R.string.browser_permission_notifications
+        },
+    )
+
+    AlertDialog(
+        onDismissRequest = { onDecision(false) },
+        title = { Text(stringResource(R.string.browser_permission_title)) },
+        text = {
+            Text(
+                stringResource(
+                    R.string.browser_permission_message,
+                    request.host,
+                    permissionLabel,
+                ),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onDecision(true) }) {
+                Text(stringResource(R.string.browser_permission_allow))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onDecision(false) }) {
+                Text(stringResource(R.string.browser_permission_deny))
+            }
+        },
+    )
+}
+
+@Composable
+private fun BrowserBottomBar(
+    canGoBack: Boolean,
+    canGoForward: Boolean,
+    tabCount: Int,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
+    onOpenTabs: () -> Unit,
+    onOpenMenu: () -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 3.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .height(52.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            IconButton(onClick = onBack, enabled = canGoBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.browser_back),
+                )
+            }
+            IconButton(onClick = onForward, enabled = canGoForward) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = stringResource(R.string.browser_forward),
+                )
+            }
+            TextButton(onClick = onOpenTabs) {
+                Icon(
+                    imageVector = Icons.Default.List,
+                    contentDescription = stringResource(R.string.browser_open_tabs),
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(text = tabCount.toString())
+            }
+            IconButton(onClick = onOpenMenu) {
+                Icon(
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = stringResource(R.string.browser_menu),
+                )
+            }
+        }
+    }
+}

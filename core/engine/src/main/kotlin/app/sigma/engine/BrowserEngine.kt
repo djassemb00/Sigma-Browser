@@ -1,0 +1,71 @@
+package app.sigma.engine
+
+/**
+ * Engine-agnostic facade over the web engine.
+ *
+ * The UI and ViewModels depend on this interface only, so the GeckoView
+ * implementation can be swapped for a WebView-based "Lite" engine without
+ * touching product code (see docs/PLAN_AR.md — risk R10).
+ */
+enum class SitePermission {
+    LOCATION,
+    NOTIFICATIONS,
+}
+
+/** A site permission prompt waiting for the user's decision. */
+data class PermissionRequest(
+    val id: Long,
+    val tabId: String,
+    val host: String,
+    val permission: SitePermission,
+)
+
+interface BrowserEngine {
+
+    /** Creates a tab and returns its stable id. Must be called on the main thread. */
+    fun createTab(
+        isPrivate: Boolean,
+        startUrl: String?,
+        listener: TabListener,
+    ): String
+
+    fun closeTab(tabId: String)
+
+    fun selectTab(tabId: String)
+
+    fun loadUrl(tabId: String, url: String)
+
+    fun reload(tabId: String)
+
+    fun stop(tabId: String)
+
+    fun goBack(tabId: String)
+
+    fun goForward(tabId: String)
+
+    /** Grants or denies a previously emitted [PermissionRequest]. */
+    fun resolvePermission(requestId: Long, allow: Boolean)
+
+    /** Warms up the engine so the first tab opens faster. Safe to call early. */
+    fun preWarm()
+
+    fun shutdown()
+}
+
+/** Callbacks emitted by a tab. Implementations may invoke these from any thread. */
+interface TabListener {
+
+    fun onTitleChanged(tabId: String, title: String)
+
+    fun onUrlChanged(tabId: String, url: String)
+
+    fun onProgress(tabId: String, progress: Int, isLoading: Boolean)
+
+    fun onNavigationStateChanged(tabId: String, canGoBack: Boolean, canGoForward: Boolean)
+
+    fun onSecurityChanged(tabId: String, isSecure: Boolean)
+
+    fun onCloseRequested(tabId: String)
+
+    fun onPermissionRequested(request: PermissionRequest)
+}

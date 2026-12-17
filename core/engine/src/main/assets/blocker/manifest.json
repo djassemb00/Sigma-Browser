@@ -1,0 +1,19 @@
+{
+  "manifest_version": 2,
+  "name": "Sigma Blocker",
+  "version": "1.0.0",
+  "description": "Bundled ad and tracker blocking rules for Sigma Browser.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "blocker@sigma.browser"
+    }
+  },
+  "permissions": [
+    "webRequest",
+    "webRequestBlocking",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  }
+}

@@ -1,0 +1,57 @@
+ID,Title,Description,Phase,Priority,EstimateDays,Labels,Status
+SIG-001,مقابلات المستخدمين,10-15 مقابلة، سؤال محوري: ما أكثر شيء يزعجك في متصفحك؟,0,P0,2,research,TODO
+SIG-002,تحليل المنافسين,مصفوفة 5 منافسين: ميزات، حجم، تقييمات، شكاوى شائعة,0,P0,1,research,TODO
+SIG-003,تدقيق الاسم والعلامة,التحقق من عدم تعارض Sigma Browser مع علامات مسجلة في فئة البرمجيات,0,P0,0.5,legal,TODO
+SIG-004,حسابات المنصات,Play Console، GitHub Org، Supabase، Vercel، Sentry,0,P0,0.5,setup,TODO
+SIG-005,قوالب المستودع,PR/Issue templates، SECURITY.md، CONTRIBUTING.md، LICENSE MPL-2.0,0,P1,1,setup,TODO
+SIG-006,نموذج Figma أولي,7 شاشات: Home، Browser، Tabs، Bookmarks، Settings، Downloads، Reader,0,P0,2,design,TODO
+SIG-007,اختبار جدوى GeckoView,تشغيل صفحة حقيقية على جهاز 2GB وقياس زمن البدء والذاكرة,0,P0,1,research,TODO
+SIG-010,سقالة Gradle متعددة الوحدات,app/core/feature + Version Catalog + BuildKonfig,1,P0,1,infra,DONE
+SIG-011,تصميم النظام والثيم,Compose Material3، ألوان فاتح/داكن، خط عربي، مكونات RTL,1,P0,1.5,ui,DONE
+SIG-012,دمج GeckoView,GeckoRuntime + GeckoSession + شاشة Hello Gecko,1,P0,1,engine,DONE
+SIG-013,CI على GitHub Actions,build + lint + unit tests + cache لـ Gradle,1,P0,1,infra,DONE
+SIG-014,التوقيع والإصدارات,keystore، Play App Signing، build types، إصدار debug/release,1,P1,0.5,infra,TODO
+SIG-015,مراقبة الأخطاء,Sentry/Crashlytics مع opt-in وعدم تسجيل الروابط,1,P2,0.5,infra,TODO
+SIG-020,شاشة المتصفح الأساسية,GeckoView + شريط عنوان + مؤشر تقدم + أزرار تنقل,2,P0,3,browser,DONE
+SIG-021,شريط العنوان الموحد,بحث/رابط، اقتراحات، إكمال تلقائي، اختيار محرك البحث,2,P0,2,ui,DONE
+SIG-022,نموذج التبويبات,مستودع تبويبات + StateFlow + شبكة تبويبات + إنشاء/إغلاق,2,P0,3,browser,DONE
+SIG-023,التبويب الخاص,GeckoSessionSettings.usePrivateMode + عزل + حذف عند الخروج,2,P0,2,privacy,DONE
+SIG-024,استعادة الجلسة,حفظ GeckoSession.sessionState والتبويبات في Room,2,P1,1.5,browser,PARTIAL
+SIG-025,التنقل والرجوع التنبؤي,رجوع/تقدم/إعادة تحميل/إيقاف + Predictive Back API 36,2,P0,1,browser,DONE
+SIG-026,أذونات المواقع,PermissionDelegate + واجهة موافقة لكل موقع + تذكر القرار,2,P0,1.5,privacy,PARTIAL
+SIG-027,صفحات الخطأ,بلا إنترنت، DNS، SSL، 404، إعادة محاولة بالعربية,2,P1,1,ui,TODO
+SIG-030,سجل التصفح,تسجيل الزيارات، بحث، حذف انتقائي، تجميع حسب اليوم,3,P0,2,data,DONE
+SIG-031,المفضلة والمجلدات,إضافة/تعديل/حذف، ترتيب، مجلدات، أيقونات,3,P0,2,data,DONE
+SIG-032,المجموعات,حفظ صفحات في مجموعات مع ملاحظات,3,P1,2,feature,TODO
+SIG-033,إدارة التحميلات,تنزيل، إيقاف، استئناف، إشعارات، فتح الملف,3,P0,2.5,feature,PARTIAL
+SIG-034,وضع القارئ,Readability + ضبط الخط والاتجاه للعربية,3,P1,2,feature,TODO
+SIG-035,تكامل مع النظام,مشاركة، فتح باستخدام، إضافة للشاشة الرئيسية,3,P1,1.5,integration,PARTIAL
+SIG-040,تفعيل Content Blocking,useTrackingProtection + عدّاد محجوب لكل صفحة,4,P0,1.5,privacy,DONE
+SIG-041,إضافة الحجب المدمجة,WebExtension مدمجة تقرأ EasyList/EasyPrivacy وتستخدم webRequest,4,P0,3,privacy,DONE
+SIG-042,تحديث قوائم الحجب,WorkManager + تنزيل موقّع من Vercel + تحقق checksum,4,P0,1.5,backend,TODO
+SIG-043,تقرير الحماية,عناصر محجوبة، ميغابايت موفرة، إحصاءات أسبوعية,4,P1,1,privacy,TODO
+SIG-044,وضع توفير البيانات,تعطيل صور/فيديو/سكربتات اختياريًا + مؤشر التوفير,4,P1,1,feature,TODO
+SIG-050,شاشة الإعدادات,بحث، خصوصية، مظهر، خط، صفحة رئيسية، بيانات,5,P0,2,ui,DONE
+SIG-051,حذف البيانات,حذف بنطاقات: سجل، كوكيز، تخزين، كل شيء,5,P0,1,privacy,DONE
+SIG-052,التوطين الكامل,عربي/إنجليزي/فرنسي + مراجعة RTL + أرقام,5,P0,1.5,i18n,PARTIAL
+SIG-053,شاشة عن التطبيق,التراخيص، سياسة الخصوصية، الإصدار، التواصل,5,P1,0.5,legal,PARTIAL
+SIG-060,تحسين الأداء,Baseline Profiles، R8، تسريع البدء البارد، إدارة الذاكرة,6,P0,2,performance,TODO
+SIG-061,تقليل حجم الحزمة,ABI splits، إزالة موارد، مراجعة التبعيات,6,P0,1,performance,TODO
+SIG-062,إمكانية الوصول,TalkBack، تباين AA، تكبير 200%، ترتيب تركيز,6,P1,1.5,a11y,TODO
+SIG-063,معالجة الأخطاء الشاملة,حالات حدية: شبكة ضعيفة، ملفات كبيرة، ذاكرة منخفضة,6,P0,1.5,quality,TODO
+SIG-064,اختبارات انحدار آلية,Compose UI tests للتدفقات الحرجة + تقرير QA,6,P1,1,quality,TODO
+SIG-070,إطلاق Closed Testing,20-50 مستخفضًا، استبيان، جمع crash/ANR,7,P0,3,release,TODO
+SIG-071,إصلاح أخطاء Beta,معالجة أعلى 20 خطأً بحسب الأثر,7,P0,3,quality,TODO
+SIG-072,قياس أداء الأجهزة الضعيفة,Redmi 9A/2GB: بدء، تمرير، تبديل تبويبات,7,P0,1,performance,TODO
+SIG-073,قرار Go/No-Go,مراجعة المؤشرات وتأكيد النطاق النهائي,7,P0,1,release,TODO
+SIG-080,صفحة Google Play,عنوان، وصف قصير/طويل، 8 لقطات، فيديو 30ث، أيقونة,8,P0,2,marketing,TODO
+SIG-081,ملفات الامتثال,Data Safety، تصنيف المحتوى، سياسة خصوصية منشورة,8,P0,1,legal,TODO
+SIG-082,إطلاق تدريجي,AAB موقّع، 10% ثم 50% ثم 100%، مراقبة,8,P0,1,release,TODO
+SIG-083,حملة الإطلاق,3 منشورات، مجتمعات عربية، Product Hunt، قائمة انتظار,8,P1,2,marketing,TODO
+SIG-084,لوحة المؤشرات,متابعة أسبوعية: تثبيت، احتفاظ، crash، تقييمات,8,P1,1,analytics,TODO
+SIG-090,المزامنة E2EE,حساب اختياري، تشفير من طرف العميل، Supabase RLS,9,P1,3,sync,TODO
+SIG-091,استيراد المفضلة,استيراد HTML من Chrome/Firefox مع معاينة,9,P1,2,sync,TODO
+SIG-092,الإضافات الموقّعة,قائمة منسّقة + تثبيت/تعطيل/إزالة,9,P2,3,feature,TODO
+SIG-093,قفل بيومتري,قفل التبويبات الخاصة ببصمة/رمز,9,P2,1,privacy,TODO
+SIG-100,Sigma VPN,VpnService + DNS filtering + حجب على مستوى الجهاز,10,P2,8,premium,TODO
+SIG-101,دعم الشاشات الكبيرة,تخطيط لوحي/قابل للطي متكيّف,10,P1,3,ui,TODO

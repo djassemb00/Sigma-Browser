@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_back">رجوع</string>
+    <string name="settings_search_engine">محرك البحث</string>
+    <string name="settings_privacy">الخصوصية والبيانات</string>
+    <string name="settings_clear_history">مسح سجل التصفح</string>
+    <string name="settings_clear_bookmarks">مسح المفضلة</string>
+    <string name="settings_clear_history_message">سيُمسح كل سجل التصفح نهائيًا من هذا الجهاز.</string>
+    <string name="settings_clear_bookmarks_message">ستُمسح كل المفضلة نهائيًا من هذا الجهاز.</string>
+    <string name="settings_confirm_title">تأكيد المسح</string>
+    <string name="settings_clear_confirm">مسح</string>
+    <string name="settings_cancel">إلغاء</string>
+    <string name="settings_about">حول التطبيق</string>
+    <string name="settings_version">الإصدار 0.4.0</string>
+    <string name="settings_about_body">سيغما متصفح عربي مبني على محرك GeckoView. لا يجمع بيانات التصفح، ويحجب الإعلانات والمتتبعات على الجهاز.</string>
+    <string name="settings_history_cleared">تم مسح السجل</string>
+    <string name="settings_bookmarks_cleared">تم مسح المفضلة</string>
+    <string name="settings_theme">المظهر</string>
+    <string name="settings_theme_system">حسب النظام</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_dark">داكن</string>
+</resources>

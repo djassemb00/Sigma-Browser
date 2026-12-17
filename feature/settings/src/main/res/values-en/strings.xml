@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_search_engine">Search engine</string>
+    <string name="settings_privacy">Privacy &amp; data</string>
+    <string name="settings_clear_history">Clear browsing history</string>
+    <string name="settings_clear_bookmarks">Clear bookmarks</string>
+    <string name="settings_clear_history_message">All browsing history on this device will be permanently deleted.</string>
+    <string name="settings_clear_bookmarks_message">All bookmarks on this device will be permanently deleted.</string>
+    <string name="settings_confirm_title">Confirm deletion</string>
+    <string name="settings_clear_confirm">Delete</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version 0.4.0</string>
+    <string name="settings_about_body">Sigma is an Arabic-first browser built on GeckoView. It does not collect browsing data and blocks ads and trackers on-device.</string>
+    <string name="settings_history_cleared">History cleared</string>
+    <string name="settings_bookmarks_cleared">Bookmarks cleared</string>
+    <string name="settings_theme">Appearance</string>
+    <string name="settings_theme_system">Follow system</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+</resources>

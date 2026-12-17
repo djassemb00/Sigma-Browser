@@ -1,0 +1,79 @@
+package app.sigma.browser
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.sigma.data.ThemeMode
+import app.sigma.designsystem.theme.SigmaTheme
+import app.sigma.feature.browser.BrowserViewModel
+
+class MainActivity : ComponentActivity() {
+
+    private val sigmaApp: SigmaApplication
+        get() = application as SigmaApplication
+
+    private lateinit var browserViewModel: BrowserViewModel
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        browserViewModel = ViewModelProvider(
+            this,
+            BrowserViewModel.factory(
+                engine = sigmaApp.engine,
+                historyRepository = sigmaApp.historyRepository,
+                bookmarkRepository = sigmaApp.bookmarkRepository,
+                tabSessionRepository = sigmaApp.tabSessionRepository,
+                settings = sigmaApp.settings,
+            ),
+        )[BrowserViewModel::class.java]
+
+        setContent {
+            val themeMode by sigmaApp.settings.theme.collectAsStateWithLifecycle()
+            val darkTheme = when (themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+
+            SigmaTheme(darkTheme = darkTheme) {
+                SigmaApp(
+                    browserViewModel = browserViewModel,
+                    engine = sigmaApp.engine,
+                    historyRepository = sigmaApp.historyRepository,
+                    bookmarkRepository = sigmaApp.bookmarkRepository,
+                    settings = sigmaApp.settings,
+                )
+            }
+        }
+
+        handleIntent(intent)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (this::browserViewModel.isInitialized) {
+            browserViewModel.saveTabs()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    /** Opens links sent from other apps (VIEW http/https). */
+    private fun handleIntent(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        val url = intent.data?.toString() ?: return
+        browserViewModel.navigate(url)
+    }
+}
