@@ -85,39 +85,35 @@ jobs:
       - name: Assemble release (R8)
         run: bash tools/ci_gradle.sh :app:assembleRelease
 
-      # Explains the APK size: GeckoView's native payload dominates. The
-      # numbers land in check-run annotations, which are readable from the API.
+      # Explains the APK size and proves each APK actually carries code.
+      # One annotation per APK: GitHub drops annotations past a small cap.
       - name: APK size report
         run: |
           python3 - <<'PY'
           import glob, os, zipfile
 
-          notices = 0
-          for apk in sorted(glob.glob("app/build/outputs/apk/release/*.apk")):
+          def mb(value: int) -> str:
+              return f"{value / 1e6:.1f} MB"
+
+          for apk in sorted(glob.glob("app/build/outputs/apk/*/release/*.apk")):
               name = os.path.basename(apk)
-              on_disk = os.path.getsize(apk)
               with zipfile.ZipFile(apk) as z:
                   infos = z.infolist()
-                  raw = sum(i.file_size for i in infos)
-                  packed = sum(i.compress_size for i in infos)
-              groups: dict[str, int] = {}
+              groups = {}
               for i in infos:
                   top = i.filename.split("/")[0]
                   groups[top] = groups.get(top, 0) + i.file_size
-              biggest = sorted(infos, key=lambda i: i.file_size, reverse=True)[:6]
-              print(
-                  f"::notice title={name}::APK {on_disk/1e6:.1f} MB "
-                  f"(payload {raw/1e6:.1f} MB compressed to {packed/1e6:.1f} MB)"
+              has_dex = any(i.filename.endswith(".dex") for i in infos)
+              summary = ", ".join(
+                  f"{k} {mb(v)}" for k, v in sorted(groups.items(), key=lambda kv: -kv[1])
               )
-              for key, value in sorted(groups.items(), key=lambda kv: -kv[1])[:3]:
-                  print(f"::notice title={name} group {key}::{value/1e6:.1f} MB uncompressed")
-              for info in biggest:
-                  print(
-                      f"::notice title={name} {info.file_size/1e6:.1f} MB raw::"
-                      f"{info.filename} → {info.compress_size/1e6:.1f} MB in APK"
-                  )
-              notices += 7
-          print(f"report lines: {notices}")
+              biggest = max(infos, key=lambda i: i.file_size)
+              print(
+                  f"::notice title={name}::{mb(os.path.getsize(apk))} on disk — "
+                  f"{summary} | largest: {biggest.filename} {mb(biggest.file_size)}"
+              )
+              if not has_dex:
+                  print(f"::error title={name}::APK contains no classes.dex")
           PY
 
       # Informational until a lint baseline is generated on a real toolchain.
@@ -145,8 +141,13 @@ jobs:
             base=${base#app-}                # lite-arm64-v8a-release
             base=${base%-release}            # lite-arm64-v8a
             base=${base#"$flavor"-}          # arm64-v8a (empty when not split)
-            asset="sigma-$flavor${base:+-$base}.apk"
-            cp "$apk" "/tmp/assets/$asset"
+            if [ "$flavor" = "lite" ]; then
+              # No native code: one APK serves every device.
+              [ "$base" = "arm64-v8a" ] || continue
+              cp "$apk" "/tmp/assets/sigma-lite.apk"
+            else
+              cp "$apk" "/tmp/assets/sigma-gecko-$base.apk"
+            fi
           done
           ls -lh /tmp/assets
           gh release upload "$TAG" /tmp/assets/*.apk --clobber
