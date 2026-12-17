@@ -79,3 +79,10 @@
 - الإيقاف اليدوي للتحميل ما زال لا يُعدّ خطأً (`markStoppedByUser`).
 ### أُزيل
 - `browser_load_failed` (استُبدل بنص الشاشة الجديدة).
+
+## غير مُصدَر — إعداد الإصدار
+### أُضيف
+- `signingConfig` يقرأ `keystore.properties` (مستثنى من Git) مع بديل debug للاختبار المحلي فقط.
+- `keystore.properties.example` كنموذج.
+- خطوة CI تبني `:app:assembleRelease` لاكتشاف مشاكل R8 مبكرًا.
+- [`docs/RELEASE_AR.md`](docs/RELEASE_AR.md): التوقيع، R8، وقائمة Google Play (targetSdk 36، Data safety، الاختبار المغلق).

@@ -64,6 +64,10 @@ jobs:
       - name: Assemble debug APK
         run: ./gradlew assembleDebug --stacktrace
 
+      # R8/keep-rule smoke test: unsigned artifact is fine here.
+      - name: Assemble release (R8)
+        run: ./gradlew :app:assembleRelease --stacktrace
+
       # Informational until a lint baseline is generated on a real toolchain.
       - name: Lint (non-blocking)
         continue-on-error: true

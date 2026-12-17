@@ -10,7 +10,7 @@ SIG-010,سقالة Gradle متعددة الوحدات,app/core/feature + Version
 SIG-011,تصميم النظام والثيم,Compose Material3، ألوان فاتح/داكن، خط عربي، مكونات RTL,1,P0,1.5,ui,DONE
 SIG-012,دمج GeckoView,GeckoRuntime + GeckoSession + شاشة Hello Gecko,1,P0,1,engine,DONE
 SIG-013,CI على GitHub Actions,build + lint + unit tests + cache لـ Gradle,1,P0,1,infra,DONE
-SIG-014,التوقيع والإصدارات,keystore، Play App Signing، build types، إصدار debug/release,1,P1,0.5,infra,TODO
+SIG-014,التوقيع والإصدارات,signingConfig من keystore.properties + بديل debug محلي + R8 وCI؛ لم يُنشأ مفتاح فعلي ولا حساب Play,1,P1,0.5,infra,PARTIAL
 SIG-015,مراقبة الأخطاء,Sentry/Crashlytics مع opt-in وعدم تسجيل الروابط,1,P2,0.5,infra,TODO
 SIG-020,شاشة المتصفح الأساسية,GeckoView + شريط عنوان + مؤشر تقدم + أزرار تنقل,2,P0,3,browser,DONE
 SIG-021,شريط العنوان الموحد,بحث/رابط، اقتراحات، إكمال تلقائي، اختيار محرك البحث,2,P0,2,ui,DONE

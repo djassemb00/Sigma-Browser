@@ -1,4 +1,25 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+/*
+ * Release signing: CI and contributors build debug/release without secrets.
+ * A local keystore.properties (git-ignored) supplies the upload key.
+ * See docs/RELEASE_AR.md.
+ */
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+val hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    listOf("storeFile", "storePassword", "keyAlias", "keyPassword").forEach { key ->
+        if (keystoreProperties.getProperty(key).isNullOrBlank()) {
+            throw GradleException("keystore.properties is missing '$key'")
+        }
+    }
+}
 
 plugins {
     alias(libs.plugins.android.application)
@@ -18,12 +39,27 @@ android {
         versionName = "0.9.0"
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
         release {
+            // Without a keystore this falls back to debug signing so local
+            // release builds work; Google Play rejects such artifacts.
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

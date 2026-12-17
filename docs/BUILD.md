@@ -86,6 +86,10 @@
 
 إذا فشل البناء بسبب API: راجع [`GECKO_API_AR.md`](GECKO_API_AR.md) — جرد كل واجهة GeckoView مستخدمة وأين تُصلَح.
 
+## الإصدار والتوقيع
+
+انظر [`RELEASE_AR.md`](RELEASE_AR.md). باختصار: `keystore.properties` (مستثنى) يزوّد مفتاح الرفع، وبدونه يُوقَّع release بمفتاح debug للاختبار فقط، وR8 مفعّل.
+
 ## التحميلات
 
 - تُعالج في `GeckoBrowserEngine.onExternalResponse` عبر `DownloadManager` (لا خادم وسيط).

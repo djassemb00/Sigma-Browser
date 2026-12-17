@@ -65,6 +65,7 @@ tools/                   فحوصات بنية المشروع
 |---|---|
 | [`docs/PLAN_AR.md`](docs/PLAN_AR.md) | خطة العمل التفصيلية: النطاق، المعمارية، المراحل، الميزانية، المخاطر |
 | [`docs/BUILD.md`](docs/BUILD.md) | البناء، مصفوفة الإصدارات، الحالة والمتبقي |
+| [`docs/RELEASE_AR.md`](docs/RELEASE_AR.md) | التوقيع، R8، وقائمة النشر على Google Play |
 | [`docs/GECKO_API_AR.md`](docs/GECKO_API_AR.md) | جرد واجهات GeckoView المستخدمة ونقاط المخاطرة عند البناء |
 | [`docs/backlog.csv`](docs/backlog.csv) | 57 مهمة قابلة للاستيراد إلى Linear/Jira |
 | [`docs/PRIVACY_AR.md`](docs/PRIVACY_AR.md) | مسودة سياسة الخصوصية |
