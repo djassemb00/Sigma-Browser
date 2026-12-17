@@ -15,6 +15,11 @@ object UrlParser {
 
     private val SCHEME = Regex("^[a-zA-Z][a-zA-Z0-9+.\\-]*:")
 
+    /** Schemes that are valid without "//" (about:blank, data:, mailto:, ...). */
+    private val OPAQUE_SCHEMES = setOf(
+        "about", "data", "file", "blob", "javascript", "mailto", "tel", "intent", "view-source",
+    )
+
     private val HOST = Regex(
         "^[a-zA-Z0-9](?:[a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9])?" +
             "(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9])?)+" +
@@ -32,7 +37,7 @@ object UrlParser {
         if (trimmed.isEmpty()) return null
 
         // Already has a scheme: http, https, about, file, data, ...
-        if (SCHEME.containsMatchIn(trimmed)) return trimmed
+        if (hasScheme(trimmed)) return trimmed
 
         // Protocol-relative input.
         if (trimmed.startsWith("//")) return "https:$trimmed"
@@ -44,6 +49,17 @@ object UrlParser {
         asDomainUrl(trimmed)?.let { return it }
 
         return searchTemplate + URLEncoder.encode(trimmed, "UTF-8")
+    }
+
+    /**
+     * "localhost:8080" and "example.com:8443" must not be mistaken for schemes,
+     * so a bare "scheme:" only counts for known opaque schemes or with "//".
+     */
+    private fun hasScheme(input: String): Boolean {
+        val match = SCHEME.find(input) ?: return false
+        val scheme = match.value.dropLast(1).lowercase()
+        val rest = input.substring(match.value.length)
+        return scheme in OPAQUE_SCHEMES || rest.startsWith("//")
     }
 
     private fun isLocalhost(input: String): Boolean {

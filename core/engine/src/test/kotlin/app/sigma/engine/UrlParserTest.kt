@@ -19,6 +19,8 @@ class UrlParserTest {
         assertEquals("http://example.com", UrlParser.normalize("http://example.com"))
         assertEquals("about:blank", UrlParser.normalize("about:blank"))
         assertEquals("file:///sdcard/test.html", UrlParser.normalize("file:///sdcard/test.html"))
+        assertEquals("data:text/plain,hi", UrlParser.normalize("data:text/plain,hi"))
+        assertEquals("mailto:a@b.c", UrlParser.normalize("mailto:a@b.c"))
     }
 
     @Test
@@ -33,6 +35,7 @@ class UrlParserTest {
     fun `ip and localhost use http`() {
         assertEquals("http://192.168.1.1", UrlParser.normalize("192.168.1.1"))
         assertEquals("http://localhost:8080", UrlParser.normalize("localhost:8080"))
+        assertEquals("https://example.com:8443", UrlParser.normalize("example.com:8443"))
     }
 
     @Test
