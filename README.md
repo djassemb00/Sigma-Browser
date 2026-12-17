@@ -6,7 +6,7 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 ## الحالة | Status
 
-🚧 **نسخة v0.5.0** — متصفح يعمل محليًا بميزات MVP الأساسية، ولم يُوقَّع/يُنشر بعد.
+🚧 **نسخة v0.6.0** — متصفح يعمل محليًا بميزات MVP الأساسية، ولم يُوقَّع/يُنشر بعد.
 
 **يعمل الآن:**
 - Gradle متعدد الوحدات: `:app` · `:core:designsystem` · `:core:data` · `:core:engine` · `:feature:browser` · `:feature:library` · `:feature:settings`
@@ -23,9 +23,10 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 - **تراجع عن إغلاق تبويب** عبر شريط سفلي مؤقت
 - **آخر الزيارات** في الصفحة الرئيسية (بلا رفع لأي خادم)
 - **تصدير/استيراد المفضلة** بصيغة Netscape HTML — تعمل مع Chrome وFirefox
-- **إعدادات محرك البحث**: DuckDuckGo · Google · Bing · Startpage
+- **وضع سطح المكتب** لكل تبويب (تبديل فوري UA + إعادة تحميل)
+- **إعدادات محرك البحث**: DuckDuckGo · Google · Bing · Startpage · Brave · Ecosia
 - واجهة Compose: شريط عنوان موحّد بنجمة المفضلة، صفحة بداية عربية، تبويبات، قائمة
-- `UrlParser` + `SearchEngine` + `ThemeMode` + `PermissionMapper` + `BookmarkBackup` مع 18 اختبار وحدة
+- `UrlParser` + `SearchEngine` + `ThemeMode` + `PermissionMapper` + `BookmarkBackup` مع 19 اختبار وحدة
 - فتح روابط `http/https` من تطبيقات أخرى
 - CI: فحص بنية + اختبارات + بناء APK
 
@@ -61,7 +62,7 @@ tools/                   فحوصات بنية المشروع
 |---|---|
 | [`docs/PLAN_AR.md`](docs/PLAN_AR.md) | خطة العمل التفصيلية: النطاق، المعمارية، المراحل، الميزانية، المخاطر |
 | [`docs/BUILD.md`](docs/BUILD.md) | البناء، مصفوفة الإصدارات، الحالة والمتبقي |
-| [`docs/backlog.csv`](docs/backlog.csv) | 56 مهمة قابلة للاستيراد إلى Linear/Jira |
+| [`docs/backlog.csv`](docs/backlog.csv) | 57 مهمة قابلة للاستيراد إلى Linear/Jira |
 | [`docs/PRIVACY_AR.md`](docs/PRIVACY_AR.md) | مسودة سياسة الخصوصية |
 
 ## القرارات الأساسية | Key decisions

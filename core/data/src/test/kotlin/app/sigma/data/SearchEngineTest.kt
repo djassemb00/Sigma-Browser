@@ -20,6 +20,12 @@ class SearchEngineTest {
     }
 
     @Test
+    fun `ids are unique`() {
+        val ids = SearchEngine.entries.map { it.id }
+        assertEquals(ids.size, ids.toSet().size)
+    }
+
+    @Test
     fun `templates are https and end with a query marker`() {
         SearchEngine.entries.forEach { engine ->
             assertEquals(true, engine.queryTemplate.startsWith("https://"))

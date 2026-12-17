@@ -10,6 +10,8 @@ import android.os.Looper
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.GeckoSessionSettingsSettings
 import java.util.UUID
 
 /**
@@ -106,6 +108,10 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
 
     override fun goBack(tabId: String) {
         tabs[tabId]?.session?.goBack()
+    }
+
+    override fun setDesktopMode(tabId: String, enabled: Boolean) {
+        tabs[tabId]?.setDesktopMode(enabled)
     }
 
     override fun goForward(tabId: String) {
@@ -221,6 +227,20 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
     ) {
         private var canGoBack = false
         private var canGoForward = false
+
+        var isDesktopMode = false
+            private set
+
+        fun setDesktopMode(enabled: Boolean) {
+            if (isDesktopMode == enabled) return
+            isDesktopMode = enabled
+            session.settings.userAgentMode = if (enabled) {
+                GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
+            } else {
+                GeckoSessionSettings.USER_AGENT_MODE_MOBILE
+            }
+            session.reload()
+        }
 
         fun open(runtime: GeckoRuntime, startUrl: String?) {
             session.progressDelegate = object : GeckoSession.ProgressDelegate {

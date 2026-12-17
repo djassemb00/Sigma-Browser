@@ -37,4 +37,6 @@
     <string name="browser_close_all">Close all tabs</string>
     <string name="browser_recent">Recent visits</string>
     <string name="browser_undo">Undo</string>
+    <string name="browser_desktop_site">Request desktop site</string>
+    <string name="browser_mobile_site">Switch to mobile site</string>
 </resources>

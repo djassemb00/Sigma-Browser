@@ -37,4 +37,6 @@
     <string name="browser_close_all">إغلاق كل التبويبات</string>
     <string name="browser_recent">آخر الزيارات</string>
     <string name="browser_undo">تراجع</string>
+    <string name="browser_desktop_site">طلب موقع الكمبيوتر</string>
+    <string name="browser_mobile_site">العودة إلى موقع الجوال</string>
 </resources>

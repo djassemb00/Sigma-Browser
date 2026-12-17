@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 fun BrowserMenu(
     onDismiss: () -> Unit,
     onNewPrivateTab: () -> Unit,
+    isDesktopMode: Boolean,
+    onToggleDesktopMode: () -> Unit,
     onOpenDownloads: () -> Unit,
     onShare: () -> Unit,
     onOpenHistory: () -> Unit,
@@ -53,6 +55,13 @@ fun BrowserMenu(
                 icon = Icons.Default.Lock,
                 label = stringResource(R.string.browser_new_private_tab),
                 onClick = onNewPrivateTab,
+            )
+            MenuRow(
+                icon = Icons.Default.Settings,
+                label = stringResource(
+                    if (isDesktopMode) R.string.browser_mobile_site else R.string.browser_desktop_site,
+                ),
+                onClick = onToggleDesktopMode,
             )
             MenuRow(
                 icon = Icons.Default.List,

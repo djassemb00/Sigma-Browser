@@ -43,6 +43,9 @@ interface BrowserEngine {
 
     fun goForward(tabId: String)
 
+    /** Switches the tab between desktop and mobile user agents, then reloads. */
+    fun setDesktopMode(tabId: String, enabled: Boolean)
+
     /** Grants or denies a previously emitted [PermissionRequest]. */
     fun resolvePermission(requestId: Long, allow: Boolean)
 

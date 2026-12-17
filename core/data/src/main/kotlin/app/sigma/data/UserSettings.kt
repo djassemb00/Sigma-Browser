@@ -18,6 +18,8 @@ enum class SearchEngine(
     GOOGLE("google", "Google", "https://www.google.com/search?q="),
     BING("bing", "Bing", "https://www.bing.com/search?q="),
     STARTPAGE("startpage", "Startpage", "https://www.startpage.com/sp/search?query="),
+    BRAVE("brave", "Brave Search", "https://search.brave.com/search?q="),
+    ECOSIA("ecosia", "Ecosia", "https://www.ecosia.org/search?q="),
     ;
 
     companion object {

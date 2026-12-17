@@ -39,6 +39,7 @@ data class BrowserTabUi(
     val canGoBack: Boolean = false,
     val canGoForward: Boolean = false,
     val isSecure: Boolean = false,
+    val isDesktopMode: Boolean = false,
 ) {
     val displayTitle: String
         get() = title.ifBlank { url.ifBlank { "" } }

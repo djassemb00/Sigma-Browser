@@ -289,6 +289,14 @@ class BrowserViewModel(
         _state.value.activeTabId?.let(engine::goForward)
     }
 
+    fun toggleDesktopMode() {
+        val tab = _state.value.activeTab ?: return
+        val enabled = !tab.isDesktopMode
+        engine.setDesktopMode(tab.id, enabled)
+        updateTab(tab.id) { it.copy(isDesktopMode = enabled) }
+        _state.update { it.copy(isMenuVisible = false) }
+    }
+
     fun openTabsSheet() {
         _state.update { it.copy(isTabsSheetVisible = true) }
     }

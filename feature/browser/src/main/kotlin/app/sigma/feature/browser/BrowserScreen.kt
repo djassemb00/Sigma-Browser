@@ -107,7 +107,8 @@ fun BrowserRoute(
         onDismissTabs = viewModel::dismissTabsSheet,
         onOpenMenu = viewModel::openMenu,
         onDismissMenu = viewModel::dismissMenu,
-        onNewTab = viewModel::openNewTab,
+        onNewTab = { isPrivate -> viewModel.openNewTab(isPrivate) },
+        onToggleDesktopMode = viewModel::toggleDesktopMode,
         onSelectTab = viewModel::selectTab,
         onCloseTab = viewModel::closeTab,
         onOpenHistory = onOpenHistory,
@@ -137,6 +138,7 @@ fun BrowserScreen(
     onOpenMenu: () -> Unit,
     onDismissMenu: () -> Unit,
     onNewTab: (Boolean) -> Unit,
+    onToggleDesktopMode: () -> Unit,
     onSelectTab: (String) -> Unit,
     onCloseTab: (String) -> Unit,
     onOpenHistory: () -> Unit,
@@ -241,6 +243,11 @@ fun BrowserScreen(
         BrowserMenu(
             onDismiss = onDismissMenu,
             onNewPrivateTab = { onNewTab(true) },
+            isDesktopMode = activeTab?.isDesktopMode == true,
+            onToggleDesktopMode = {
+                onDismissMenu()
+                onToggleDesktopMode()
+            },
             onOpenDownloads = {
                 onDismissMenu()
                 onOpenDownloads()

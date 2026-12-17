@@ -26,6 +26,7 @@ SIG-032,المجموعات,حفظ صفحات في مجموعات مع ملاحظ
 SIG-033,إدارة التحميلات,تنزيل، إيقاف، استئناف، إشعارات، فتح الملف,3,P0,2.5,feature,PARTIAL
 SIG-034,وضع القارئ,Readability + ضبط الخط والاتجاه للعربية,3,P1,2,feature,TODO
 SIG-035,تكامل مع النظام,مشاركة، فتح باستخدام، إضافة للشاشة الرئيسية,3,P1,1.5,integration,PARTIAL
+SIG-036,وضع سطح المكتب,تبديل UA لكل تبويب (سطح مكتب/جوال) مع إعادة تحميل، و6 محركات بحث,3,P1,0.5,navigation,DONE
 SIG-040,تفعيل Content Blocking,useTrackingProtection + عدّاد محجوب لكل صفحة,4,P0,1.5,privacy,DONE
 SIG-041,إضافة الحجب المدمجة,WebExtension مدمجة تقرأ EasyList/EasyPrivacy وتستخدم webRequest,4,P0,3,privacy,DONE
 SIG-042,تحديث قوائم الحجب,WorkManager + تنزيل موقّع من Vercel + تحقق checksum,4,P0,1.5,backend,TODO
