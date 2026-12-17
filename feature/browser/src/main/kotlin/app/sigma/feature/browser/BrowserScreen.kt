@@ -429,31 +429,32 @@ private fun BrowserBottomBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-            IconButton(onClick = onBack, enabled = canGoBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.browser_back),
-                )
-            }
-            IconButton(onClick = onForward, enabled = canGoForward) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = stringResource(R.string.browser_forward),
-                )
-            }
-            TextButton(onClick = onOpenTabs) {
-                Icon(
-                    imageVector = Icons.Default.List,
-                    contentDescription = stringResource(R.string.browser_open_tabs),
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(text = tabCount.toString())
-            }
-            IconButton(onClick = onOpenMenu) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = stringResource(R.string.browser_menu),
-                )
+                IconButton(onClick = onBack, enabled = canGoBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.browser_back),
+                    )
+                }
+                IconButton(onClick = onForward, enabled = canGoForward) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = stringResource(R.string.browser_forward),
+                    )
+                }
+                TextButton(onClick = onOpenTabs) {
+                    Icon(
+                        imageVector = Icons.Default.List,
+                        contentDescription = stringResource(R.string.browser_open_tabs),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(text = tabCount.toString())
+                }
+                IconButton(onClick = onOpenMenu) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = stringResource(R.string.browser_menu),
+                    )
+                }
             }
         }
     }
