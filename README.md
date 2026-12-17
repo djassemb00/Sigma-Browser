@@ -6,17 +6,19 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 ## الحالة | Status
 
-🚧 **نسخة v0.11.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8).
+🚧 **نسخة v0.12.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8).
 
 ## التثبيت (بناء تجريبي)
 
-نزّل APK من [الإصدار v0.11.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.11.0):
+نزّل APK من [الإصدار v0.12.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.12.0) — الحجم 85 ميغابايت بدل 181:
 
-| الملف | الأجهزة |
-|---|---|
-| `app-arm64-v8a-release.apk` | معظم الهواتف الحديثة (موصى به) |
-| `app-armeabi-v7a-release.apk` | أجهزة 32-بت |
-| `app-x86_64-release.apk` | المحاكيات |
+| الملف | الحجم | الأجهزة |
+|---|---|---|
+| `app-arm64-v8a-release.apk` | 85.1 MB | معظم الهواتف الحديثة (موصى به) |
+| `app-armeabi-v7a-release.apk` | 82.7 MB | أجهزة 32-بت |
+| `app-x86_64-release.apk` | 89.6 MB | المحاكيات |
+
+**عن الحجم:** 63.5 من الـ 85 ميغابايت هي `libxul.so` — محرك GeckoView كاملًا (تخطيط + JavaScript + WebRender + وسائط). كود التطبيق نفسه 1.7 ميغابايت فقط. الضغط داخل APK (`useLegacyPackaging`) خفّض التنزيل من 181 إلى 85 ميغابايت.
 
 الملفات موقّعة بمفتاح CI للتجربة فقط — ليست للنشر على Google Play (انظر [`docs/RELEASE_AR.md`](docs/RELEASE_AR.md)).
 
