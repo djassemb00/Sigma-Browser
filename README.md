@@ -25,7 +25,7 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 - **تصدير/استيراد المفضلة** بصيغة Netscape HTML — تعمل مع Chrome وFirefox
 - **إعدادات محرك البحث**: DuckDuckGo · Google · Bing · Startpage
 - واجهة Compose: شريط عنوان موحّد بنجمة المفضلة، صفحة بداية عربية، تبويبات، قائمة
-- `UrlParser` + `SearchEngine` + `ThemeMode` + `PermissionMapper` مع 18 اختبار وحدة
+- `UrlParser` + `SearchEngine` + `ThemeMode` + `PermissionMapper` + `BookmarkBackup` مع 18 اختبار وحدة
 - فتح روابط `http/https` من تطبيقات أخرى
 - CI: فحص بنية + اختبارات + بناء APK
 
