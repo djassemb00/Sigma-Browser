@@ -11,6 +11,7 @@ import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.WebResponse
 import java.util.UUID
 
 /**
@@ -141,12 +142,14 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
      */
     private fun enqueueDownload(
         isPrivate: Boolean,
-        response: GeckoSession.WebResponseInfo,
+        response: WebResponse,
     ) {
         if (isPrivate) return
 
         val uri = runCatching { Uri.parse(response.uri) }.getOrNull() ?: return
-        val fileName = safeFileName(response.filename, uri)
+        // GeckoView lowercases header names and exposes validated download metadata.
+        val headers = response.headers.orEmpty()
+        val fileName = safeFileName(headers["webresponseinfo-filename"], uri)
 
         val request = DownloadManager.Request(uri)
             .setTitle(fileName)
@@ -165,7 +168,8 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
             )
         }
 
-        response.contentType?.takeIf { it.isNotBlank() }?.let(request::setMimeType)
+        val contentType = headers["webresponseinfo-contenttype"] ?: headers["content-type"]
+        contentType?.takeIf { it.isNotBlank() }?.let(request::setMimeType)
 
         runCatching { downloadManager.enqueue(request) }
     }
@@ -281,7 +285,7 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
                     }
                 }
 
-                override fun onProgress(session: GeckoSession, progress: Int) {
+                override fun onProgressChange(session: GeckoSession, progress: Int) {
                     listener.onProgress(id, progress, progress < 100)
                 }
 
@@ -321,10 +325,7 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
                     listener.onCloseRequested(id)
                 }
 
-                override fun onExternalResponse(
-                    session: GeckoSession,
-                    response: GeckoSession.WebResponseInfo,
-                ) {
+                override fun onExternalResponse(session: GeckoSession, response: WebResponse) {
                     enqueueDownload(isPrivate, response)
                 }
             }
