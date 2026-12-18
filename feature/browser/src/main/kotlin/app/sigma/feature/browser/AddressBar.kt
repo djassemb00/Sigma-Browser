@@ -80,6 +80,8 @@ fun AddressBar(
     onSubmit: () -> Unit,
     onReloadOrStop: () -> Unit,
     onToggleBookmark: () -> Unit,
+    dataSaver: Boolean = false,
+    onDataSaverClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
@@ -194,6 +196,31 @@ fun AddressBar(
                         modifier = Modifier.size(20.dp),
                         tint = colors.onSurfaceVariant,
                     )
+                }
+            }
+
+            if (dataSaver) {
+                // Always visible, never a toast: a browser that silently drops
+                // images looks broken unless it says so. The tap area is 48 dp
+                // even though the chip itself is small.
+                Box(
+                    modifier = Modifier
+                        .padding(top = 2.dp)
+                        .heightIn(min = 48.dp)
+                        .clickable(role = Role.Button, onClick = onDataSaverClick),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = colors.primary.copy(alpha = 0.12f),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.browser_data_saver_chip),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.primary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        )
+                    }
                 }
             }
 

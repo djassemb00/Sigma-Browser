@@ -39,12 +39,19 @@ object FaviconCache {
     private const val CONNECT_TIMEOUT_MS = 4000
     private const val READ_TIMEOUT_MS = 4000
 
+    /**
+     * Data saver turns this off: the icons are a network request per host, and
+     * on a metered connection the coloured initial is good enough.
+     */
+    @Volatile
+    var networkEnabled: Boolean = true
+
     fun cached(host: String): ImageBitmap? = icons.get(host)
 
     /** Returns null when the site has no usable icon (or is offline). */
     suspend fun load(host: String): ImageBitmap? {
         cached(host)?.let { return it }
-        if (host.isBlank()) return null
+        if (host.isBlank() || !networkEnabled) return null
         val missedAt = misses[host]
         if (missedAt != null && System.currentTimeMillis() - missedAt < missingTtlMs) return null
 

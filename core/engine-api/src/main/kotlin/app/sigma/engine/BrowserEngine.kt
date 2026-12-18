@@ -57,6 +57,14 @@ interface BrowserEngine {
      * transport: a title line followed by blank-line separated paragraphs, or
      * null when the page has no article.
      */
+    /**
+     * Allows or blocks image loads, in engines that expose such a switch.
+     *
+     * Default is a no-op: GeckoView 150 cannot stop image loads from the app
+     * side, and pretending otherwise would ship a switch that does nothing.
+     */
+    fun setDataSaver(enabled: Boolean) {}
+
     fun extractArticle(tabId: String, onResult: (String?) -> Unit)
 
     /** Warms up the engine so the first tab opens faster. Safe to call early. */

@@ -36,6 +36,8 @@ data class BrowserUiState(
     val engineFailure: Boolean = false,
     /** Reader mode article, when one was extracted and is being displayed. */
     val readerArticle: ReaderArticle? = null,
+    /** Data saver is on: image loads are blocked where the engine allows it. */
+    val dataSaver: Boolean = false,
     val isDownloadsVisible: Boolean = false,
     val downloads: List<DownloadEntry> = emptyList(),
     /** The page had no readable article to show. */

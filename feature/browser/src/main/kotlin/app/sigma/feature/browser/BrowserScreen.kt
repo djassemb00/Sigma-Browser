@@ -321,6 +321,8 @@ fun BrowserScreen(
                 },
                 onReloadOrStop = onReloadOrStop,
                 onToggleBookmark = onToggleBookmark,
+                dataSaver = state.dataSaver,
+                onDataSaverClick = onOpenSettings,
             )
         },
         bottomBar = {

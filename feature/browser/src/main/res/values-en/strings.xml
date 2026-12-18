@@ -113,4 +113,6 @@
     <string name="downloads_remove">Delete</string>
     <string name="downloads_no_app">No app on your device can open this kind of file</string>
     <string name="downloads_note">Android downloads the files and stores them in the Downloads folder; Sigma only lists them and sends them nowhere.</string>
+
+    <string name="browser_data_saver_chip">Data saver is on</string>
 </resources>

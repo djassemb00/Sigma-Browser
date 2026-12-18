@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.sigma.data.BookmarkRepository
 import app.sigma.data.CollectionNames
 import app.sigma.data.CollectionRepository
+import app.sigma.data.DataSaver
 import app.sigma.data.DownloadRepository
 import app.sigma.data.HistoryRepository
 import app.sigma.data.SavedTab
@@ -16,6 +17,7 @@ import app.sigma.data.UserSettings
 import app.sigma.engine.BrowserEngine
 import app.sigma.engine.PermissionRequest
 import app.sigma.engine.TabListener
+import app.sigma.designsystem.theme.FaviconCache
 import app.sigma.engine.UrlParser
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -132,6 +134,15 @@ class BrowserViewModel(
             restoreTabsOrOpenFirst()
         }
         loadRecentHistory()
+        viewModelScope.launch {
+            // Applied once at start and on every change, before any page load
+            // can slip through with images enabled.
+            settings.dataSaver.collect { enabled ->
+                _state.update { it.copy(dataSaver = enabled) }
+                engine.setDataSaver(enabled)
+                FaviconCache.networkEnabled = DataSaver.faviconsEnabled(enabled)
+            }
+        }
     }
 
     /** Shown once, on the home screen, after a crash. */

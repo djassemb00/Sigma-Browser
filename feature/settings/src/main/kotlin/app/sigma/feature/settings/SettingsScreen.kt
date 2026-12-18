@@ -32,6 +32,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -72,6 +73,7 @@ fun SettingsRoute(
 
     val selectedEngine by settings.searchEngine.collectAsStateWithLifecycle()
     val selectedTheme by settings.theme.collectAsStateWithLifecycle()
+    val dataSaver by settings.dataSaver.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<ConfirmAction?>(null) }
     var feedbackMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -193,6 +195,34 @@ fun SettingsRoute(
                         modifier = Modifier.padding(start = 8.dp),
                     )
                 }
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+            SectionHeader(stringResource(R.string.settings_data_saver))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { settings.setDataSaver(!dataSaver) }
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.settings_data_saver),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.settings_data_saver_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = dataSaver,
+                    onCheckedChange = { settings.setDataSaver(it) },
+                )
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))

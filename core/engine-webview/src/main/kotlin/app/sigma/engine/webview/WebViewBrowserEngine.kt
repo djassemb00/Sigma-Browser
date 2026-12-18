@@ -56,6 +56,10 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
     @Volatile
     private var released = false
 
+    /** Data saver: WebView can stop image loads, so this engine honours it. */
+    @Volatile
+    private var dataSaver = false
+
     private class WebViewTab(
         val id: String,
         val isPrivate: Boolean,
@@ -71,6 +75,24 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
         val origin: String,
         val callback: GeolocationPermissions.Callback,
     )
+
+    override fun setDataSaver(enabled: Boolean) {
+        dataSaver = enabled
+        mainHandler.post {
+            tabs.values.forEach { tab -> applyDataSaver(tab) }
+        }
+    }
+
+    private fun applyDataSaver(tab: WebViewTab) {
+        val view = tab.view ?: return
+        runCatching {
+            view.settings.loadsImagesAutomatically = !dataSaver
+            view.settings.blockNetworkImage = dataSaver
+        }
+        // Reloading is what makes the change visible: a page keeps the images
+        // it already fetched, and an empty frame after a flip would look broken.
+        if (tab.url.isNotBlank()) runCatching { view.reload() }
+    }
 
     override fun extractArticle(tabId: String, onResult: (String?) -> Unit) {
         val view = tabs[tabId]?.view
@@ -133,6 +155,8 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             cacheMode = if (tab.isPrivate) WebSettings.LOAD_NO_CACHE else WebSettings.LOAD_DEFAULT
             userAgentString = if (tab.desktopMode) DESKTOP_USER_AGENT else null
+            loadsImagesAutomatically = !dataSaver
+            blockNetworkImage = dataSaver
         }
 
         if (tab.isPrivate) {

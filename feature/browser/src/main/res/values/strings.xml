@@ -113,4 +113,6 @@
     <string name="downloads_remove">حذف</string>
     <string name="downloads_no_app">لا يوجد تطبيق على جهازك يفتح هذا النوع من الملفات</string>
     <string name="downloads_note">نظام أندرويد هو من يحمّل الملفات ويحفظها في مجلد التنزيلات؛ سيغما يعرضها فقط ولا يرسلها إلى أي جهة.</string>
+
+    <string name="browser_data_saver_chip">وضع توفير البيانات مفعّل</string>
 </resources>

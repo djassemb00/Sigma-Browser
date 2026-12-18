@@ -43,6 +43,27 @@ enum class ThemeMode(val id: String) {
     }
 }
 
+/**
+ * Data-saver rules, kept pure so the decisions are testable on the JVM.
+ *
+ * Honest scope: GeckoView 150 has no API to stop image loads, so "images off"
+ * applies to the system WebView engine (lite). Favicon fetching is ours, so it
+ * is switched off on both engines — a tab sheet full of icons is a surprising
+ * amount of traffic on a metered connection.
+ */
+object DataSaver {
+
+    const val DEFAULT_ENABLED = false
+
+    fun fromStored(stored: Boolean?): Boolean = stored ?: DEFAULT_ENABLED
+
+    /** WebView-level image blocking. */
+    fun imagesEnabled(enabled: Boolean): Boolean = !enabled
+
+    /** Whether we may open sockets to fetch site icons. */
+    fun faviconsEnabled(enabled: Boolean): Boolean = !enabled
+}
+
 /** Preferences backed by SharedPreferences, exposed as flows for Compose. */
 class UserSettings(context: Context) {
 
@@ -64,9 +85,22 @@ class UserSettings(context: Context) {
         _theme.value = mode
     }
 
+    private val _dataSaver = MutableStateFlow(
+        DataSaver.fromStored(
+            if (prefs.contains(KEY_DATA_SAVER)) prefs.getBoolean(KEY_DATA_SAVER, false) else null,
+        ),
+    )
+    val dataSaver: StateFlow<Boolean> = _dataSaver.asStateFlow()
+
+    fun setDataSaver(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_DATA_SAVER, enabled).apply()
+        _dataSaver.value = enabled
+    }
+
     private companion object {
         const val PREFS_NAME = "sigma_settings"
         const val KEY_SEARCH_ENGINE = "search_engine"
         const val KEY_THEME = "theme"
+        const val KEY_DATA_SAVER = "data_saver"
     }
 }
