@@ -38,6 +38,9 @@ class MainActivity : ComponentActivity() {
             ),
         )[BrowserViewModel::class.java]
 
+        // The crash file is read once, then deleted. No report, no banner.
+        browserViewModel.offerCrashReport(CrashGuard.consume(this))
+
         setContent {
             val themeMode by sigmaApp.settings.theme.collectAsStateWithLifecycle()
             val darkTheme = when (themeMode) {

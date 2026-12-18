@@ -71,4 +71,11 @@
     <string name="browser_section_library">المكتبة</string>
     <string name="browser_tabs_count">التبويبات · %1$d</string>
     <string name="browser_menu_private_hint">بلا سجل ولا كوكيز محفوظة</string>
+
+    <string name="browser_crash_title">أُغلق سيغما بشكل غير متوقع</string>
+    <string name="browser_crash_body">لا شيء أُرسل من تلقاء نفسه. التقرير مُنقّح من الروابط والبريد، ويمكنك نسخه لمشاركته إن أردت.</string>
+    <string name="browser_crash_copy">نسخ التقرير</string>
+    <string name="browser_crash_dismiss">تجاهل</string>
+    <string name="browser_crash_copied">نُسخ التقرير — أنت من يقرّر مشاركته</string>
+    <string name="browser_engine_start_failed">تعذّر بدء محرك التصفح. أعد المحاولة، وإن تكرّر فأغلق التطبيق وافتحه.</string>
 </resources>

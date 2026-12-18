@@ -118,6 +118,20 @@ class BrowserViewModel(
         loadRecentHistory()
     }
 
+    /** Shown once, on the home screen, after a crash. */
+    fun offerCrashReport(report: String?) {
+        if (report.isNullOrBlank()) return
+        _state.update { it.copy(crashReport = report) }
+    }
+
+    fun dismissCrashReport() {
+        _state.update { it.copy(crashReport = null) }
+    }
+
+    fun dismissEngineFailure() {
+        _state.update { it.copy(engineFailure = false) }
+    }
+
     fun loadRecentHistory() {
         viewModelScope.launch {
             val recent = runCatching { historyRepository.recent(RECENT_LIMIT) }
@@ -142,7 +156,13 @@ class BrowserViewModel(
 
     fun openNewTab(isPrivate: Boolean = false, url: String? = null) {
         clearSuggestions()
-        val tabId = engine.createTab(isPrivate = isPrivate, startUrl = url, listener = tabListener)
+        // A broken engine must degrade into a message, never into a crash loop.
+        val tabId = runCatching {
+            engine.createTab(isPrivate = isPrivate, startUrl = url, listener = tabListener)
+        }.getOrElse {
+            _state.update { state -> state.copy(engineFailure = true) }
+            return
+        }
         val tab = BrowserTabUi(
             id = tabId,
             url = url.orEmpty(),
@@ -292,7 +312,9 @@ class BrowserViewModel(
         }
 
         clearSuggestions()
-        engine.loadUrl(tabId, url)
+        runCatching { engine.loadUrl(tabId, url) }.onFailure {
+            _state.update { state -> state.copy(engineFailure = true) }
+        }
         _state.update { state ->
             state.copy(
                 addressText = url,
@@ -457,7 +479,9 @@ class BrowserViewModel(
                 )
             }
         viewModelScope.launch {
-            tabSessionRepository.save(snapshot)
+            // Saving happens while the process may be going away: never let a
+            // failed write surface as a crash during shutdown.
+            runCatching { tabSessionRepository.save(snapshot) }
         }
     }
 

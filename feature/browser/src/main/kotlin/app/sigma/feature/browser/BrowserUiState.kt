@@ -29,6 +29,10 @@ data class BrowserUiState(
     val newCollectionName: String = "",
     val savedToCollection: String? = null,
     val isHomeVisible: Boolean = true,
+    /** Redacted report from the previous run, shown once on the home screen. */
+    val crashReport: String? = null,
+    /** The engine refused to create a tab or start a load. */
+    val engineFailure: Boolean = false,
 ) {
     val activeTab: BrowserTabUi?
         get() = tabs.firstOrNull { it.id == activeTabId }

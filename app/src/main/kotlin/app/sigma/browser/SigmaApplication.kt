@@ -25,6 +25,8 @@ class SigmaApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Installed first: if anything below throws, the next launch can say so.
+        CrashGuard.install(this)
         if (BuildConfig.DEBUG) {
             // Loud in debug, absent in release: any disk or network call that
             // sneaks onto the main thread shows up in logcat during development

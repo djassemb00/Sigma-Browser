@@ -71,4 +71,11 @@
     <string name="browser_section_library">Library</string>
     <string name="browser_tabs_count">Tabs · %1$d</string>
     <string name="browser_menu_private_hint">No history, no saved cookies</string>
+
+    <string name="browser_crash_title">Sigma closed unexpectedly</string>
+    <string name="browser_crash_body">Nothing was sent anywhere. The report is scrubbed of links and e-mail, and you decide whether to share it.</string>
+    <string name="browser_crash_copy">Copy report</string>
+    <string name="browser_crash_dismiss">Dismiss</string>
+    <string name="browser_crash_copied">Report copied — sharing is up to you</string>
+    <string name="browser_engine_start_failed">The browsing engine could not start. Try again, or restart the app if it repeats.</string>
 </resources>

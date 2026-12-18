@@ -46,6 +46,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +62,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -74,6 +76,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.widget.Toast
 import app.sigma.data.HistoryEntry
 import app.sigma.data.SearchEngine
 import app.sigma.designsystem.theme.SigmaThemeColors
@@ -109,6 +114,8 @@ fun HomeScreen(
     selectedEngine: SearchEngine,
     onSelectEngine: (SearchEngine) -> Unit,
     onNavigate: (String) -> Unit,
+    crashReport: String? = null,
+    onDismissCrash: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     // No state is hoisted here on purpose: typing is confined to SearchCard, so
@@ -149,6 +156,12 @@ fun HomeScreen(
                     .padding(top = 18.dp, bottom = 30.dp),
             ) {
                 Reveal(0) { BrandRow() }
+
+                if (crashReport != null) {
+                    Spacer(Modifier.height(18.dp))
+                    Reveal(30) { CrashBanner(report = crashReport, onDismiss = onDismissCrash) }
+                }
+
                 Spacer(Modifier.height(26.dp))
 
                 Reveal(60) {
@@ -221,6 +234,53 @@ private fun Reveal(delayMs: Int, content: @Composable () -> Unit) {
             ) { height -> height / 14 },
     ) {
         content()
+    }
+}
+
+/**
+ * Shown once after a crash. The report is already redacted on disk; this card
+ * lets the user copy it, and says plainly that nothing was uploaded.
+ */
+@Composable
+private fun CrashBanner(report: String, onDismiss: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    val copiedMessage = stringResource(R.string.browser_crash_copied)
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = colors.errorContainer,
+        border = BorderStroke(1.dp, colors.error.copy(alpha = 0.35f)),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Text(
+                text = stringResource(R.string.browser_crash_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.onErrorContainer,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.browser_crash_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onErrorContainer.copy(alpha = 0.85f),
+            )
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(
+                    onClick = {
+                        context.getSystemService(ClipboardManager::class.java)
+                            ?.setPrimaryClip(ClipData.newPlainText("crash", report))
+                        Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
+                    },
+                ) {
+                    Text(stringResource(R.string.browser_crash_copy))
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.browser_crash_dismiss))
+                }
+            }
+        }
     }
 }
 

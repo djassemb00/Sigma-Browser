@@ -328,6 +328,19 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
                 override fun onExternalResponse(session: GeckoSession, response: WebResponse) {
                     enqueueDownload(isPrivate, response)
                 }
+
+                /**
+                 * Gecko's content process died (OOM, GPU reset, renderer
+                 * sandbox). The tab is still ours, so show the Arabic error
+                 * screen with "retry" instead of a frozen white page.
+                 */
+                override fun onCrash(session: GeckoSession) {
+                    listener.onLoadFailed(id)
+                }
+
+                override fun onKill(session: GeckoSession) {
+                    listener.onLoadFailed(id)
+                }
             }
 
             session.open(runtime)

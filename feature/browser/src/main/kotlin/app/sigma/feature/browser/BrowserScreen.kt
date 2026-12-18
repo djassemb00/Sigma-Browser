@@ -160,6 +160,8 @@ fun BrowserRoute(
         onRetryLoad = viewModel::retryLoad,
         onDismissLoadError = viewModel::dismissLoadError,
         onPermissionDecision = viewModel::resolvePermission,
+        onDismissCrashReport = viewModel::dismissCrashReport,
+        onDismissEngineFailure = viewModel::dismissEngineFailure,
     )
 }
 
@@ -204,6 +206,8 @@ fun BrowserScreen(
     onRetryLoad: () -> Unit,
     onDismissLoadError: () -> Unit,
     onPermissionDecision: (Boolean) -> Unit,
+    onDismissCrashReport: () -> Unit,
+    onDismissEngineFailure: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val activeTab = state.activeTab
@@ -238,6 +242,16 @@ fun BrowserScreen(
             duration = SnackbarDuration.Short,
         )
         onDismissSavedNotice()
+    }
+
+    val engineFailureMessage = stringResource(R.string.browser_engine_start_failed)
+    LaunchedEffect(state.engineFailure) {
+        if (!state.engineFailure) return@LaunchedEffect
+        snackbarHostState.showSnackbar(
+            message = engineFailureMessage,
+            duration = SnackbarDuration.Long,
+        )
+        onDismissEngineFailure()
     }
 
     Scaffold(
@@ -298,6 +312,8 @@ fun BrowserScreen(
                     selectedEngine = searchEngine,
                     onSelectEngine = onSelectSearchEngine,
                     onNavigate = onNavigate,
+                    crashReport = state.crashReport,
+                    onDismissCrash = onDismissCrashReport,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
