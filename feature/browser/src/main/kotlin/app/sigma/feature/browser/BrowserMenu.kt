@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
@@ -62,6 +63,8 @@ fun BrowserMenu(
     onCopyLink: () -> Unit,
     onOpenReader: () -> Unit,
     onShare: () -> Unit,
+    onOpenInApp: (() -> Unit)?,
+    onAddToHome: (() -> Unit)?,
     onOpenHistory: () -> Unit,
     onOpenBookmarks: () -> Unit,
     onOpenCollectionsList: () -> Unit,
@@ -137,6 +140,21 @@ fun BrowserMenu(
                 label = stringResource(R.string.browser_share),
                 onClick = onShare,
             )
+            if (onOpenInApp != null) {
+                MenuRow(
+                    icon = Icons.Default.Share,
+                    label = stringResource(R.string.browser_open_in_app),
+                    onClick = onOpenInApp,
+                )
+            }
+            if (onAddToHome != null) {
+                MenuRow(
+                    icon = Icons.Default.Add,
+                    label = stringResource(R.string.browser_add_to_home),
+                    subtitle = stringResource(R.string.browser_add_to_home_hint),
+                    onClick = onAddToHome,
+                )
+            }
 
             MenuSection(stringResource(R.string.browser_section_library))
             MenuRow(

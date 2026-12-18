@@ -2,6 +2,7 @@ package app.sigma.feature.browser
 
 import android.app.Activity
 import android.app.KeyguardManager
+import android.content.ComponentName
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -137,6 +138,48 @@ fun BrowserRoute(
         }
     }
 
+    // SIG-035: hand the page to another app, or pin the site on the launcher.
+    // Both stay in this stateful layer because they need the activity context.
+    val openInOtherApp: () -> Unit = {
+        val url = state.activeTab?.url
+        if (!url.isNullOrBlank()) {
+            val view = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val resolvers = runCatching {
+                context.packageManager.queryIntentActivities(view, 0)
+            }.getOrDefault(emptyList())
+            val others = resolvers.count { it.activityInfo.packageName != context.packageName }
+            if (others == 0) {
+                Toast.makeText(context, R.string.browser_open_in_app_none, Toast.LENGTH_SHORT).show()
+            } else {
+                // Our own browser resolves this link too and would only bounce the
+                // user back to the page they are already looking at.
+                val own = resolvers
+                    .filter { it.activityInfo.packageName == context.packageName }
+                    .map { ComponentName(it.activityInfo.packageName, it.activityInfo.name) }
+                    .toTypedArray()
+                val chooser = Intent.createChooser(view, null)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, own)
+                val launched = runCatching { context.startActivity(chooser) }.isSuccess
+                if (!launched) {
+                    Toast.makeText(context, R.string.browser_open_in_app_none, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    val pinToHome: () -> Unit = {
+        val url = state.activeTab?.url
+        if (!url.isNullOrBlank()) {
+            // A launcher without pin support returns false here: the toast tells
+            // the truth instead of claiming an icon was added.
+            val added = PinnedSite.add(context, url, state.activeTab?.title)
+            val message = if (added) R.string.browser_add_to_home_sent else R.string.browser_add_to_home_unsupported
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     val copyCurrentUrl: () -> Unit = {
         val url = state.activeTab?.url.orEmpty()
         if (url.isNotBlank()) {
@@ -210,6 +253,8 @@ fun BrowserRoute(
         searchEngine = searchEngine,
         onSelectSearchEngine = onSelectSearchEngine,
         onShare = shareCurrentUrl,
+        onOpenInApp = openInOtherApp,
+        onAddToHome = pinToHome,
         onCopyLink = copyCurrentUrl,
         onOpenDownloads = viewModel::openDownloads,
         onCloseDownloads = viewModel::closeDownloads,
@@ -289,6 +334,8 @@ fun BrowserScreen(
     onOpenReader: () -> Unit,
     onCloseReader: () -> Unit,
     onDismissReaderFailure: () -> Unit,
+    onOpenInApp: () -> Unit,
+    onAddToHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val activeTab = state.activeTab
@@ -560,6 +607,23 @@ fun BrowserScreen(
             onShare = {
                 onDismissMenu()
                 onShare()
+            },
+            onOpenInApp = if (PinnedSite.canPin(activeTab?.url)) {
+                {
+                    onDismissMenu()
+                    onOpenInApp()
+                }
+            } else {
+                null
+            },
+            // Private tabs leave no trace on the home screen either.
+            onAddToHome = if (activeTab?.isPrivate != true && PinnedSite.canPin(activeTab?.url)) {
+                {
+                    onDismissMenu()
+                    onAddToHome()
+                }
+            } else {
+                null
             },
             onOpenHistory = {
                 onDismissMenu()

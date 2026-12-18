@@ -27,6 +27,12 @@
     <string name="browser_bookmark_add">إضافة إلى المفضلة</string>
     <string name="browser_bookmark_remove">إزالة من المفضلة</string>
     <string name="browser_share">مشاركة الرابط</string>
+    <string name="browser_open_in_app">فتح في تطبيق آخر</string>
+    <string name="browser_open_in_app_none">لا يوجد تطبيق آخر يفتح هذا الرابط</string>
+    <string name="browser_add_to_home">إضافة إلى الشاشة الرئيسية</string>
+    <string name="browser_add_to_home_hint">اختصار لهذا الموقع على شاشتك</string>
+    <string name="browser_add_to_home_sent">أكمل الإضافة من النافذة التي ظهرت</string>
+    <string name="browser_add_to_home_unsupported">مشغّل الشاشة الرئيسية لا يدعم تثبيت الاختصارات</string>
     <string name="browser_permission_title">طلب إذن من الموقع</string>
     <string name="browser_permission_message">%1$s تطلب %2$s</string>
     <string name="browser_permission_allow">السماح</string>
