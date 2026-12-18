@@ -3,7 +3,7 @@ SIG-001,مقابلات المستخدمين,10-15 مقابلة، سؤال محو
 SIG-002,تحليل المنافسين,مصفوفة 5 منافسين: ميزات، حجم، تقييمات، شكاوى شائعة,0,P0,1,research,TODO
 SIG-003,تدقيق الاسم والعلامة,التحقق من عدم تعارض Sigma Browser مع علامات مسجلة في فئة البرمجيات,0,P0,0.5,legal,TODO
 SIG-004,حسابات المنصات,Play Console، GitHub Org، Supabase، Vercel، Sentry,0,P0,0.5,setup,TODO
-SIG-005,قوالب المستودع,PR/Issue templates، SECURITY.md، CONTRIBUTING.md، LICENSE MPL-2.0,0,P1,1,setup,TODO
+SIG-005,قوالب المستودع,قوالب بلاغ خطأ وطلب ميزة وقالب Pull Request مع فحص خصوصية إلزامي,0,P1,1,setup,DONE
 SIG-006,نموذج Figma أولي,7 شاشات: Home، Browser، Tabs، Bookmarks، Settings، Downloads، Reader,0,P0,2,design,TODO
 SIG-007,اختبار جدوى GeckoView,تشغيل صفحة حقيقية على جهاز 2GB وقياس زمن البدء والذاكرة,0,P0,1,research,TODO
 SIG-010,سقالة Gradle متعددة الوحدات,app/core/feature + Version Catalog + BuildKonfig,1,P0,1,infra,DONE
@@ -41,15 +41,15 @@ SIG-061,تقليل حجم الحزمة,لغتان فقط (ar/en)، استثنا�
 SIG-062,إمكانية الوصول,تدقيق كامل: تسميات TalkBack، أهداف لمس 48dp، عناوين دلالية، دعم إيقاف الحركة من النظام، بوابة tools/a11y_audit.py في CI,6,P1,1.5,a11y,DONE
 SIG-063,معالجة الأخطاء الشاملة,أربعة مستويات: صفحة خطأ، فشل محرك (createTab/loadUrl/onCrash/onKill)، قيم افتراضية للبيانات، ومعالج انهيار محلي مع تقرير مُنقّح (CrashReport + 7 اختبارات) وبطاقة تعافٍ في الشاشة الرئيسية. بلا SDK خارجي وبلا إرسال تلقائي,6,P0,1.5,quality,DONE
 SIG-064,اختبارات انحدار آلية,اختبارات JVM لكل منطق نقي + بوابات CI (scaffold، a11y، i18n، blocker). ينقص: اختبارات واجهة على جهاز/محاكي,6,P1,1,quality,PARTIAL
-SIG-070,إطلاق Closed Testing,20-50 مستخفضًا، استبيان، جمع crash/ANR,7,P0,3,release,TODO
+SIG-070,إطلاق Closed Testing,دليل الاختبار المغلق جاهز (12 مختبِرًا/14 يومًا، مسار زمني، معايير خروج). ينتظر حساب Play Console والتحقق من الهوية,7,P0,3,release,PARTIAL
 SIG-071,إصلاح أخطاء Beta,معالجة أعلى 20 خطأً بحسب الأثر,7,P0,3,quality,TODO
 SIG-072,قياس أداء الأجهزة الضعيفة,Redmi 9A/2GB: بدء، تمرير، تبديل تبويبات,7,P0,1,performance,TODO
-SIG-073,قرار Go/No-Go,مراجعة المؤشرات وتأكيد النطاق النهائي,7,P0,1,release,TODO
-SIG-080,صفحة Google Play,عنوان، وصف قصير/طويل، 8 لقطات، فيديو 30ث، أيقونة,8,P0,2,marketing,TODO
-SIG-081,ملفات الامتثال,Data Safety، تصنيف المحتوى، سياسة خصوصية منشورة,8,P0,1,legal,TODO
-SIG-082,إطلاق تدريجي,AAB موقّع، 10% ثم 50% ثم 100%، مراقبة,8,P0,1,release,TODO
+SIG-073,قرار Go/No-Go,معايير Go/No-Go بعشرة مؤشرات ونموذج قرار وخريطة إطلاق تدريجي,7,P0,1,release,DONE
+SIG-080,صفحة Google Play,اسم ووصف قصير/كامل بالعربية والإنجليزية بحدود الأحرف، خطة 6 لقطات، ومتطلبات أيقونة 512 ورسم 1024×500. ينقص تصدير الأصول ورفعها,8,P0,2,marketing,PARTIAL
+SIG-081,ملفات الامتثال,إجابات Data safety واختبار المحتوى ومراجعة الأذونات مكتوبة، وسياسة الخصوصية صُحّحت لتطابق الواقع. ينقص النشر على رابط عام وتقديم الاستمارات,8,P0,1,legal,PARTIAL
+SIG-082,إطلاق تدريجي,خطة إطلاق تدريجي 5%→20%→50%→100% مع عتبات توقف. التنفيذ على Play Console,8,P0,1,release,PARTIAL
 SIG-083,حملة الإطلاق,3 منشورات، مجتمعات عربية، Product Hunt، قائمة انتظار,8,P1,2,marketing,TODO
-SIG-084,لوحة المؤشرات,متابعة أسبوعية: تثبيت، احتفاظ، crash، تقييمات,8,P1,1,analytics,TODO
+SIG-084,لوحة المؤشرات,تعريف المؤشرات المتاحة بلا SDK (Android vitals + بلاغات) في GO_NO_GO_AR §2. لا لوحة قياس بعد لأنها تتطلب قرارًا حول القياس,8,P1,1,analytics,PARTIAL
 SIG-090,المزامنة E2EE,حساب اختياري، تشفير من طرف العميل، Supabase RLS,9,P1,3,sync,TODO
 SIG-091,استيراد المفضلة,استيراد HTML من Chrome/Firefox + تصدير بصيغة Netscape، مع تنقية التكرار,9,P1,2,sync,DONE
 SIG-092,الإضافات الموقّعة,قائمة منسّقة + تثبيت/تعطيل/إزالة,9,P2,3,feature,TODO

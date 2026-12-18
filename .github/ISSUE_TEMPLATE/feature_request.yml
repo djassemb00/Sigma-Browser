@@ -1,0 +1,34 @@
+name: طلب ميزة | Feature request
+description: اقترح تحسينًا أو ميزة جديدة
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: ما المشكلة التي تحلّها؟
+      description: صف الموقف لا الحل. «أحتاج قراءة مقال بلا مشتتات» أفضل من «أضف وضع قارئ».
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: اقتراحك
+    validations:
+      required: false
+  - type: dropdown
+    id: privacy
+    attributes:
+      label: هل تحتاج إرسال بيانات إلى خادم؟
+      options:
+        - لا — تعمل محليًا بالكامل
+        - نعم — وتحتاج موافقة صريحة
+        - لا أعرف
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: تنبيه
+      options:
+        - label: أعلم أن Sigma يرفض التتبّع والإعلانات، وأن أي ميزة تخالف ذلك لن تُقبل
+          required: true

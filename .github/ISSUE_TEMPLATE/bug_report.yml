@@ -1,0 +1,65 @@
+name: تقرير خطأ | Bug report
+description: شيء لا يعمل كما هو متوقّع
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        قبل الإرسال: جرّب **الإعدادات ← حذف بيانات التصفح** ثم أعد المحاولة، وتأكّد أنك على آخر إصدار.
+        لا تُرفق سجل تصفحك أو روابط خاصة. إن أرفقت صورة، احجب العناوين الحسّاسة.
+  - type: input
+    id: version
+    attributes:
+      label: إصدار التطبيق
+      description: من «الإعدادات ← عن التطبيق» (مثال 0.18.0)
+      placeholder: "0.18.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: flavor
+    attributes:
+      label: النكهة
+      options:
+        - Gecko (سيغما)
+        - Lite (سيغما لايت)
+        - لا أعرف
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: الجهاز ونظام أندرويد
+      placeholder: "Samsung A52 · Android 13"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: خطوات إعادة الإنتاج
+      placeholder: |
+        1. افتح ...
+        2. اضغط ...
+        3. يحدث ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: المتوقّع مقابل الحاصل
+    validations:
+      required: true
+  - type: textarea
+    id: crash
+    attributes:
+      label: ظهرت بطاقة «أُغلق سيغما بشكل غير متوقع»؟
+      description: إن ظهرت، اضغط «نسخ التقرير» والصق النص هنا. التقرير مُنقّح من الروابط تلقائيًا.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: تأكيد
+      options:
+        - label: أزلت كل بيانات شخصية من النص والصور المرفقة
+          required: true

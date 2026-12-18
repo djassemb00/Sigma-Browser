@@ -62,6 +62,9 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 - فتح روابط `http/https` من تطبيقات أخرى
 - CI: فحص بنية + تدقيق تبعيات + **تدقيق إمكانية وصول** + **ميزانية حجم** + اختبارات + بناء APK
 
+**الوثائق:**
+[الخطة](docs/PLAN_AR.md) · [البناء](docs/BUILD.md) · [الأداء والقياس](docs/PERF_AR.md) · [معالجة الأخطاء](docs/ERRORS_AR.md) · [الإصدار والتوقيع](docs/RELEASE_AR.md) · [الاختبار المغلق](docs/CLOSED_TESTING_AR.md) · [صفحة المتجر](docs/STORE_LISTING_AR.md) · [الامتثال وData safety](docs/DATA_SAFETY_AR.md) · [قرار الإطلاق](docs/GO_NO_GO_AR.md) · [الخصوصية](docs/PRIVACY_AR.md)
+
 **قادم:** قياس الأداء على جهاز ضعيف، اختبارات واجهة آلية، أذونات الكاميرا/الميكروفون، استعادة سجل الرجوع، عدّاد الحجب، إدارة التحميلات داخل التطبيق، وضع القارئ، التوقيع والنشر. التفاصيل في [`docs/BUILD.md`](docs/BUILD.md).
 
 ## البناء | Build

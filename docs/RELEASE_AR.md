@@ -58,3 +58,26 @@ apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
 - `versionCode` يزيد في كل رفع (الحالي 9).
 - `versionName` دلالي (`0.9.0`).
 - لا ترفع أبدًا أثرًا موقّعًا بمفتاح debug.
+
+## 5. AAB للنشر على Play
+
+```bash
+./gradlew :app:bundleRelease
+# الناتج: app/build/outputs/bundle/geckoRelease/app-gecko-release.aab
+```
+
+- Play يرفض `applicationId` مسجّلًا سابقًا، ويرفض أيضًا AAB موقّعًا بمفتاح debug.
+- فعّل **Play App Signing** عند أول رفع؛ حينها `sigma-release.jks` يصبح *upload key* فقط ويمكن استبداله عند الفقدان.
+- `versionCode` يجب أن يزيد في كل رفع، و`versionName` لا يهمّ Play.
+
+## 6. خريطة بقية الإصدار
+
+| المرحلة | الملف |
+|---|---|
+| الاختبار المغلق و14 يومًا | [`CLOSED_TESTING_AR.md`](CLOSED_TESTING_AR.md) |
+| نصّ صفحة المتجر واللقطات | [`STORE_LISTING_AR.md`](STORE_LISTING_AR.md) |
+| Data safety وتقييم المحتوى | [`DATA_SAFETY_AR.md`](DATA_SAFETY_AR.md) |
+| معايير Go/No-Go والإطلاق التدريجي | [`GO_NO_GO_AR.md`](GO_NO_GO_AR.md) |
+| سياسة الخصوصية | [`PRIVACY_AR.md`](PRIVACY_AR.md) |
+| الأداء والقياس | [`PERF_AR.md`](PERF_AR.md) |
+| الأخطاء ومستوياتها | [`ERRORS_AR.md`](ERRORS_AR.md) |
