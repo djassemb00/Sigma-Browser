@@ -484,14 +484,15 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
             // opened yet; restoring an already-open session would collide with
             // its live history. A state that fails to parse must not leave an
             // empty tab behind, so the URL is the fallback rather than the norm.
-            val restored = if (restoredState.isNullOrBlank()) {
-                false
-            } else {
+            val parsed = restoredState
+                ?.takeIf { it.isNotBlank() }
+                ?.let { state -> runCatching { GeckoSession.SessionState.fromString(state) }.getOrNull() }
+            val restored = parsed?.let { state ->
                 runCatching {
-                    session.restoreState(GeckoSession.SessionState.fromString(restoredState))
+                    session.restoreState(state)
                     true
                 }.getOrDefault(false)
-            }
+            } ?: false
             session.open(runtime)
             if (!restored && startUrl != null) session.loadUri(startUrl)
         }
