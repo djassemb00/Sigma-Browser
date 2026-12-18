@@ -105,9 +105,15 @@ android {
     }
 
     // GeckoView ships native libraries for every ABI; splitting keeps each APK small.
+    // ABI splits make small APKs for GitHub; an app bundle is a single artifact
+    // where Play does the per-device splitting itself. Declaring both at once
+    // makes AGP fail with "Multiple shrunk-resources files", so the bundle is
+    // built with -PsigmaBundle=true (no splits), the APKs without it.
+    val buildingBundle = project.hasProperty("sigmaBundle")
+
     splits {
         abi {
-            isEnable = true
+            isEnable = !buildingBundle
             reset()
             include("arm64-v8a", "armeabi-v7a", "x86_64")
             isUniversalApk = false

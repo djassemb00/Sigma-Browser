@@ -93,7 +93,7 @@ jobs:
       # the first time anyone runs this task. Unsigned: signing needs the
       # upload keystore, which is a person, not CI.
       - name: Assemble release bundle (AAB)
-        run: bash tools/ci_gradle.sh :app:bundleRelease
+        run: bash tools/ci_gradle.sh :app:bundleRelease -PsigmaBundle=true
 
       - name: Verify the bundles exist
         run: |

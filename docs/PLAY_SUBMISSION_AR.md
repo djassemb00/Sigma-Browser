@@ -22,11 +22,12 @@
 
 Play **لا يقبل APK** لتطبيق جديد. الحزمة المرفوعة هي `.aab`.
 
-- CI يبني الآن `:app:bundleRelease` في كل دفعة، ويتحقق من وجود حزمتين (gecko + lite). الغرض: ألا يكون أول تشغيل لهذه المهمة هو يوم الرفع.
+- CI يبني الآن `:app:bundleRelease -PsigmaBundle=true` في كل دفعة، ويتحقق من وجود حزمتين (gecko + lite). الغرض: ألا يكون أول تشغيل لهذه المهمة هو يوم الرفع.
+- **لماذا المِفتاح `-PsigmaBundle=true`:** تقسيم APK حسب المعمارية (ABI splits) و**حزمة التطبيق** لا يجتمعان؛ AGP يفشل بـ «Multiple shrunk-resources files». CI بنى الحزمة أول مرة فاكتشفنا ذلك قبل الرفع لا في يومه. بدون المِفتاح تبقى APK مقسّمة كما هي لموقع GitHub.
 - الحزمة من CI **غير موقّعة** (لا مفتاح في CI، وهذا صحيح). التوقيع يتم عندك:
 
 ```bash
-./gradlew :app:bundleRelease          # يحتاج keystore.properties (غير مُتعقَّب)
+./gradlew :app:bundleRelease -PsigmaBundle=true   # يحتاج keystore.properties (غير مُتعقَّب)
 ```
 
 - الملفات المرفوعة إلى GitHub Releases تبقى **APK** للمستخدمين الذين ينزّلون مباشرة. الاثنان صحيحان ولا يتعارضان.

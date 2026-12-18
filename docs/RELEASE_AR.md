@@ -29,7 +29,7 @@ keyPassword=…
 
 ```bash
 ./gradlew :app:assembleRelease     # APK
-./gradlew :app:bundleRelease       # AAB للنشر
+./gradlew :app:bundleRelease -PsigmaBundle=true   # AAB للنشر (بلا ABI splits)
 apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
 ```
 
@@ -62,7 +62,7 @@ apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
 ## 5. AAB للنشر على Play
 
 ```bash
-./gradlew :app:bundleRelease
+./gradlew :app:bundleRelease -PsigmaBundle=true
 # الناتج: app/build/outputs/bundle/geckoRelease/app-gecko-release.aab
 ```
 
