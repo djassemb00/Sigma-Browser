@@ -127,7 +127,15 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
         runCatching { WebView(appContext).destroy() }
     }
 
-    override fun createTab(isPrivate: Boolean, startUrl: String?, listener: TabListener): String {
+    // The lite engine captures no session state (captureSessionState stays null),
+    // so a restore request can never reach this point; the parameter exists only
+    // to keep one interface for both engines.
+    override fun createTab(
+        isPrivate: Boolean,
+        startUrl: String?,
+        listener: TabListener,
+        restoredState: String?,
+    ): String {
         check(!released) { "Engine already released" }
         val id = UUID.randomUUID().toString()
         tabs[id] = WebViewTab(id = id, isPrivate = isPrivate, listener = listener).also {

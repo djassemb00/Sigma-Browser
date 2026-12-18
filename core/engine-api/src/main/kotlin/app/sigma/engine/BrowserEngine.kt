@@ -22,11 +22,19 @@ data class PermissionRequest(
 
 interface BrowserEngine {
 
-    /** Creates a tab and returns its stable id. Must be called on the main thread. */
+    /**
+     * Creates a tab and returns its stable id. Must be called on the main thread.
+     *
+     * [restoredState] comes from [captureSessionState]. The engine applies it
+     * while the session is still closed (GeckoView wants the restore before
+     * `open()`), and loads [startUrl] itself if the state cannot be applied, so
+     * a damaged state falls back to a plain load instead of an empty tab.
+     */
     fun createTab(
         isPrivate: Boolean,
         startUrl: String?,
         listener: TabListener,
+        restoredState: String? = null,
     ): String
 
     fun closeTab(tabId: String)
@@ -63,12 +71,6 @@ interface BrowserEngine {
      * capture one" — the lite engine's WebView has no portable equivalent.
      */
     fun captureSessionState(tabId: String): String? = null
-
-    /**
-     * Restores a captured state. Returns true when the engine took it, in which
-     * case the caller must NOT load the URL again: the state already did.
-     */
-    fun restoreSessionState(tabId: String, state: String?): Boolean = false
 
     /**
      * True when this engine ships the built-in ad blocker and can switch it off.

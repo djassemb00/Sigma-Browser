@@ -223,19 +223,11 @@ class BrowserViewModel(
     private suspend fun restoreTabsOrOpenFirst() {
         val saved = runCatching { tabSessionRepository.load() }.getOrDefault(emptyList())
         saved.sortedBy { it.position }.forEach { tab ->
-            // A stored state restores its own navigation, so the URL must not be
-            // loaded first — that would double-load and lose the position.
-            val hasState = tab.sessionState != null
-            val tabId = openNewTab(url = if (hasState) null else tab.url) ?: return@forEach
-            if (!hasState) return@forEach
-            val restored = runCatching {
-                engine.restoreSessionState(tabId, tab.sessionState)
-            }.getOrDefault(false)
-            if (!restored) {
-                // Old or damaged state: fall back to a plain load, never an
-                // empty tab that looks like the page vanished.
-                runCatching { engine.loadUrl(tabId, tab.url) }
-            }
+            // State and URL travel together: the engine restores the state while
+            // the session is closed and loads the URL itself only if the state is
+            // missing or damaged. That way a good restore is never double-loaded
+            // and a bad one never leaves an empty tab.
+            openNewTab(url = tab.url, restoredState = tab.sessionState) ?: return@forEach
         }
         // Cold start always lands on the new-tab page: the restored tabs stay
         // in the tab list, but the home screen is what the user must see.
@@ -246,12 +238,21 @@ class BrowserViewModel(
         }
     }
 
-    fun openNewTab(isPrivate: Boolean = false, url: String? = null): String? {
+    fun openNewTab(
+        isPrivate: Boolean = false,
+        url: String? = null,
+        restoredState: String? = null,
+    ): String? {
         clearSuggestions()
         if (isPrivate && settings.privateTabLock.value) privateUnlockedThisSession = false
         // A broken engine must degrade into a message, never into a crash loop.
         val tabId = runCatching {
-            engine.createTab(isPrivate = isPrivate, startUrl = url, listener = tabListener)
+            engine.createTab(
+                isPrivate = isPrivate,
+                startUrl = url,
+                listener = tabListener,
+                restoredState = restoredState,
+            )
         }.getOrElse {
             _state.update { state -> state.copy(engineFailure = true) }
             return null

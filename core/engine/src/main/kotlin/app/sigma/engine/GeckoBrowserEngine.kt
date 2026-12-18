@@ -130,16 +130,6 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
     override fun captureSessionState(tabId: String): String? =
         synchronized(sessionStates) { sessionStates[tabId] }
 
-    override fun restoreSessionState(tabId: String, state: String?): Boolean {
-        if (state.isNullOrBlank()) return false
-        val session = tabs[tabId]?.session ?: return false
-        val parsed = runCatching { GeckoSession.SessionState.fromString(state) }.getOrNull() ?: return false
-        return runCatching {
-            session.restoreState(parsed)
-            true
-        }.getOrDefault(false)
-    }
-
     override fun setDataSaver(enabled: Boolean) {
         if (dataSaverEnabled == enabled) return
         dataSaverEnabled = enabled
@@ -178,6 +168,7 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
         isPrivate: Boolean,
         startUrl: String?,
         listener: TabListener,
+        restoredState: String?,
     ): String {
         check(!released) { "Engine already released" }
 
@@ -194,7 +185,7 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
             listener = listener,
         )
         tabs[id] = tab
-        tab.open(runtime, startUrl)
+        tab.open(runtime, startUrl, restoredState)
         return id
     }
 
@@ -390,7 +381,7 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
             session.reload()
         }
 
-        fun open(runtime: GeckoRuntime, startUrl: String?) {
+        fun open(runtime: GeckoRuntime, startUrl: String?, restoredState: String?) {
             session.progressDelegate = object : GeckoSession.ProgressDelegate {
                 override fun onPageStart(session: GeckoSession, url: String) {
                     stoppedByUser = false
@@ -489,8 +480,20 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
                 }
             }
 
+            // GeckoView applies a restored state to a session that has not been
+            // opened yet; restoring an already-open session would collide with
+            // its live history. A state that fails to parse must not leave an
+            // empty tab behind, so the URL is the fallback rather than the norm.
+            val restored = if (restoredState.isNullOrBlank()) {
+                false
+            } else {
+                runCatching {
+                    session.restoreState(GeckoSession.SessionState.fromString(restoredState))
+                    true
+                }.getOrDefault(false)
+            }
             session.open(runtime)
-            if (startUrl != null) session.loadUri(startUrl)
+            if (!restored && startUrl != null) session.loadUri(startUrl)
         }
 
         fun close() {
