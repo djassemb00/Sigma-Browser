@@ -81,6 +81,7 @@ fun SigmaApp(
             bookmarkRepository = bookmarkRepository,
             // Single source of truth for the version, straight from Gradle.
             versionName = BuildConfig.VERSION_NAME,
+            versionCode = BuildConfig.VERSION_CODE,
             onBack = { destinationName = AppDestination.BROWSER.name },
         )
     }

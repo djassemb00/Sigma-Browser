@@ -74,8 +74,22 @@ fun SettingsRoute(
     bookmarkRepository: BookmarkRepository,
     permissionMemory: PermissionMemory,
     versionName: String,
+    versionCode: Int,
     onBack: () -> Unit,
 ) {
+    // The About screen replaces settings rather than stacking on it: one back
+    // gesture returns to settings, and the launchers below are not recomposed
+    // while it is open.
+    var aboutVisible by remember { mutableStateOf(false) }
+    if (aboutVisible) {
+        AboutScreen(
+            versionName = versionName,
+            versionCode = versionCode,
+            onBack = { aboutVisible = false },
+        )
+        return
+    }
+
     BackHandler(onBack = onBack)
 
     val selectedEngine by settings.searchEngine.collectAsStateWithLifecycle()
@@ -372,8 +386,12 @@ fun SettingsRoute(
             ActionRow(
                 icon = { Icon(Icons.Default.Info, contentDescription = null) },
                 label = stringResource(R.string.settings_version, versionName),
-                onClick = {},
-                enabled = false,
+                onClick = { aboutVisible = true },
+            )
+            ActionRow(
+                icon = { Icon(Icons.Default.Info, contentDescription = null) },
+                label = stringResource(R.string.settings_about_open),
+                onClick = { aboutVisible = true },
             )
             Text(
                 text = stringResource(R.string.settings_about_body),

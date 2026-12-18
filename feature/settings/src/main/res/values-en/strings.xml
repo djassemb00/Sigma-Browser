@@ -40,4 +40,25 @@
 
     <string name="settings_clear_permissions">Clear remembered site permissions</string>
     <string name="settings_permissions_cleared">Remembered site permissions cleared</string>
+    <string name="settings_about_open">About · licenses and privacy</string>
+    <string name="about_title">About</string>
+    <string name="about_app_name">Sigma</string>
+    <string name="about_build">Version %1$s (build %2$d)</string>
+    <string name="about_tagline">An Arabic browser that runs on your device: no account, no tracking, and nothing about your browsing sent anywhere.</string>
+    <string name="about_section_legal">Legal</string>
+    <string name="about_privacy">Privacy</string>
+    <string name="about_privacy_hint">What stays on your device and what we never collect</string>
+    <string name="about_privacy_title">Privacy policy</string>
+    <string name="about_privacy_body">Sigma has no account and no server of its own, and your browsing history is never sent anywhere.\n\nStored on your device only: history, bookmarks, collections, settings, the site permissions you approved, and the state of open tabs. Private tabs write nothing to disk.\n\nPermissions requested: internet only. No location, camera or contacts, no advertising id, no analytics.\n\nThe ad blocker runs inside the app with bundled rules, contacts no server, and does not update itself.\n\nThe full policy is the PRIVACY_AR.md file in the repository.</string>
+    <string name="about_licenses">Licenses</string>
+    <string name="about_licenses_hint">The open-source components this app is built on</string>
+    <string name="about_licenses_title">Licenses</string>
+    <string name="about_license_open">Tap to read the full text</string>
+    <string name="about_section_contact">Contact</string>
+    <string name="about_contact">Bug reports and suggestions</string>
+    <string name="about_contact_hint">On GitHub, with no form and no account inside the app</string>
+    <string name="about_security">Report a vulnerability</string>
+    <string name="about_source">Source code</string>
+    <string name="about_close">Close</string>
+    <string name="about_open_failed">Could not open the link</string>
 </resources>
