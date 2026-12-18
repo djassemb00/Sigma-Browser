@@ -72,14 +72,14 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
         val callback: GeolocationPermissions.Callback,
     )
 
-    override fun evaluateJs(tabId: String, script: String, onResult: (String?) -> Unit) {
+    override fun extractArticle(tabId: String, onResult: (String?) -> Unit) {
         val view = tabs[tabId]?.view
         if (view == null) {
             onResult(null)
             return
         }
         runCatching {
-            view.evaluateJavascript(script) { raw -> onResult(decodeJsResult(raw)) }
+            view.evaluateJavascript(ReaderScript.EXTRACT) { raw -> onResult(decodeJsResult(raw)) }
         }.onFailure { onResult(null) }
     }
 

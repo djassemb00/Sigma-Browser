@@ -50,12 +50,14 @@ interface BrowserEngine {
     fun resolvePermission(requestId: Long, allow: Boolean)
 
     /**
-     * Runs a read-only script in the page and returns its result as text.
+     * Extracts the readable text of the current page for reader mode.
      *
-     * Used by reader mode. Callback runs on the main thread and receives null
-     * when the tab is gone or the script throws.
+     * GeckoView does this natively (page extraction with boilerplate removal);
+     * WebView runs the shipped extraction script. Both hand back the same
+     * transport: a title line followed by blank-line separated paragraphs, or
+     * null when the page has no article.
      */
-    fun evaluateJs(tabId: String, script: String, onResult: (String?) -> Unit)
+    fun extractArticle(tabId: String, onResult: (String?) -> Unit)
 
     /** Warms up the engine so the first tab opens faster. Safe to call early. */
     fun preWarm()

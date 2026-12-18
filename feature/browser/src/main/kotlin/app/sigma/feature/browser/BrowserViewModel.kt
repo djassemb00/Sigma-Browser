@@ -139,7 +139,7 @@ class BrowserViewModel(
     fun openReader() {
         val tabId = _state.value.activeTabId ?: return
         if (_state.value.readerArticle != null) return
-        engine.evaluateJs(tabId, ReaderExtractor.SCRIPT) { raw ->
+        engine.extractArticle(tabId) { raw ->
             val article = runCatching { ReaderExtractor.parse(raw) }.getOrNull()
             _state.update { state ->
                 state.copy(

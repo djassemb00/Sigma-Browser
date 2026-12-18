@@ -25,9 +25,9 @@ data class ReaderArticle(
  * prose, copies nothing from links, and gives up (returns an empty string)
  * rather than showing a page of menu labels as if it were an article.
  *
- * Transport is a single newline-delimited string instead of JSON so the same
- * contract works for GeckoView (`evaluateJS`) and WebView
- * (`evaluateJavascript`), which encode results differently.
+ * Transport is plain text instead of JSON: a title line followed by
+ * blank-line separated paragraphs. GeckoView's native extractor and the WebView
+ * script both produce it, so this parser is engine-agnostic.
  */
 object ReaderExtractor {
 
@@ -37,48 +37,13 @@ object ReaderExtractor {
     /** Hard cap: ~60 KB of text is far beyond any article a phone should hold. */
     const val MAX_CHARS = 60_000
 
-    val SCRIPT: String = """
-        (function () {
-          try {
-            var candidates = document.querySelectorAll('article, main, [role="main"], section, div');
-            var best = document.body, bestLen = 0;
-            for (var i = 0; i < candidates.length; i++) {
-              var size = (candidates[i].innerText || '').length;
-              if (size > bestLen) { bestLen = size; best = candidates[i]; }
-            }
-            var heading = document.querySelector('h1');
-            var title = ((heading && heading.innerText) || document.title || '');
-            var parts = [];
-            var blocks = best.querySelectorAll('p, h2, h3, li, blockquote');
-            for (var j = 0; j < blocks.length; j++) {
-              var tag = blocks[j].tagName.toLowerCase();
-              var line = (blocks[j].innerText || '').replace(/\s+/g, ' ').trim();
-              if (!line) continue;
-              if (line.length < 40 && tag !== 'h2' && tag !== 'h3') continue;
-              if (parts.length && parts[parts.length - 1] === line) continue;
-              parts.push(line);
-              if (parts.length >= 300) break;
-            }
-            if (parts.length < 2) return '';
-            var out = title.replace(/\s+/g, ' ').trim() + '\n\n' + parts.join('\n\n');
-            return out.length > 60000 ? out.substring(0, 60000) : out;
-          } catch (e) {
-            return '';
-          }
-        })();
-    """.trimIndent()
 
-    /** Returns null when the page is not an article (or the script failed). */
+    /** Returns null when the page is not an article (or extraction failed). */
     fun parse(raw: String?): ReaderArticle? {
-        val text = raw?.trim().orEmpty()
+        val text = raw?.replace("\r\n", "\n")?.trim().orEmpty()
         if (text.isEmpty()) return null
 
-        val chunks = text
-            .take(MAX_CHARS)
-            .split("\n\n")
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-
+        val chunks = splitParagraphs(text.take(MAX_CHARS))
         // title + at least MIN_PARAGRAPHS of prose
         if (chunks.size < MIN_PARAGRAPHS + 1) return null
 
@@ -87,4 +52,25 @@ object ReaderExtractor {
             paragraphs = chunks.drop(1),
         )
     }
+
+    /**
+     * GeckoView returns blank-line separated prose; the WebView script uses the
+     * same shape, but a page that produced single newlines still has to work.
+     */
+    private fun splitParagraphs(text: String): List<String> {
+        val byBlankLine = text.split("\n\n")
+            .map(::clean)
+            .filter { it.isNotEmpty() }
+        if (byBlankLine.size >= MIN_PARAGRAPHS + 1) return byBlankLine
+
+        return text.split("\n")
+            .map(::clean)
+            .filter { it.isNotEmpty() }
+    }
+
+    /** Markdown emphasis and headings are noise once the text is already split. */
+    private fun clean(line: String): String = line
+        .replace("**", "")
+        .replace(Regex("^#{1,6}\\s*"), "")
+        .trim()
 }

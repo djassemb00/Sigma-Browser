@@ -65,4 +65,21 @@ class ReaderExtractorTest {
             assertTrue(kept <= ReaderExtractor.MAX_CHARS)
         }
     }
+
+    @Test
+    fun `single newline transport is accepted`() {
+        val article = ReaderExtractor.parse("عنوان\nالفقرة الأولى هنا.\nالفقرة الثانية هنا.")
+
+        assertNotNull(article)
+        assertEquals("عنوان", article!!.title)
+        assertEquals(listOf("الفقرة الأولى هنا.", "الفقرة الثانية هنا."), article.paragraphs)
+    }
+
+    @Test
+    fun `markdown noise is stripped`() {
+        val article = ReaderExtractor.parse("# عنوان\n\n**نص** مؤكد\n\nفقرة أخرى")
+
+        assertEquals("عنوان", article!!.title)
+        assertEquals("نص مؤكد", article.paragraphs.first())
+    }
 }

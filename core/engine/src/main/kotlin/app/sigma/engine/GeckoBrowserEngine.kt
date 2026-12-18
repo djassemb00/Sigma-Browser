@@ -10,6 +10,7 @@ import android.os.Looper
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.PageExtractionController
 import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.WebResponse
 import java.util.UUID
@@ -56,14 +57,23 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
         mainHandler.post { runCatching { result.complete(value) } }
     }
 
-    override fun evaluateJs(tabId: String, script: String, onResult: (String?) -> Unit) {
+    /**
+     * Reader extraction through GeckoView's own page extractor: Mozilla's
+     * boilerplate removal runs in the content process, so the app never parses
+     * page HTML and paywalled/marketing chrome is dropped before it arrives.
+     */
+    override fun extractArticle(tabId: String, onResult: (String?) -> Unit) {
         val tab = tabs[tabId]
         if (tab == null) {
             onResult(null)
             return
         }
         runCatching {
-            tab.session.evaluateJS(script).accept { value -> onResult(value?.toString()) }
+            // removeBoilerplate, useSimpleText
+            val params = PageExtractionController.ContentParams(true, true)
+            tab.session.sessionPageExtractor
+                .getPageContent(params)
+                .accept { content -> onResult(content) }
         }.onFailure { onResult(null) }
     }
 
