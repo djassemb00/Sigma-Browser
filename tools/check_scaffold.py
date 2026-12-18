@@ -85,8 +85,11 @@ def _declared_functions(sources: dict[Path, str]) -> dict[str, set[str]]:
     declarations: dict[str, list[set[str]]] = {}
     pattern = re.compile(r"\b(?:fun|data class|class)\s+(?:<[^>]*>\s*)?(\w+)\s*\(")
     for src in sources.values():
-        for match in pattern.finditer(src):
-            raw = _params_inside(src, match.end() - 1)
+        # Comments inside a primary constructor ("val x: Int, // why") contain
+        # commas and would be mistaken for the start of a new parameter.
+        text = strip_code(src)
+        for match in pattern.finditer(text):
+            raw = _params_inside(text, match.end() - 1)
             if raw is None:
                 continue
             names = set()
