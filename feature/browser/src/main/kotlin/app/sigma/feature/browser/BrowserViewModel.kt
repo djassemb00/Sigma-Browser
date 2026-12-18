@@ -10,6 +10,7 @@ import app.sigma.data.CollectionNames
 import app.sigma.data.CollectionRepository
 import app.sigma.data.AdBlocking
 import app.sigma.data.DataSaver
+import app.sigma.data.PermissionMemory
 import app.sigma.data.PrivateTabLock
 import app.sigma.data.DownloadRepository
 import app.sigma.data.HistoryRepository
@@ -36,6 +37,7 @@ class BrowserViewModel(
     private val tabSessionRepository: TabSessionRepository,
     private val collectionRepository: CollectionRepository,
     private val downloadRepository: DownloadRepository,
+    private val permissionMemory: PermissionMemory,
     private val settings: UserSettings,
 ) : ViewModel() {
 
@@ -125,6 +127,14 @@ class BrowserViewModel(
         }
 
         override fun onPermissionRequested(request: PermissionRequest) {
+            // A remembered answer never reaches the UI: prompting again for a
+            // decision the user already made is how browsers train people to
+            // tap "allow" without reading.
+            val remembered = permissionMemory.decisionFor(request.host, request.permission)
+            if (remembered != null) {
+                engine.resolvePermission(request.id, remembered)
+                return
+            }
             val current = _state.value.permissionRequest
             if (current == null) {
                 _state.update { it.copy(permissionRequest = request) }
@@ -536,8 +546,9 @@ class BrowserViewModel(
         }
     }
 
-    fun resolvePermission(allow: Boolean) {
+    fun resolvePermission(allow: Boolean, remember: Boolean = false) {
         val current = _state.value.permissionRequest ?: return
+        if (remember) permissionMemory.remember(current.host, current.permission, allow)
         engine.resolvePermission(current.id, allow)
         val next = if (permissionQueue.isEmpty()) null else permissionQueue.removeFirst()
         _state.update { it.copy(permissionRequest = next) }
@@ -683,6 +694,7 @@ class BrowserViewModel(
             tabSessionRepository: TabSessionRepository,
             collectionRepository: CollectionRepository,
             downloadRepository: DownloadRepository,
+            permissionMemory: PermissionMemory,
             settings: UserSettings,
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -693,6 +705,7 @@ class BrowserViewModel(
                     tabSessionRepository = tabSessionRepository,
                     collectionRepository = collectionRepository,
                     downloadRepository = downloadRepository,
+                    permissionMemory = permissionMemory,
                     settings = settings,
                 )
             }

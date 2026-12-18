@@ -7,7 +7,9 @@ import app.sigma.data.BookmarkRepository
 import app.sigma.data.CollectionRepository
 import app.sigma.data.HistoryRepository
 import app.sigma.data.AndroidDownloadRepository
+import app.sigma.data.AndroidPermissionMemory
 import app.sigma.data.DownloadRepository
+import app.sigma.data.PermissionMemory
 import app.sigma.data.SigmaDatabase
 import app.sigma.data.SqliteBookmarkRepository
 import app.sigma.data.SqliteCollectionRepository
@@ -66,6 +68,8 @@ class SigmaApplication : Application() {
     val collectionRepository: CollectionRepository by lazy { SqliteCollectionRepository(database) }
 
     val downloadRepository: DownloadRepository by lazy { AndroidDownloadRepository(this) }
+
+    val permissionMemory: PermissionMemory by lazy { AndroidPermissionMemory(this) }
 
     val settings: UserSettings by lazy { UserSettings(this) }
 }

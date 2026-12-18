@@ -37,4 +37,7 @@
     <string name="settings_private_lock">قفل التبويبات الخاصة</string>
     <string name="settings_private_lock_hint">عند كل عودة إلى التطبيق، لا تُعرض التبويبات الخاصة قبل فتح قفل الجهاز.</string>
     <string name="settings_private_lock_unavailable">اضبط رمز قفل على جهازك أولًا (PIN أو نمط أو كلمة مرور) لتفعيل هذا الخيار.</string>
+
+    <string name="settings_clear_permissions">مسح أذونات المواقع المحفوظة</string>
+    <string name="settings_permissions_cleared">مُسحت أذونات المواقع المحفوظة</string>
 </resources>

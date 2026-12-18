@@ -123,4 +123,6 @@
     <string name="private_lock_unlock">Unlock</string>
     <string name="private_lock_system_title">Unlock private tabs</string>
     <string name="private_lock_system_description">Confirm it is you to show the private tabs in Sigma</string>
+
+    <string name="browser_permission_remember">Remember my choice for this site (%1$s)</string>
 </resources>

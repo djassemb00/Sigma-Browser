@@ -37,4 +37,7 @@
     <string name="settings_private_lock">Lock private tabs</string>
     <string name="settings_private_lock_hint">Every time you come back to the app, private tabs stay hidden until the device lock is passed.</string>
     <string name="settings_private_lock_unavailable">Set a device screen lock first (PIN, pattern or password) to enable this.</string>
+
+    <string name="settings_clear_permissions">Clear remembered site permissions</string>
+    <string name="settings_permissions_cleared">Remembered site permissions cleared</string>
 </resources>

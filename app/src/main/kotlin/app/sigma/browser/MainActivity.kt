@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
                 tabSessionRepository = sigmaApp.tabSessionRepository,
                 collectionRepository = sigmaApp.collectionRepository,
                 downloadRepository = sigmaApp.downloadRepository,
+                permissionMemory = sigmaApp.permissionMemory,
                 settings = sigmaApp.settings,
             ),
         )[BrowserViewModel::class.java]
@@ -59,6 +60,7 @@ class MainActivity : ComponentActivity() {
                     historyRepository = sigmaApp.historyRepository,
                     bookmarkRepository = sigmaApp.bookmarkRepository,
                     collectionRepository = sigmaApp.collectionRepository,
+                    permissionMemory = sigmaApp.permissionMemory,
                     adBlockingAvailable = sigmaApp.engine.supportsAdBlocking,
                     settings = sigmaApp.settings,
                 )

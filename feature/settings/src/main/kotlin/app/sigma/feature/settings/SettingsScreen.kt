@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.sigma.data.BookmarkBackup
 import app.sigma.data.BookmarkRepository
 import app.sigma.data.HistoryRepository
+import app.sigma.data.PermissionMemory
 import app.sigma.data.SearchEngine
 import app.sigma.data.ThemeMode
 import app.sigma.data.UserSettings
@@ -71,6 +72,7 @@ fun SettingsRoute(
     adBlockingAvailable: Boolean,
     historyRepository: HistoryRepository,
     bookmarkRepository: BookmarkRepository,
+    permissionMemory: PermissionMemory,
     versionName: String,
     onBack: () -> Unit,
 ) {
@@ -86,6 +88,7 @@ fun SettingsRoute(
     val scope = rememberCoroutineScope()
     val historyCleared = stringResource(R.string.settings_history_cleared)
     val bookmarksCleared = stringResource(R.string.settings_bookmarks_cleared)
+    val permissionsCleared = stringResource(R.string.settings_permissions_cleared)
     val context = LocalContext.current
     val deviceSecure = remember(context) {
         context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
@@ -332,6 +335,14 @@ fun SettingsRoute(
                 icon = { Icon(Icons.Default.Star, contentDescription = null) },
                 label = stringResource(R.string.settings_clear_bookmarks),
                 onClick = { confirm = ConfirmAction.CLEAR_BOOKMARKS },
+            )
+            ActionRow(
+                icon = { Icon(Icons.Default.Info, contentDescription = null) },
+                label = stringResource(R.string.settings_clear_permissions),
+                onClick = {
+                    permissionMemory.clear()
+                    feedbackMessage = permissionsCleared
+                },
             )
 
             SectionHeader(stringResource(R.string.settings_data))

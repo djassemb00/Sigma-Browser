@@ -26,6 +26,9 @@ kotlin {
 }
 
 dependencies {
+    // SitePermission lives with the engine contract; permission memory keys on it.
+    implementation(project(":core:engine-api"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
 

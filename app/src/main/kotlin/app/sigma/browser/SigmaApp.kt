@@ -11,6 +11,7 @@ import app.sigma.data.BookmarkRepository
 import app.sigma.data.CollectionRepository
 import app.sigma.data.HistoryRepository
 import app.sigma.data.SearchEngine
+import app.sigma.data.PermissionMemory
 import app.sigma.data.UserSettings
 import app.sigma.feature.browser.BrowserRoute
 import app.sigma.feature.browser.BrowserViewModel
@@ -33,6 +34,7 @@ fun SigmaApp(
     bookmarkRepository: BookmarkRepository,
     collectionRepository: CollectionRepository,
     settings: UserSettings,
+    permissionMemory: PermissionMemory,
     adBlockingAvailable: Boolean,
 ) {
     var destinationName by rememberSaveable { mutableStateOf(AppDestination.BROWSER.name) }
@@ -73,6 +75,7 @@ fun SigmaApp(
 
         AppDestination.SETTINGS -> SettingsRoute(
             settings = settings,
+            permissionMemory = permissionMemory,
             adBlockingAvailable = adBlockingAvailable,
             historyRepository = historyRepository,
             bookmarkRepository = bookmarkRepository,

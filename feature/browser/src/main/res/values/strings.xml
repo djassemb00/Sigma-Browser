@@ -123,4 +123,6 @@
     <string name="private_lock_unlock">فتح القفل</string>
     <string name="private_lock_system_title">فتح التبويبات الخاصة</string>
     <string name="private_lock_system_description">أكّد أنه أنت لعرض التبويبات الخاصة في سيغما</string>
+
+    <string name="browser_permission_remember">تذكّر قراري لهذا الموقع (%1$s)</string>
 </resources>

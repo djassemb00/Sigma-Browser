@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -30,6 +31,8 @@ import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -280,7 +283,7 @@ fun BrowserScreen(
     onDismissClosedTab: () -> Unit,
     onRetryLoad: () -> Unit,
     onDismissLoadError: () -> Unit,
-    onPermissionDecision: (Boolean) -> Unit,
+    onPermissionDecision: (Boolean, Boolean) -> Unit,
     onDismissCrashReport: () -> Unit,
     onDismissEngineFailure: () -> Unit,
     onOpenReader: () -> Unit,
@@ -581,7 +584,7 @@ fun BrowserScreen(
 @Composable
 private fun PermissionDialog(
     request: PermissionRequest,
-    onDecision: (Boolean) -> Unit,
+    onDecision: (Boolean, Boolean) -> Unit,
 ) {
     val permissionLabel = stringResource(
         when (request.permission) {
@@ -589,26 +592,45 @@ private fun PermissionDialog(
             SitePermission.NOTIFICATIONS -> R.string.browser_permission_notifications
         },
     )
+    // Remembering is on by default, as in every mainstream browser; the point
+    // is that the choice is visible and revocable, not that it is hidden.
+    var remember by remember(request.host, request.permission) { mutableStateOf(true) }
 
     AlertDialog(
-        onDismissRequest = { onDecision(false) },
+        onDismissRequest = { onDecision(false, false) },
         title = { Text(stringResource(R.string.browser_permission_title)) },
         text = {
-            Text(
-                stringResource(
-                    R.string.browser_permission_message,
-                    request.host,
-                    permissionLabel,
-                ),
-            )
+            Column {
+                Text(
+                    stringResource(
+                        R.string.browser_permission_message,
+                        request.host,
+                        permissionLabel,
+                    ),
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clickable { remember = !remember },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = remember, onCheckedChange = { remember = it })
+                    Text(
+                        text = stringResource(R.string.browser_permission_remember, request.host),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 4.dp),
+                    )
+                }
+            }
         },
         confirmButton = {
-            TextButton(onClick = { onDecision(true) }) {
+            TextButton(onClick = { onDecision(true, remember) }) {
                 Text(stringResource(R.string.browser_permission_allow))
             }
         },
         dismissButton = {
-            TextButton(onClick = { onDecision(false) }) {
+            TextButton(onClick = { onDecision(false, remember) }) {
                 Text(stringResource(R.string.browser_permission_deny))
             }
         },
