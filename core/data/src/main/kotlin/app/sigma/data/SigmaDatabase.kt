@@ -55,6 +55,10 @@ class SigmaDatabase(context: Context) : SQLiteOpenHelper(
         if (oldVersion < 3) {
             createCollections(db)
         }
+        if (oldVersion < 4) {
+            // Additive: old rows keep working with an empty state.
+            db.execSQL("ALTER TABLE saved_tabs ADD COLUMN session_state TEXT NOT NULL DEFAULT ''")
+        }
     }
 
     private fun createSavedTabs(db: SQLiteDatabase) {
@@ -64,7 +68,8 @@ class SigmaDatabase(context: Context) : SQLiteOpenHelper(
                 position INTEGER NOT NULL,
                 url TEXT NOT NULL,
                 title TEXT NOT NULL,
-                saved_at INTEGER NOT NULL
+                saved_at INTEGER NOT NULL,
+                session_state TEXT NOT NULL DEFAULT ''
             )
             """.trimIndent(),
         )
@@ -99,6 +104,6 @@ class SigmaDatabase(context: Context) : SQLiteOpenHelper(
 
     companion object {
         const val DATABASE_NAME = "sigma.db"
-        const val DATABASE_VERSION = 3
+        const val DATABASE_VERSION = 4
     }
 }

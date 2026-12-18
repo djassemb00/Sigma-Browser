@@ -9,7 +9,24 @@ data class SavedTab(
     val url: String,
     val title: String,
     val position: Int,
+    /**
+     * Engine-serialized session state (history, scroll, form data). Null when
+     * the engine cannot produce one, or when the row predates this column.
+     */
+    val sessionState: String? = null,
 )
+
+/**
+ * Which tabs may carry a session state, and whether a restored tab still needs
+ * its URL loaded. Both rules exist to prevent a double load and a private leak.
+ */
+object TabRestore {
+
+    fun stateFor(isPrivate: Boolean, sessionState: String?): String? =
+        if (isPrivate) null else sessionState?.takeIf { it.isNotBlank() }
+
+    fun shouldLoadUrl(restored: Boolean): Boolean = !restored
+}
 
 interface TabSessionRepository {
 
@@ -34,6 +51,7 @@ class SqliteTabSessionRepository(
                     put("position", tab.position)
                     put("url", tab.url)
                     put("title", tab.title)
+                    put("session_state", tab.sessionState.orEmpty())
                     put("saved_at", System.currentTimeMillis())
                 }
                 db.insert("saved_tabs", null, values)
@@ -47,7 +65,7 @@ class SqliteTabSessionRepository(
     override suspend fun load(): List<SavedTab> = withContext(Dispatchers.IO) {
         database.readableDatabase.query(
             "saved_tabs",
-            arrayOf("url", "title", "position"),
+            arrayOf("url", "title", "position", "session_state"),
             null,
             null,
             null,
@@ -61,6 +79,7 @@ class SqliteTabSessionRepository(
                             url = cursor.getString(0),
                             title = cursor.getString(1),
                             position = cursor.getInt(2),
+                            sessionState = cursor.getString(3)?.takeIf { it.isNotBlank() },
                         ),
                     )
                 }

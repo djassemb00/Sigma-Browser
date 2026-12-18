@@ -15,6 +15,7 @@ import app.sigma.data.PrivateTabLock
 import app.sigma.data.DownloadRepository
 import app.sigma.data.HistoryRepository
 import app.sigma.data.SavedTab
+import app.sigma.data.TabRestore
 import app.sigma.data.TabSessionRepository
 import app.sigma.data.UserSettings
 import app.sigma.engine.BrowserEngine
@@ -222,7 +223,19 @@ class BrowserViewModel(
     private suspend fun restoreTabsOrOpenFirst() {
         val saved = runCatching { tabSessionRepository.load() }.getOrDefault(emptyList())
         saved.sortedBy { it.position }.forEach { tab ->
-            openNewTab(url = tab.url)
+            // A stored state restores its own navigation, so the URL must not be
+            // loaded first — that would double-load and lose the position.
+            val hasState = tab.sessionState != null
+            val tabId = openNewTab(url = if (hasState) null else tab.url) ?: return@forEach
+            if (!hasState) return@forEach
+            val restored = runCatching {
+                engine.restoreSessionState(tabId, tab.sessionState)
+            }.getOrDefault(false)
+            if (!restored) {
+                // Old or damaged state: fall back to a plain load, never an
+                // empty tab that looks like the page vanished.
+                runCatching { engine.loadUrl(tabId, tab.url) }
+            }
         }
         // Cold start always lands on the new-tab page: the restored tabs stay
         // in the tab list, but the home screen is what the user must see.
@@ -233,7 +246,7 @@ class BrowserViewModel(
         }
     }
 
-    fun openNewTab(isPrivate: Boolean = false, url: String? = null) {
+    fun openNewTab(isPrivate: Boolean = false, url: String? = null): String? {
         clearSuggestions()
         if (isPrivate && settings.privateTabLock.value) privateUnlockedThisSession = false
         // A broken engine must degrade into a message, never into a crash loop.
@@ -241,7 +254,7 @@ class BrowserViewModel(
             engine.createTab(isPrivate = isPrivate, startUrl = url, listener = tabListener)
         }.getOrElse {
             _state.update { state -> state.copy(engineFailure = true) }
-            return
+            return null
         }
         val tab = BrowserTabUi(
             id = tabId,
@@ -263,6 +276,7 @@ class BrowserViewModel(
         }
         url?.let(::refreshBookmarkState)
         refreshPrivateLock()
+        return tabId
     }
 
     fun closeTab(tabId: String) {
@@ -565,6 +579,10 @@ class BrowserViewModel(
                     url = tab.url,
                     title = tab.displayTitle.ifBlank { tab.host },
                     position = index,
+                    sessionState = TabRestore.stateFor(
+                        isPrivate = tab.isPrivate,
+                        sessionState = engine.captureSessionState(tab.id),
+                    ),
                 )
             }
         viewModelScope.launch {

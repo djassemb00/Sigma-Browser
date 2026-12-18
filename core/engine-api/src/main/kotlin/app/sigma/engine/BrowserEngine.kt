@@ -58,6 +58,19 @@ interface BrowserEngine {
      * null when the page has no article.
      */
     /**
+     * Serialized session state (history, scroll position, form data) so a tab
+     * can come back exactly as the user left it. Null means "this engine cannot
+     * capture one" — the lite engine's WebView has no portable equivalent.
+     */
+    fun captureSessionState(tabId: String): String? = null
+
+    /**
+     * Restores a captured state. Returns true when the engine took it, in which
+     * case the caller must NOT load the URL again: the state already did.
+     */
+    fun restoreSessionState(tabId: String, state: String?): Boolean = false
+
+    /**
      * True when this engine ships the built-in ad blocker and can switch it off.
      * The lite engine inherits the system WebView, which has no extension
      * support, so it reports false and the settings row says so instead of

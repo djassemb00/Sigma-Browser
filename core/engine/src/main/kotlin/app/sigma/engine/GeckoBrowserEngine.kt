@@ -118,6 +118,21 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
         mainHandler.post { runCatching { result.complete(value) } }
     }
 
+    override fun captureSessionState(tabId: String): String? {
+        val session = tabs[tabId]?.session ?: return null
+        return runCatching { session.sessionState?.toString() }.getOrNull()
+    }
+
+    override fun restoreSessionState(tabId: String, state: String?): Boolean {
+        if (state.isNullOrBlank()) return false
+        val session = tabs[tabId]?.session ?: return false
+        val parsed = runCatching { GeckoSession.SessionState.fromString(state) }.getOrNull() ?: return false
+        return runCatching {
+            session.restoreState(parsed)
+            true
+        }.getOrDefault(false)
+    }
+
     override fun setDataSaver(enabled: Boolean) {
         if (dataSaverEnabled == enabled) return
         dataSaverEnabled = enabled
