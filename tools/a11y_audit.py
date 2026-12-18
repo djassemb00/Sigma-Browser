@@ -14,6 +14,7 @@ A11Y-02  Icon buttons never shrink below a 48dp touch target. A visually small
 A11Y-03  `contentDescription` is never a hardcoded literal: it comes from
          `stringResource(...)` (or is null for decorative icons).
 I18N-01  `values/strings.xml` and `values-en/strings.xml` expose identical keys.
+I18N-02  No unescaped apostrophe in a string: aapt rejects it at build time.
 
 Exit code 0 = clean, 1 = at least one error.
 """
@@ -124,11 +125,28 @@ def string_keys(path: Path) -> set[str]:
     return keys
 
 
+APOSTROPHE = re.compile(r"(?<!\\)'")
+
+
+def check_apostrophes(path: Path) -> None:
+    tree = ET.parse(path)
+    for node in tree.getroot().iter("string"):
+        name = node.get("name")
+        text = node.text or ""
+        if name and APOSTROPHE.search(text):
+            errors.append(
+                f"{path.parent.parent.parent.parent.relative_to(ROOT)}: I18N-02 "
+                f"'{name}' contains an unescaped apostrophe"
+            )
+
+
 def check_i18n() -> None:
     for base in sorted(ROOT.glob("**/src/main/res/values/strings.xml")):
         en = base.parent.parent / "values-en" / "strings.xml"
         if not en.exists():
             continue
+        check_apostrophes(base)
+        check_apostrophes(en)
         ar_keys = string_keys(base)
         en_keys = string_keys(en)
         module = base.parent.parent.parent.parent.relative_to(ROOT)
