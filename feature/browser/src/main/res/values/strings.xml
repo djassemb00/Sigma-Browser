@@ -117,4 +117,10 @@
     <string name="browser_data_saver_chip">وضع توفير البيانات مفعّل</string>
 
     <string name="browser_protection_blocker_off">حجب الإعلانات متوقف الآن من الإعدادات، فلا تُحتسب شبكات الإعلانات في هذا الرقم.</string>
+
+    <string name="private_lock_title">التبويبات الخاصة مقفلة</string>
+    <string name="private_lock_hint">افتح القفل برمز جهازك أو ببصمتك. سيغما لا يعرف الرمز ولا يخزّنه.</string>
+    <string name="private_lock_unlock">فتح القفل</string>
+    <string name="private_lock_system_title">فتح التبويبات الخاصة</string>
+    <string name="private_lock_system_description">أكّد أنه أنت لعرض التبويبات الخاصة في سيغما</string>
 </resources>

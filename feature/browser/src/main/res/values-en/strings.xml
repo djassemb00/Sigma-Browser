@@ -117,4 +117,10 @@
     <string name="browser_data_saver_chip">Data saver is on</string>
 
     <string name="browser_protection_blocker_off">Ad blocking is currently off in settings, so ad networks are not counted in this number.</string>
+
+    <string name="private_lock_title">Private tabs are locked</string>
+    <string name="private_lock_hint">Unlock with your device PIN or fingerprint. Sigma never sees or stores it.</string>
+    <string name="private_lock_unlock">Unlock</string>
+    <string name="private_lock_system_title">Unlock private tabs</string>
+    <string name="private_lock_system_description">Confirm it is you to show the private tabs in Sigma</string>
 </resources>

@@ -1,6 +1,10 @@
 package app.sigma.feature.browser
 
+import android.app.Activity
+import android.app.KeyguardManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -43,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -51,6 +56,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.sigma.data.DownloadEntry
 import app.sigma.designsystem.AdaptiveLayout
@@ -174,6 +182,7 @@ fun BrowserRoute(
         onCancelDownload = viewModel::cancelDownload,
         onRemoveDownload = viewModel::removeDownload,
         onOpenDownload = openDownloadedFile,
+        onRequestUnlock = requestUnlock,
         onOpenCollections = viewModel::openCollectionsDialog,
         onOpenCollectionsList = onOpenCollectionsList,
         onSaveToCollection = viewModel::saveActivePageToCollection,
@@ -228,6 +237,7 @@ fun BrowserScreen(
     onCancelDownload: (Long) -> Unit,
     onRemoveDownload: (Long) -> Unit,
     onOpenDownload: (DownloadEntry) -> Unit,
+    onRequestUnlock: () -> Unit,
     onOpenCollections: () -> Unit,
     onSaveToCollection: (String) -> Unit,
     onCreateCollection: () -> Unit,
@@ -251,6 +261,37 @@ fun BrowserScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     // Pure view state: which sheet is open is not worth a ViewModel round trip.
     var protectionSheetVisible by remember { mutableStateOf(false) }
+
+    // Device credential, not a PIN we invent: the same screen the phone uses to
+    // unlock itself, so Sigma never stores or sees the secret.
+    val lockTitle = stringResource(R.string.private_lock_system_title)
+    val lockDescription = stringResource(R.string.private_lock_system_description)
+    val credentialLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) viewModel.unlockPrivateTabs()
+    }
+    val requestUnlock: () -> Unit = {
+        val keyguard = context.getSystemService(KeyguardManager::class.java)
+        val intent = keyguard?.createConfirmDeviceCredentialIntent(lockTitle, lockDescription)
+        if (intent != null) {
+            runCatching { credentialLauncher.launch(intent) }
+        }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                // Coming back always re-checks: an unlock is for one stay only.
+                Lifecycle.Event.ON_RESUME -> viewModel.onAppResumed()
+                Lifecycle.Event.ON_PAUSE -> viewModel.onAppBackgrounded()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val undoLabel = stringResource(R.string.browser_undo)
 
     LaunchedEffect(state.closedTab) {
@@ -335,7 +376,9 @@ fun BrowserScreen(
         },
         bottomBar = {
             // Reading is full-screen: no navigation chrome competing with text.
-            if (state.readerArticle != null || state.isDownloadsVisible) return@Scaffold
+            if (state.readerArticle != null || state.isDownloadsVisible || state.isPrivateLocked) {
+                return@Scaffold
+            }
             if (isWide) return@Scaffold
             BrowserBottomBar(
                 canGoBack = activeTab?.canGoBack == true,
@@ -365,7 +408,11 @@ fun BrowserScreen(
             // shows — otherwise it covers the home screen completely.
             // The error screen is Compose content too, so the view is dropped
             // while it is shown.
-            if (state.hasActiveContent && state.loadErrorUrl == null && !state.isDownloadsVisible) {
+            if (state.hasActiveContent &&
+                state.loadErrorUrl == null &&
+                !state.isDownloadsVisible &&
+                !state.isPrivateLocked
+            ) {
                 viewport(state.activeTabId, Modifier.fillMaxSize())
             }
 
@@ -396,6 +443,13 @@ fun BrowserScreen(
                     url = failedUrl,
                     onRetry = onRetryLoad,
                     onDismiss = onDismissLoadError,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            if (state.isPrivateLocked) {
+                PrivateLockScreen(
+                    onUnlock = onRequestUnlock,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

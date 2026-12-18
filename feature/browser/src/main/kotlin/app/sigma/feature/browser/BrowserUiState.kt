@@ -40,6 +40,8 @@ data class BrowserUiState(
     val dataSaver: Boolean = false,
     /** The bundled ad blocker is switched on and supported by this engine. */
     val adBlockingEnabled: Boolean = true,
+    /** A private tab is in front and the device lock has not been passed yet. */
+    val isPrivateLocked: Boolean = false,
     val isDownloadsVisible: Boolean = false,
     val downloads: List<DownloadEntry> = emptyList(),
     /** The page had no readable article to show. */

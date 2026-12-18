@@ -10,6 +10,7 @@ import app.sigma.data.CollectionNames
 import app.sigma.data.CollectionRepository
 import app.sigma.data.AdBlocking
 import app.sigma.data.DataSaver
+import app.sigma.data.PrivateTabLock
 import app.sigma.data.DownloadRepository
 import app.sigma.data.HistoryRepository
 import app.sigma.data.SavedTab
@@ -53,6 +54,9 @@ class BrowserViewModel(
 
     /** Polls the system download store only while the downloads screen is open. */
     private var downloadsJob: Job? = null
+
+    /** Cleared every time the app leaves the foreground, so a return re-locks. */
+    private var privateUnlockedThisSession = false
 
     private val tabListener = object : TabListener {
 
@@ -145,6 +149,9 @@ class BrowserViewModel(
             }
         }
         viewModelScope.launch {
+            settings.privateTabLock.collect { refreshPrivateLock() }
+        }
+        viewModelScope.launch {
             settings.adBlocking.collect { enabled ->
                 val active = AdBlocking.isActive(engine.supportsAdBlocking, enabled)
                 _state.update { it.copy(adBlockingEnabled = active) }
@@ -218,6 +225,7 @@ class BrowserViewModel(
 
     fun openNewTab(isPrivate: Boolean = false, url: String? = null) {
         clearSuggestions()
+        if (isPrivate && settings.privateTabLock.value) privateUnlockedThisSession = false
         // A broken engine must degrade into a message, never into a crash loop.
         val tabId = runCatching {
             engine.createTab(isPrivate = isPrivate, startUrl = url, listener = tabListener)
@@ -244,6 +252,7 @@ class BrowserViewModel(
             )
         }
         url?.let(::refreshBookmarkState)
+        refreshPrivateLock()
     }
 
     fun closeTab(tabId: String) {
@@ -317,6 +326,12 @@ class BrowserViewModel(
 
     fun selectTab(tabId: String) {
         clearSuggestions()
+        // Switching into a private tab is a fresh look at private content.
+        if (_state.value.tabs.firstOrNull { it.id == tabId }?.isPrivate == true &&
+            settings.privateTabLock.value
+        ) {
+            privateUnlockedThisSession = false
+        }
         engine.selectTab(tabId)
         _state.update { state ->
             val tab = state.tabs.firstOrNull { it.id == tabId }
@@ -331,6 +346,7 @@ class BrowserViewModel(
             )
         }
         _state.value.activeTab?.url?.let(::refreshBookmarkState)
+        refreshPrivateLock()
     }
 
     fun onAddressTextChanged(text: String) {
@@ -579,6 +595,37 @@ class BrowserViewModel(
                 tabs = state.tabs.map { if (it.id == tabId) transform(it) else it },
             )
         }
+    }
+
+    /**
+     * Called when the app returns to the foreground. Re-locks a private tab even
+     * if the user unlocked a minute ago: the unlock is for one foreground stay,
+     * not for the day.
+     */
+    fun onAppResumed() {
+        refreshPrivateLock()
+    }
+
+    fun onAppBackgrounded() {
+        privateUnlockedThisSession = false
+        refreshPrivateLock()
+    }
+
+    /** The device-credential prompt succeeded; the private tab may show. */
+    fun unlockPrivateTabs() {
+        privateUnlockedThisSession = true
+        _state.update { it.copy(isPrivateLocked = false) }
+    }
+
+    private fun refreshPrivateLock() {
+        // With no tab in front (home) nothing private is on screen.
+        val isPrivateTab = _state.value.activeTab?.isPrivate == true
+        val shouldLock = PrivateTabLock.shouldLock(
+            lockEnabled = settings.privateTabLock.value,
+            isPrivateTab = isPrivateTab,
+            unlockedThisSession = privateUnlockedThisSession,
+        )
+        _state.update { it.copy(isPrivateLocked = shouldLock) }
     }
 
     fun openDownloads() {

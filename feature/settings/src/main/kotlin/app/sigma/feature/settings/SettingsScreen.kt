@@ -1,5 +1,6 @@
 package app.sigma.feature.settings
 
+import android.app.KeyguardManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -79,6 +80,10 @@ fun SettingsRoute(
     val selectedTheme by settings.theme.collectAsStateWithLifecycle()
     val dataSaver by settings.dataSaver.collectAsStateWithLifecycle()
     val adBlocking by settings.adBlocking.collectAsStateWithLifecycle()
+    val privateLock by settings.privateTabLock.collectAsStateWithLifecycle()
+    val deviceSecure = remember(context) {
+        context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
+    }
     var confirm by remember { mutableStateOf<ConfirmAction?>(null) }
     var feedbackMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -207,6 +212,43 @@ fun SettingsRoute(
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+            SectionHeader(stringResource(R.string.settings_private_lock))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = deviceSecure) { settings.setPrivateTabLock(!privateLock) }
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.settings_private_lock),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(
+                            if (deviceSecure) {
+                                R.string.settings_private_lock_hint
+                            } else {
+                                R.string.settings_private_lock_unavailable
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = deviceSecure && privateLock,
+                    onCheckedChange = if (deviceSecure) {
+                        { settings.setPrivateTabLock(it) }
+                    } else {
+                        null
+                    },
+                    enabled = deviceSecure,
+                )
+            }
 
             SectionHeader(stringResource(R.string.settings_ad_blocking))
             Row(

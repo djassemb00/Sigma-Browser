@@ -33,4 +33,8 @@
     <string name="settings_ad_blocking">حجب الإعلانات والمتتبعات</string>
     <string name="settings_ad_blocking_hint">يحجب شبكات الإعلانات المعروفة داخل المحرك، بلا خادم. أوقفه إن تعطّل موقع تحتاجه.</string>
     <string name="settings_ad_blocking_unavailable">غير متاح في نسخة Lite: محرك النظام لا يدعم الإضافات. النسخة الكاملة (Gecko) تحجب الإعلانات.</string>
+
+    <string name="settings_private_lock">قفل التبويبات الخاصة</string>
+    <string name="settings_private_lock_hint">عند كل عودة إلى التطبيق، لا تُعرض التبويبات الخاصة قبل فتح قفل الجهاز.</string>
+    <string name="settings_private_lock_unavailable">اضبط رمز قفل على جهازك أولًا (PIN أو نمط أو كلمة مرور) لتفعيل هذا الخيار.</string>
 </resources>

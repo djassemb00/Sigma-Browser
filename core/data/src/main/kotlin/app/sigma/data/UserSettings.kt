@@ -78,6 +78,27 @@ object AdBlocking {
     fun isActive(supported: Boolean, stored: Boolean): Boolean = supported && stored
 }
 
+/**
+ * Locking private browsing behind the device screen lock.
+ *
+ * The rule is deliberately blunt: if the setting is on and the tab in front is a
+ * private one, the content stays hidden until the user proves it is them. No
+ * grace period by timer, because a browser left open on a desk is exactly when
+ * "five minutes of grace" leaks the thing the user was hiding.
+ */
+object PrivateTabLock {
+
+    const val DEFAULT_ENABLED = false
+
+    fun fromStored(stored: Boolean?): Boolean = stored ?: DEFAULT_ENABLED
+
+    fun shouldLock(lockEnabled: Boolean, isPrivateTab: Boolean, unlockedThisSession: Boolean): Boolean =
+        lockEnabled && isPrivateTab && !unlockedThisSession
+
+    /** A lock setting with no screen lock configured cannot be honoured. */
+    fun canEnforce(deviceSecure: Boolean): Boolean = deviceSecure
+}
+
 /** Preferences backed by SharedPreferences, exposed as flows for Compose. */
 class UserSettings(context: Context) {
 
@@ -123,11 +144,24 @@ class UserSettings(context: Context) {
         _adBlocking.value = enabled
     }
 
+    private val _privateTabLock = MutableStateFlow(
+        PrivateTabLock.fromStored(
+            if (prefs.contains(KEY_PRIVATE_LOCK)) prefs.getBoolean(KEY_PRIVATE_LOCK, false) else null,
+        ),
+    )
+    val privateTabLock: StateFlow<Boolean> = _privateTabLock.asStateFlow()
+
+    fun setPrivateTabLock(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_PRIVATE_LOCK, enabled).apply()
+        _privateTabLock.value = enabled
+    }
+
     private companion object {
         const val PREFS_NAME = "sigma_settings"
         const val KEY_SEARCH_ENGINE = "search_engine"
         const val KEY_THEME = "theme"
         const val KEY_DATA_SAVER = "data_saver"
         const val KEY_AD_BLOCKING = "ad_blocking"
+        const val KEY_PRIVATE_LOCK = "private_tab_lock"
     }
 }

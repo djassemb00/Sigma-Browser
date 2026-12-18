@@ -33,4 +33,8 @@
     <string name="settings_ad_blocking">Block ads and trackers</string>
     <string name="settings_ad_blocking_hint">Blocks known ad networks inside the engine, with no proxy. Turn it off if a site you need breaks.</string>
     <string name="settings_ad_blocking_unavailable">Not available in the lite edition: the system engine does not support extensions. The full Gecko edition blocks ads.</string>
+
+    <string name="settings_private_lock">Lock private tabs</string>
+    <string name="settings_private_lock_hint">Every time you come back to the app, private tabs stay hidden until the device lock is passed.</string>
+    <string name="settings_private_lock_unavailable">Set a device screen lock first (PIN, pattern or password) to enable this.</string>
 </resources>
