@@ -88,6 +88,19 @@ jobs:
       - name: Assemble release (R8)
         run: bash tools/ci_gradle.sh :app:assembleRelease
 
+      # Play refuses APK uploads for new apps, so the bundle is the artifact we
+      # will actually ship. Building it here means the first Play upload is not
+      # the first time anyone runs this task. Unsigned: signing needs the
+      # upload keystore, which is a person, not CI.
+      - name: Assemble release bundle (AAB)
+        run: bash tools/ci_gradle.sh :app:bundleRelease
+
+      - name: Verify the bundles exist
+        run: |
+          found=$(find app/build/outputs/bundle -name '*.aab' | wc -l)
+          echo "AAB files: $found"
+          test "$found" -ge 2
+
       # Explains the APK size and proves each APK actually carries code.
       # One annotation per APK: GitHub drops annotations past a small cap.
       - name: APK size report

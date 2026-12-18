@@ -20,12 +20,13 @@
 
 | العنصر | الحالة | أين |
 |---|---|---|
-| AAB موقّع بمفتاح رفع | ✅ جاهز | `docs/RELEASE_AR.md` — `./gradlew :app:bundleRelease` |
+| AAB موقّع بمفتاح رفع | ⏳ يُبنى في CI **بلا توقيع**؛ التوقيع يحتاج مفتاحك | `docs/PLAY_SUBMISSION_AR.md` §1 |
 | سياسة خصوصية على رابط عام | ⏳ مسودة | `docs/PRIVACY_AR.md` — تحتاج حقول `[ ]` ورابطًا |
 | إجابات Data safety | ✅ مكتوبة | `docs/DATA_SAFETY_AR.md` |
 | تقييم المحتوى (IARC) | ✅ مكتوب | `docs/DATA_SAFETY_AR.md` §4 |
 | وصف المتجر | ✅ مكتوب | `docs/STORE_LISTING_AR.md` |
-| لقطات شاشة وأيقونة | ⏳ مطلوبة | `docs/STORE_LISTING_AR.md` §5 |
+| أيقونة + رسم مميّز | ✅ مصدَّرة | `store/` |
+| لقطات شاشة | ⛔ تحتاج جهازًا | `docs/STORE_LISTING_AR.md` §5 |
 | قوالب البلاغات | ✅ جاهزة | `.github/ISSUE_TEMPLATE/` |
 
 ## 3. المسار الزمني
