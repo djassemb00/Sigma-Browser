@@ -10,7 +10,6 @@ import android.os.Looper
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
-import org.mozilla.geckoview.PageExtractionController
 import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.WebResponse
 import java.util.UUID
@@ -69,10 +68,10 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
             return
         }
         runCatching {
-            // removeBoilerplate, useSimpleText
-            val params = PageExtractionController.ContentParams(true, true)
+            // GeckoView 150 exposes the no-argument extractor; the ContentParams
+            // variant (boilerplate removal, plain prose) lands in later versions.
             tab.session.sessionPageExtractor
-                .getPageContent(params)
+                .getPageContent()
                 .accept { content -> onResult(content) }
         }.onFailure { onResult(null) }
     }
