@@ -459,6 +459,7 @@ fun BrowserScreen(
         ProtectionSheet(
             blockedCount = activeTab?.blockedCount ?: 0,
             host = activeTab?.host.orEmpty(),
+            adBlockingEnabled = state.adBlockingEnabled,
             onDismiss = { protectionSheetVisible = false },
         )
     }

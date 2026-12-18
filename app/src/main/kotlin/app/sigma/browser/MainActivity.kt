@@ -59,6 +59,7 @@ class MainActivity : ComponentActivity() {
                     historyRepository = sigmaApp.historyRepository,
                     bookmarkRepository = sigmaApp.bookmarkRepository,
                     collectionRepository = sigmaApp.collectionRepository,
+                    adBlockingAvailable = sigmaApp.engine.supportsAdBlocking,
                     settings = sigmaApp.settings,
                 )
             }

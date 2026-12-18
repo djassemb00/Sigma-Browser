@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.sigma.data.BookmarkRepository
 import app.sigma.data.CollectionNames
 import app.sigma.data.CollectionRepository
+import app.sigma.data.AdBlocking
 import app.sigma.data.DataSaver
 import app.sigma.data.DownloadRepository
 import app.sigma.data.HistoryRepository
@@ -141,6 +142,13 @@ class BrowserViewModel(
                 _state.update { it.copy(dataSaver = enabled) }
                 engine.setDataSaver(enabled)
                 FaviconCache.networkEnabled = DataSaver.faviconsEnabled(enabled)
+            }
+        }
+        viewModelScope.launch {
+            settings.adBlocking.collect { enabled ->
+                val active = AdBlocking.isActive(engine.supportsAdBlocking, enabled)
+                _state.update { it.copy(adBlockingEnabled = active) }
+                engine.setAdBlockingEnabled(active)
             }
         }
     }

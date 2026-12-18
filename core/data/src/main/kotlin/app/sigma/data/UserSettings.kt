@@ -64,6 +64,20 @@ object DataSaver {
     fun faviconsEnabled(enabled: Boolean): Boolean = !enabled
 }
 
+/**
+ * The bundled ad blocker is on by default, and the user can turn it off for a
+ * site that breaks. Pure helpers so the rules are testable without a Context.
+ */
+object AdBlocking {
+
+    const val DEFAULT_ENABLED = true
+
+    fun fromStored(stored: Boolean?): Boolean = stored ?: DEFAULT_ENABLED
+
+    /** What the engine should actually do right now. */
+    fun isActive(supported: Boolean, stored: Boolean): Boolean = supported && stored
+}
+
 /** Preferences backed by SharedPreferences, exposed as flows for Compose. */
 class UserSettings(context: Context) {
 
@@ -97,10 +111,23 @@ class UserSettings(context: Context) {
         _dataSaver.value = enabled
     }
 
+    private val _adBlocking = MutableStateFlow(
+        AdBlocking.fromStored(
+            if (prefs.contains(KEY_AD_BLOCKING)) prefs.getBoolean(KEY_AD_BLOCKING, true) else null,
+        ),
+    )
+    val adBlocking: StateFlow<Boolean> = _adBlocking.asStateFlow()
+
+    fun setAdBlocking(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AD_BLOCKING, enabled).apply()
+        _adBlocking.value = enabled
+    }
+
     private companion object {
         const val PREFS_NAME = "sigma_settings"
         const val KEY_SEARCH_ENGINE = "search_engine"
         const val KEY_THEME = "theme"
         const val KEY_DATA_SAVER = "data_saver"
+        const val KEY_AD_BLOCKING = "ad_blocking"
     }
 }

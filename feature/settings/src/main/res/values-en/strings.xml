@@ -29,4 +29,8 @@
 
     <string name="settings_data_saver">Data saver</string>
     <string name="settings_data_saver_hint">Blocks image loads and stops favicon fetching, in both the lite and Gecko editions. Blocking happens inside the browser engine itself, with no proxy.</string>
+
+    <string name="settings_ad_blocking">Block ads and trackers</string>
+    <string name="settings_ad_blocking_hint">Blocks known ad networks inside the engine, with no proxy. Turn it off if a site you need breaks.</string>
+    <string name="settings_ad_blocking_unavailable">Not available in the lite edition: the system engine does not support extensions. The full Gecko edition blocks ads.</string>
 </resources>

@@ -58,6 +58,17 @@ interface BrowserEngine {
      * null when the page has no article.
      */
     /**
+     * True when this engine ships the built-in ad blocker and can switch it off.
+     * The lite engine inherits the system WebView, which has no extension
+     * support, so it reports false and the settings row says so instead of
+     * offering a switch that does nothing.
+     */
+    val supportsAdBlocking: Boolean get() = false
+
+    /** Turns the bundled blocker on or off. Default: nothing to turn. */
+    fun setAdBlockingEnabled(enabled: Boolean) {}
+
+    /**
      * Allows or blocks image loads, in engines that expose such a switch.
      *
      * Default is a no-op: GeckoView 150 cannot stop image loads from the app

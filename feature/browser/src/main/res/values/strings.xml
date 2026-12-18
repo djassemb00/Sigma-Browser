@@ -115,4 +115,6 @@
     <string name="downloads_note">نظام أندرويد هو من يحمّل الملفات ويحفظها في مجلد التنزيلات؛ سيغما يعرضها فقط ولا يرسلها إلى أي جهة.</string>
 
     <string name="browser_data_saver_chip">وضع توفير البيانات مفعّل</string>
+
+    <string name="browser_protection_blocker_off">حجب الإعلانات متوقف الآن من الإعدادات، فلا تُحتسب شبكات الإعلانات في هذا الرقم.</string>
 </resources>

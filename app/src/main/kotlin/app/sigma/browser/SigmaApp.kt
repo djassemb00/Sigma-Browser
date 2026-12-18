@@ -33,6 +33,7 @@ fun SigmaApp(
     bookmarkRepository: BookmarkRepository,
     collectionRepository: CollectionRepository,
     settings: UserSettings,
+    adBlockingAvailable: Boolean,
 ) {
     var destinationName by rememberSaveable { mutableStateOf(AppDestination.BROWSER.name) }
     val searchEngine by settings.searchEngine.collectAsStateWithLifecycle()
@@ -72,6 +73,7 @@ fun SigmaApp(
 
         AppDestination.SETTINGS -> SettingsRoute(
             settings = settings,
+            adBlockingAvailable = adBlockingAvailable,
             historyRepository = historyRepository,
             bookmarkRepository = bookmarkRepository,
             // Single source of truth for the version, straight from Gradle.

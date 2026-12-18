@@ -38,6 +38,8 @@ data class BrowserUiState(
     val readerArticle: ReaderArticle? = null,
     /** Data saver is on: image loads are blocked where the engine allows it. */
     val dataSaver: Boolean = false,
+    /** The bundled ad blocker is switched on and supported by this engine. */
+    val adBlockingEnabled: Boolean = true,
     val isDownloadsVisible: Boolean = false,
     val downloads: List<DownloadEntry> = emptyList(),
     /** The page had no readable article to show. */

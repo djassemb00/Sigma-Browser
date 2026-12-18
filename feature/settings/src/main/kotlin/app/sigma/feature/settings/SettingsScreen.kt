@@ -67,6 +67,7 @@ private enum class ConfirmAction { CLEAR_HISTORY, CLEAR_BOOKMARKS }
 @Composable
 fun SettingsRoute(
     settings: UserSettings,
+    adBlockingAvailable: Boolean,
     historyRepository: HistoryRepository,
     bookmarkRepository: BookmarkRepository,
     versionName: String,
@@ -77,6 +78,7 @@ fun SettingsRoute(
     val selectedEngine by settings.searchEngine.collectAsStateWithLifecycle()
     val selectedTheme by settings.theme.collectAsStateWithLifecycle()
     val dataSaver by settings.dataSaver.collectAsStateWithLifecycle()
+    val adBlocking by settings.adBlocking.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<ConfirmAction?>(null) }
     var feedbackMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -205,6 +207,50 @@ fun SettingsRoute(
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+            SectionHeader(stringResource(R.string.settings_ad_blocking))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = adBlockingAvailable) {
+                        settings.setAdBlocking(!adBlocking)
+                    }
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.settings_ad_blocking),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (adBlockingAvailable) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(
+                            if (adBlockingAvailable) {
+                                R.string.settings_ad_blocking_hint
+                            } else {
+                                R.string.settings_ad_blocking_unavailable
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = adBlockingAvailable && adBlocking,
+                    onCheckedChange = if (adBlockingAvailable) {
+                        { settings.setAdBlocking(it) }
+                    } else {
+                        null
+                    },
+                    enabled = adBlockingAvailable,
+                )
+            }
 
             SectionHeader(stringResource(R.string.settings_data_saver))
             Row(

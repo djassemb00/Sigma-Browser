@@ -47,6 +47,7 @@ import app.sigma.designsystem.theme.SigmaThemeColors
 fun ProtectionSheet(
     blockedCount: Int,
     host: String,
+    adBlockingEnabled: Boolean,
     onDismiss: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -118,7 +119,15 @@ fun ProtectionSheet(
 
             NoteRow(stringResource(R.string.browser_protection_note_local))
             Spacer(Modifier.height(12.dp))
-            NoteRow(stringResource(R.string.browser_protection_note_layers))
+            NoteRow(
+                stringResource(
+                    if (adBlockingEnabled) {
+                        R.string.browser_protection_note_layers
+                    } else {
+                        R.string.browser_protection_blocker_off
+                    },
+                ),
+            )
 
             Spacer(Modifier.height(14.dp))
             HorizontalDivider(color = palette.cardBorder)

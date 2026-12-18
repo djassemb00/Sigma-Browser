@@ -13,6 +13,7 @@ import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.WebExtension
+import org.mozilla.geckoview.WebExtensionController
 import org.mozilla.geckoview.WebResponse
 import org.json.JSONObject
 import java.util.UUID
@@ -50,7 +51,13 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
             // re-installed it every start. The id must match manifest.json.
             runtime.webExtensionController
                 .ensureBuiltIn(BLOCKER_ASSET, BLOCKER_ID)
-                .accept { extension -> extension?.setMessageDelegate(dataSaverDelegate, NATIVE_APP) }
+                .accept { extension ->
+                    blockerExtension = extension
+                    extension?.setMessageDelegate(dataSaverDelegate, NATIVE_APP)
+                    // The user's saved choice must win over the default-on
+                    // extension, including on the very first launch.
+                    if (!adBlockingEnabled) setAdBlockingEnabled(false)
+                }
         }
     }
 
@@ -59,6 +66,33 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
      * blocker extension does it: it asks this delegate for the flag on each
      * top-level navigation and blocks `type: image` requests while it is on.
      */
+    /** The extension object, kept so it can be enabled/disabled by the user. */
+    @Volatile
+    private var blockerExtension: WebExtension? = null
+
+    @Volatile
+    private var adBlockingEnabled = true
+
+    override val supportsAdBlocking: Boolean get() = true
+
+    override fun setAdBlockingEnabled(enabled: Boolean) {
+        adBlockingEnabled = enabled
+        val extension = blockerExtension ?: return
+        val controller = runCatching { runtime.webExtensionController }.getOrNull() ?: return
+        runCatching {
+            if (enabled) {
+                controller.enable(extension, WebExtensionController.EnableSource.USER)
+            } else {
+                controller.disable(extension, WebExtensionController.EnableSource.USER)
+            }
+        }
+        // Blocking already-loaded pages stay as they are; reload so turning the
+        // blocker off actually restores what the user was missing.
+        mainHandler.post {
+            tabs.values.forEach { tab -> runCatching { tab.session.reload() } }
+        }
+    }
+
     @Volatile
     private var dataSaverEnabled = false
 
