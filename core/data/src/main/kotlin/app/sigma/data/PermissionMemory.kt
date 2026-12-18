@@ -42,7 +42,12 @@ object PermissionMemoryCodec {
 
     /** Most recent decisions win, and the list never grows without bound. */
     fun trim(decisions: Map<String, Boolean>, limit: Int): Map<String, Boolean> =
-        if (decisions.size <= limit) decisions else decisions.entries.takeLast(limit).associate { it.toPair() }
+        if (decisions.size <= limit) {
+            decisions
+        } else {
+            // Map.entries is a Set, so keep insertion order explicitly.
+            decisions.entries.toList().takeLast(limit).associate { it.key to it.value }
+        }
 }
 
 interface PermissionMemory {
