@@ -12,7 +12,9 @@ import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.WebExtension
 import org.mozilla.geckoview.WebResponse
+import org.json.JSONObject
 import java.util.UUID
 
 /**
@@ -44,7 +46,32 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
      */
     private val runtime: GeckoRuntime by lazy {
         GeckoRuntime.create(appContext).also { runtime ->
-            runtime.webExtensionController.installBuiltIn(BLOCKER_ASSET)
+            // ensureBuiltIn keeps the extension across launches; installBuiltIn
+            // re-installed it every start. The id must match manifest.json.
+            runtime.webExtensionController
+                .ensureBuiltIn(BLOCKER_ASSET, BLOCKER_ID)
+                .accept { extension -> extension?.setMessageDelegate(dataSaverDelegate, NATIVE_APP) }
+        }
+    }
+
+    /**
+     * Data saver. GeckoView 150 has no API to stop image loads, so the bundled
+     * blocker extension does it: it asks this delegate for the flag on each
+     * top-level navigation and blocks `type: image` requests while it is on.
+     */
+    @Volatile
+    private var dataSaverEnabled = false
+
+    private val dataSaverDelegate = object : WebExtension.MessageDelegate {
+        override fun onMessage(
+            nativeApp: String,
+            message: Any,
+            sender: WebExtension.MessageSender,
+        ): GeckoResult<Any> {
+            // Nothing secret crosses here: the reply is one boolean. The sender
+            // is our own built-in extension, and the flag is the user's choice.
+            val reply = JSONObject().put("dataSaver", dataSaverEnabled)
+            return GeckoResult.fromValue<Any>(reply)
         }
     }
 
@@ -55,6 +82,16 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
         val result = pendingPermissions.remove(requestId) ?: return
         val value = if (allow) ALLOW else DENY
         mainHandler.post { runCatching { result.complete(value) } }
+    }
+
+    override fun setDataSaver(enabled: Boolean) {
+        if (dataSaverEnabled == enabled) return
+        dataSaverEnabled = enabled
+        // The extension re-reads the flag on the next navigation. Reload the
+        // open tabs so the change is visible now, like the lite engine does.
+        mainHandler.post {
+            tabs.values.forEach { tab -> runCatching { tab.session.reload() } }
+        }
     }
 
     /**
@@ -254,6 +291,12 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
     private companion object {
         /** Built-in extensions are loaded from the APK, without signing. */
         const val BLOCKER_ASSET = "resource://android/assets/blocker/"
+
+        /** Must match browser_specific_settings.gecko.id in blocker/manifest.json. */
+        const val BLOCKER_ID = "blocker@sigma.browser"
+
+        /** Native-app id the extension addresses with runtime.sendNativeMessage. */
+        const val NATIVE_APP = "sigma"
 
         private val ALLOW = GeckoSession.PermissionDelegate.ContentPermission.VALUE_ALLOW
         private val DENY = GeckoSession.PermissionDelegate.ContentPermission.VALUE_DENY

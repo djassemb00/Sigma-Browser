@@ -28,5 +28,5 @@
     <string name="settings_operation_failed">Could not complete the operation</string>
 
     <string name="settings_data_saver">Data saver</string>
-    <string name="settings_data_saver_hint">Blocks image loads and stops favicon fetching. Image blocking works in the lite edition only, because the Gecko engine exposes no switch for it yet; favicon blocking works in both.</string>
+    <string name="settings_data_saver_hint">Blocks image loads and stops favicon fetching, in both the lite and Gecko editions. Blocking happens inside the browser engine itself, with no proxy.</string>
 </resources>

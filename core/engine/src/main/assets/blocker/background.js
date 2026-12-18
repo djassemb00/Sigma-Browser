@@ -9,6 +9,8 @@
  * permissions it does not use.
  */
 
+var NATIVE_APP = "sigma";
+
 var BLOCKED_HOSTS = [
   // Google advertising & analytics
   "doubleclick.net",
@@ -101,13 +103,48 @@ function isBlocked(url) {
   return false;
 }
 
+/*
+ * Data saver.
+ *
+ * GeckoView 150 exposes no setting to stop image loads, so the browser asks
+ * this extension to do it. The flag lives in the app, not here: the extension
+ * asks for it once per top-level navigation and caches the answer. That costs
+ * one tiny message per page load instead of one per request.
+ */
+var dataSaver = false;
+var configInFlight = false;
+
+function refreshDataSaver() {
+  if (configInFlight || !browser.runtime || !browser.runtime.sendNativeMessage) return;
+  configInFlight = true;
+  try {
+    Promise.resolve(browser.runtime.sendNativeMessage(NATIVE_APP, { type: "config" }))
+      .then(function (reply) {
+        dataSaver = !!(reply && reply.dataSaver);
+      })
+      .catch(function () {
+        // No answer means no data saver: never block on a failed handshake.
+        dataSaver = false;
+      })
+      .then(function () {
+        configInFlight = false;
+      });
+  } catch (e) {
+    configInFlight = false;
+    dataSaver = false;
+  }
+}
+
 browser.webRequest.onBeforeRequest.addListener(
   function (details) {
+    if (details.type === "main_frame") refreshDataSaver();
+    if (dataSaver && details.type === "image") return { cancel: true };
     return isBlocked(details.url) ? { cancel: true } : {};
   },
   {
     urls: ["<all_urls>"],
     types: [
+      "main_frame",
       "script",
       "image",
       "stylesheet",

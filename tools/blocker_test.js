@@ -1,9 +1,19 @@
 const fs = require('fs');
 let listener = null;
+let nativeReply = { dataSaver: false };
+let nativeCalls = 0;
 global.browser = {
   webRequest: {
     onBeforeRequest: {
       addListener: (fn, filter, opts) => { listener = fn; }
+    }
+  },
+  runtime: {
+    // Stands in for the app's WebExtension.MessageDelegate.
+    sendNativeMessage: (app, msg) => {
+      nativeCalls++;
+      if (app !== 'sigma') throw new Error('wrong native app id: ' + app);
+      return Promise.resolve(nativeReply);
     }
   }
 };
@@ -28,5 +38,55 @@ for (const [url, expected] of cases) {
   if (blocked !== expected) { failed++; console.log('FAIL', url, 'expected', expected, 'got', blocked); }
   else console.log('ok  ', blocked ? 'BLOCK' : 'allow', url);
 }
-console.log(failed === 0 ? 'ALL BLOCKER CASES PASS' : failed + ' failures');
-process.exit(failed === 0 ? 0 : 1);
+// --- data saver: images blocked only when the app says so ---------------
+const manifest = JSON.parse(
+  fs.readFileSync('core/engine/src/main/assets/blocker/manifest.json', 'utf8')
+);
+if (!manifest.permissions.includes('nativeMessaging')) {
+  failed++;
+  console.log('FAIL manifest is missing nativeMessaging permission');
+}
+
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+async function dataSaverCases() {
+  // The extension learns the flag on a top-level navigation, not per request.
+  nativeReply = { dataSaver: true };
+  listener({ url: 'https://example.com/', type: 'main_frame' });
+  await tick();
+  await tick();
+
+  let res = listener({ url: 'https://example.com/photo.jpg', type: 'image' });
+  const blockedImage = !!(res && res.cancel);
+  if (!blockedImage) { failed++; console.log('FAIL data saver did not block an image'); }
+  else console.log('ok   BLOCK image while data saver is on');
+
+  res = listener({ url: 'https://example.com/app.js', type: 'script' });
+  const blockedScript = !!(res && res.cancel);
+  if (blockedScript) { failed++; console.log('FAIL data saver blocked a script'); }
+  else console.log('ok   allow script while data saver is on');
+
+  // Ad hosts stay blocked whatever the data saver says.
+  res = listener({ url: 'https://pagead2.googlesyndication.com/x.png', type: 'image' });
+  if (!(res && res.cancel)) { failed++; console.log('FAIL ad host allowed with data saver on'); }
+
+  nativeReply = { dataSaver: false };
+  listener({ url: 'https://example.com/', type: 'main_frame' });
+  await tick();
+  await tick();
+
+  res = listener({ url: 'https://example.com/photo.jpg', type: 'image' });
+  if (res && res.cancel) { failed++; console.log('FAIL image blocked while data saver is off'); }
+  else console.log('ok   allow image while data saver is off');
+
+  if (nativeCalls < 2) { failed++; console.log('FAIL extension never asked the app for the flag'); }
+  else console.log('ok   asked the app for the flag (' + nativeCalls + ' calls)');
+
+  console.log(failed === 0 ? 'ALL BLOCKER CASES PASS' : failed + ' failures');
+  process.exit(failed === 0 ? 0 : 1);
+}
+
+dataSaverCases().catch((error) => {
+  console.log('FAIL data saver cases threw: ' + error);
+  process.exit(1);
+});

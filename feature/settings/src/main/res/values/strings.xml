@@ -28,5 +28,5 @@
     <string name="settings_operation_failed">تعذّر إكمال العملية</string>
 
     <string name="settings_data_saver">وضع توفير البيانات</string>
-    <string name="settings_data_saver_hint">يمنع تحميل الصور ويوقف جلب أيقونات المواقع. حجب الصور متاح في نسخة Lite فقط لأن محرك Gecko لا يوفّر مفتاحًا له بعد؛ إيقاف الأيقونات يعمل في النسختين.</string>
+    <string name="settings_data_saver_hint">يمنع تحميل الصور ويوقف جلب أيقونات المواقع، في نسختَي Lite وGecko. الحجب يحدث داخل محرك التصفح نفسه، بلا خادم وسيط.</string>
 </resources>

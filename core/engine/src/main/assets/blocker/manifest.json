@@ -11,6 +11,7 @@
   "permissions": [
     "webRequest",
     "webRequestBlocking",
+    "nativeMessaging",
     "<all_urls>"
   ],
   "background": {
