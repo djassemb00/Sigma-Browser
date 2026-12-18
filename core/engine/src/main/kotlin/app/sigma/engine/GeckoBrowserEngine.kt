@@ -340,7 +340,7 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
             // Tracking protection is on in the session settings; this is where
             // the engine tells us it actually removed something, so the UI can
             // show a real number instead of a marketing badge.
-            session.contentBlockingDelegate = object : GeckoSession.ContentBlockingDelegate {
+            session.contentBlockingDelegate = object : ContentBlocking.Delegate {
                 override fun onContentBlocked(
                     session: GeckoSession,
                     event: ContentBlocking.BlockEvent,
