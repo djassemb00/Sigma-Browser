@@ -43,6 +43,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.app.DownloadManager
@@ -472,8 +475,11 @@ private fun BrowserBottomBar(
 
                 // Tab counter, the way desktop-class browsers show it: the
                 // number itself is the button.
+                val tabsLabel = stringResource(R.string.browser_tabs_count, tabCount)
                 Surface(
                     onClick = onOpenTabs,
+                    // One node for TalkBack: "التبويبات · 3", not "3" on its own.
+                    modifier = Modifier.semantics { contentDescription = tabsLabel },
                     shape = RoundedCornerShape(12.dp),
                     color = if (tabCount > 1) colors.primaryContainer else palette.chipSurface,
                     border = BorderStroke(
@@ -482,13 +488,14 @@ private fun BrowserBottomBar(
                     ),
                 ) {
                     Box(
-                        modifier = Modifier.size(width = 40.dp, height = 32.dp),
+                        modifier = Modifier.size(width = 48.dp, height = 44.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             text = tabCount.toString(),
                             style = MaterialTheme.typography.titleSmall,
                             color = if (tabCount > 1) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                            modifier = Modifier.clearAndSetSemantics {},
                         )
                     }
                 }
@@ -514,7 +521,7 @@ private fun BarAction(
     IconButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.size(44.dp),
+        modifier = Modifier.size(48.dp),
     ) {
         Icon(
             imageVector = icon,

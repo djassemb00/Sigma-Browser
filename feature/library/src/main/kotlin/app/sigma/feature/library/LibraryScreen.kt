@@ -355,7 +355,8 @@ private fun CollectionsList(
                     IconButton(onClick = { onDeleteCollection(collection.id) }) {
                         Icon(
                             imageVector = Icons.Default.Delete,
-                            contentDescription = stringResource(R.string.library_clear),
+                            // Was library_clear: TalkBack said "Clear all" for a delete action.
+                            contentDescription = stringResource(R.string.library_delete),
                         )
                     }
                 }

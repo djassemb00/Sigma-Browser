@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sigma.designsystem.theme.SigmaThemeColors
@@ -85,6 +88,7 @@ fun TabsSheet(
                     text = stringResource(R.string.browser_tabs_count, tabs.size),
                     style = MaterialTheme.typography.titleLarge,
                     color = colors.onBackground,
+                    modifier = Modifier.semantics { heading() },
                 )
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = onCloseAll) {
@@ -102,6 +106,7 @@ fun TabsSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(
                     onClick = { onNewTab(false) },
+                    modifier = Modifier.heightIn(min = 48.dp),
                     shape = RoundedCornerShape(50),
                     color = colors.primary,
                 ) {
@@ -125,6 +130,7 @@ fun TabsSheet(
                 }
                 Surface(
                     onClick = { onNewTab(true) },
+                    modifier = Modifier.heightIn(min = 48.dp),
                     shape = RoundedCornerShape(50),
                     color = palette.chipSurface,
                     border = BorderStroke(1.dp, palette.cardBorder),
@@ -193,7 +199,7 @@ private fun TabCard(
 
     Surface(
         modifier = modifier
-            .height(116.dp)
+            .height(140.dp)
             .pressScale(interaction)
             .clip(shape)
             .then(
@@ -251,7 +257,7 @@ private fun TabCard(
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = onClose, modifier = Modifier.size(26.dp)) {
+                IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = stringResource(R.string.browser_close_tab),

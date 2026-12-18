@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -48,6 +49,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -82,6 +86,8 @@ fun AddressBar(
     val focusManager = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
     val palette = SigmaThemeColors
+    // TalkBack reads the field as "address and search", not as a bare edit box.
+    val addressLabel = stringResource(R.string.browser_address_hint)
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -138,7 +144,11 @@ fun AddressBar(
                             BasicTextField(
                                 value = text,
                                 onValueChange = onTextChange,
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .semantics {
+                                        contentDescription = addressLabel
+                                    },
                                 singleLine = true,
                                 textStyle = MaterialTheme.typography.bodyMedium.copy(
                                     color = colors.onSurface,
@@ -206,8 +216,13 @@ fun AddressBar(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { onSuggestionClick(suggestion) }
-                                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                                    .heightIn(min = 48.dp)
+                                    .semantics(mergeDescendants = true) {}
+                                    .clickable(
+                                        role = Role.Button,
+                                        onClick = { onSuggestionClick(suggestion) },
+                                    )
+                                    .padding(horizontal = 12.dp, vertical = 11.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 SiteAvatar(

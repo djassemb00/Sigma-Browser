@@ -64,6 +64,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -73,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import app.sigma.data.HistoryEntry
 import app.sigma.data.SearchEngine
 import app.sigma.designsystem.theme.SigmaThemeColors
+import app.sigma.designsystem.theme.rememberReduceMotion
 import app.sigma.designsystem.theme.SiteAvatar
 import app.sigma.designsystem.theme.pressScale
 
@@ -165,6 +169,7 @@ fun HomeScreen(
                             text = stringResource(R.string.browser_home_greeting),
                             style = MaterialTheme.typography.displaySmall,
                             color = colors.onBackground,
+                            modifier = Modifier.semantics { heading() },
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
@@ -219,6 +224,11 @@ fun HomeScreen(
 
 @Composable
 private fun Reveal(delayMs: Int, content: @Composable () -> Unit) {
+    // "Remove animations" in system settings wins over the choreography.
+    if (rememberReduceMotion()) {
+        content()
+        return
+    }
     val state = remember { MutableTransitionState(false).apply { targetState = true } }
     AnimatedVisibility(
         visibleState = state,
@@ -365,17 +375,17 @@ private fun SearchCard(
                         imageVector = Icons.Default.Close,
                         contentDescription = stringResource(R.string.browser_cancel),
                         modifier = Modifier
-                            .size(30.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
-                            .clickable(onClick = onClear)
-                            .padding(7.dp),
+                            .clickable(role = Role.Button, onClick = onClear)
+                            .padding(15.dp),
                         tint = colors.onSurfaceVariant,
                     )
                     Spacer(Modifier.width(6.dp))
                 }
                 FilledIconButton(
                     onClick = onSubmit,
-                    modifier = Modifier.size(42.dp),
+                    modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -467,9 +477,11 @@ private fun ShortcutGrid(onNavigate: (String) -> Unit) {
                             .weight(1f)
                             .pressScale(interaction)
                             .clip(RoundedCornerShape(18.dp))
+                            .semantics(mergeDescendants = true) {}
                             .clickable(
                                 interactionSource = interaction,
                                 indication = LocalIndication.current,
+                                role = Role.Button,
                                 onClick = {
                                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                     onNavigate(shortcut.url)
@@ -518,9 +530,11 @@ private fun RecentCard(recent: List<HistoryEntry>, onNavigate: (String) -> Unit)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .semantics(mergeDescendants = true) {}
                         .clickable(
                             interactionSource = interaction,
                             indication = LocalIndication.current,
+                            role = Role.Button,
                             onClick = { onNavigate(entry.url) },
                         )
                         .padding(horizontal = 14.dp, vertical = 11.dp),
@@ -595,5 +609,6 @@ private fun SectionHeader(text: String) {
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.semantics { heading() },
     )
 }

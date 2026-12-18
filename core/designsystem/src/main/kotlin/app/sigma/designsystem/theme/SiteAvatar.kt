@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -57,14 +58,17 @@ fun SiteAvatar(
     }
 
     val corner = RoundedCornerShape(cornerRadius)
+    val motion = if (rememberReduceMotion()) 0 else 220
     Box(
         modifier = modifier
             .size(size)
             .clip(corner)
+            // The icon is decoration: the tile's own label is read instead.
+            .clearAndSetSemantics {}
             .background(if (icon == null) background else MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center,
     ) {
-        Crossfade(targetState = icon, animationSpec = androidx.compose.animation.core.tween(220)) { bitmap ->
+        Crossfade(targetState = icon, animationSpec = androidx.compose.animation.core.tween(motion)) { bitmap ->
             if (bitmap == null) {
                 Text(
                     text = siteInitialOf(url),
@@ -97,6 +101,7 @@ fun Modifier.pressScale(
     pressedScale: Float = 0.94f,
 ): Modifier {
     val pressed by interactionSource.collectIsPressedAsState()
+    if (rememberReduceMotion()) return this
     val scale by animateFloatAsState(
         targetValue = if (pressed) pressedScale else 1f,
         animationSpec = androidx.compose.animation.core.spring(

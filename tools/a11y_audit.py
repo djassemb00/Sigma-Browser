@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Accessibility and localisation gates for the Compose UI.
+
+The Compose compiler cannot tell us whether an icon has a TalkBack label or
+whether a button is too small to hit. These checks can, and they run in CI next
+to the scaffold check so a regression fails the build instead of shipping.
+
+Rules
+-----
+A11Y-01  Every `Icon(` call passes `contentDescription` explicitly.
+A11Y-02  Icon buttons never shrink below a 48dp touch target. A visually small
+         button must add `.minimumInteractiveComponentSize()` instead of a
+         hard `.size(<48).dp`.
+A11Y-03  `contentDescription` is never a hardcoded literal: it comes from
+         `stringResource(...)` (or is null for decorative icons).
+I18N-01  `values/strings.xml` and `values-en/strings.xml` expose identical keys.
+
+Exit code 0 = clean, 1 = at least one error.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+errors: list[str] = []
+
+MIN_TOUCH_DP = 48
+
+ICON_BUTTONS = (
+    "FilledIconButton",
+    "FilledTonalIconButton",
+    "IconButton",
+    "IconToggleButton",
+    "OutlinedIconButton",
+)
+
+ICON_CALL = re.compile(r"(?<![\w.])Icon\s*\(")
+CONTENT_DESC_LITERAL = re.compile(r'contentDescription\s*=\s*"')
+SIZE_DP = re.compile(r"(?:(?<![\w])size|width|height)\(\s*(\d+(?:\.\d+)?)\s*\.dp\s*\)")
+
+
+def strip_comments(src: str) -> str:
+    src = re.sub(r"/\*(?:.|\n)*?\*/", "", src)
+    return re.sub(r"//[^\n]*", "", src)
+
+
+def balanced_args(text: str, open_index: int) -> str | None:
+    """Return the text between `(` at open_index and its matching `)`."""
+    depth = 0
+    for i in range(open_index, len(text)):
+        char = text[i]
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                return text[open_index + 1 : i]
+    return None
+
+
+def call_args(src: str, name: str) -> list[str]:
+    """All argument lists of `name(` in src, outermost balanced parens."""
+    found: list[str] = []
+    pattern = re.compile(rf"(?<![\w.]){re.escape(name)}\s*\(")
+    for match in pattern.finditer(src):
+        args = balanced_args(src, match.end() - 1)
+        if args is not None:
+            found.append(args)
+    return found
+
+
+def ui_sources() -> list[Path]:
+    files: list[Path] = []
+    for path in sorted(ROOT.glob("**/src/main/kotlin/**/*.kt")):
+        parts = set(path.parts)
+        if "build" in parts:
+            continue
+        files.append(path)
+    return files
+
+
+def check_file(path: Path) -> None:
+    raw = path.read_text(encoding="utf-8")
+    src = strip_comments(raw)
+    rel = path.relative_to(ROOT)
+
+    # A11Y-01 — icons need a label (even if the label is "null" on purpose).
+    for args in call_args(src, "Icon"):
+        if "contentDescription" not in args:
+            errors.append(f"{rel}: A11Y-01 Icon() without contentDescription")
+            break
+
+    # A11Y-02 — 48dp minimum touch target on icon buttons.
+    for name in ICON_BUTTONS:
+        for args in call_args(src, name):
+            for size in SIZE_DP.findall(args):
+                if float(size) < MIN_TOUCH_DP and "minimumInteractiveComponentSize" not in args:
+                    errors.append(
+                        f"{rel}: A11Y-02 {name} sized {size}dp < {MIN_TOUCH_DP}dp"
+                        " — use .size(48.dp) or .minimumInteractiveComponentSize()"
+                    )
+                    break
+
+    # A11Y-03 — a11y labels are localised, never inline text.
+    for line_no, line in enumerate(raw.splitlines(), start=1):
+        if CONTENT_DESC_LITERAL.search(line):
+            errors.append(
+                f"{rel}:{line_no}: A11Y-03 hardcoded contentDescription literal"
+            )
+
+
+def string_keys(path: Path) -> set[str]:
+    tree = ET.parse(path)
+    keys: set[str] = set()
+    for tag in ("string", "plurals", "string-array"):
+        for node in tree.getroot().iter(tag):
+            name = node.get("name")
+            if name:
+                keys.add(name)
+    return keys
+
+
+def check_i18n() -> None:
+    for base in sorted(ROOT.glob("**/src/main/res/values/strings.xml")):
+        en = base.parent.parent / "values-en" / "strings.xml"
+        if not en.exists():
+            continue
+        ar_keys = string_keys(base)
+        en_keys = string_keys(en)
+        module = base.parent.parent.parent.parent.relative_to(ROOT)
+        for key in sorted(ar_keys - en_keys):
+            errors.append(f"{module}: I18N-01 '{key}' missing from values-en")
+        for key in sorted(en_keys - ar_keys):
+            errors.append(f"{module}: I18N-01 '{key}' missing from values")
+
+
+def main() -> int:
+    sources = ui_sources()
+    for path in sources:
+        check_file(path)
+    check_i18n()
+
+    for error in errors:
+        print(f"error: {error}", file=sys.stderr)
+    if errors:
+        print(f"\n{len(errors)} accessibility/localisation problem(s).", file=sys.stderr)
+        return 1
+
+    print(f"a11y: {len(sources)} Compose files clean (labels, 48dp targets, strings).")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
