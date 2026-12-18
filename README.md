@@ -6,11 +6,11 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 ## الحالة | Status
 
-🚧 **نسخة v0.17.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8 + بوابتا إمكانية وصول وحجم).
+🚧 **نسخة v0.18.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8 + بوابتا إمكانية وصول وحجم + معالجة أخطاء).
 
 ## التثبيت (بناء تجريبي)
 
-نزّل APK من [الإصدار v0.17.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.17.0). هناك **نسختان من نفس الكود**:
+نزّل APK من [الإصدار v0.18.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.18.0). هناك **نسختان من نفس الكود**:
 
 | الملف | الحجم | المحرك | متى تختاره |
 |---|---|---|---|
@@ -26,6 +26,8 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 **عن التصميم:** أيقونات المواقع **حقيقية** لكنها تُجلب من الموقع نفسه (`/favicon.ico`) لا من خدمة أيقونات وسيطة، فلا يعرف طرف ثالث مواقعك. الخط **IBM Plex Sans Arabic** مضمّن بثلاثة أوزان (SIL OFL) فلا يتغيّر شكل الواجهة بين الأجهزة، مع حركة متتابعة عند فتح الرئيسية وتأثير ضغط على كل بطاقة.
 
 **قديمًا:** خط **IBM Plex Sans Arabic** مضمّن بثلاثة أوزان (SIL OFL) فلا يتغيّر شكل الواجهة بين الأجهزة، ولوحة ألوان ورموز تصميم في `:core:designsystem`، وهوية مواقع مرسومة محليًا (`SiteAvatar`) بدل طلب favicon من كل نطاق تزوره.
+
+**عن الأخطاء:** لكل فشل مستواه — صفحة خطأ عربية للموقع، شريط سفلي لفشل المحرك، قيم افتراضية للبيانات، وبطاقة تعافٍ بعد انهيار تحمل تقريرًا **مُنقّحًا من الروابط والبريد**. لا SDK خارجي، ولا إرسال تلقائي، والملف يُحذف بعد عرضه. التفاصيل في [`docs/ERRORS_AR.md`](docs/ERRORS_AR.md).
 
 **عن الأداء:** الإقلاع ينتهي عند `reportFullyDrawn` بعد أول إطارين (قياس مطابق لـ Play Vitals)، وحقل البحث لا يعيد تركيب بقية الشاشة، وأيقونات المواقع تُطلب بأربعة اتصالات متزامنة كحدّ أقصى. كيفية القياس والأوامر في [`docs/PERF_AR.md`](docs/PERF_AR.md).
 
@@ -56,7 +58,7 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 - **المجموعات**: احفظ الصفحة في مجموعة من القائمة، وتصفّح المجموعات من تبويب في المكتبة (التبويبات الخاصة لا تُحفظ)
 - **إعدادات محرك البحث**: DuckDuckGo · Google · Bing · Startpage · Brave · Ecosia
 - واجهة Compose: شريط عنوان موحّد بنجمة المفضلة، صفحة بداية عربية، تبويبات، قائمة
-- `UrlParser` + `SearchEngine` + `ThemeMode` + `BookmarkBackup` + `CollectionNames` + حالة الواجهة مع **40 اختبار وحدة**
+- `CrashReport` (تنقيح تقارير الانهيار) + `UrlParser` + `SearchEngine` + `ThemeMode` + `BookmarkBackup` + `CollectionNames` + حالة الواجهة مع **47 اختبار وحدة**
 - فتح روابط `http/https` من تطبيقات أخرى
 - CI: فحص بنية + تدقيق تبعيات + **تدقيق إمكانية وصول** + **ميزانية حجم** + اختبارات + بناء APK
 
