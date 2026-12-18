@@ -34,6 +34,7 @@ object CrashReport {
         .replace(LONG_TOKEN, "[token]")
         .replace(Regex("""\s+"""), " ")
         .trim()
+        .take(MAX_REPORT_CHARS)
 
     /** The text shown to the user and copied to the clipboard. */
     fun format(throwable: Throwable, atMillis: Long): String = buildString {
