@@ -96,4 +96,21 @@
     <string name="browser_protection_note_local">الحجب يحدث داخل المحرك على جهازك: لا خادم وسيط، ولا شيء يُرسل إلى أي جهة.</string>
     <string name="browser_protection_note_layers">هذا الرقم من حماية التتبّع المدمجة في المحرك. قائمة سيغما تحجب شبكات الإعلانات المعروفة كطبقة منفصلة، ولا تُحتسب هنا.</string>
     <string name="browser_protection_close">إغلاق</string>
+
+    <string name="downloads_title">التحميلات</string>
+    <string name="downloads_close">إغلاق</string>
+    <string name="downloads_empty">لا تحميلات بعد</string>
+    <string name="downloads_empty_hint">كل ملف تنزّله من المتصفح سيظهر هنا بحجمه وتقدّمه، وتفتحه من نفس المكان.</string>
+    <string name="downloads_status_pending">بالانتظار</string>
+    <string name="downloads_status_running">جارٍ التنزيل</string>
+    <string name="downloads_status_paused">موقوف مؤقتًا</string>
+    <string name="downloads_status_successful">اكتمل</string>
+    <string name="downloads_status_failed">فشل</string>
+    <string name="downloads_progress">%1$s من %2$s</string>
+    <string name="downloads_size_unknown">%1$s — الحجم غير معروف</string>
+    <string name="downloads_open">فتح</string>
+    <string name="downloads_cancel">إلغاء</string>
+    <string name="downloads_remove">حذف</string>
+    <string name="downloads_no_app">لا يوجد تطبيق على جهازك يفتح هذا النوع من الملفات</string>
+    <string name="downloads_note">نظام أندرويد هو من يحمّل الملفات ويحفظها في مجلد التنزيلات؛ سيغما يعرضها فقط ولا يرسلها إلى أي جهة.</string>
 </resources>

@@ -144,7 +144,9 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
         view.webViewClient = tabClient(tab)
         view.webChromeClient = tabChrome(tab)
         view.setDownloadListener { url, _, contentDisposition, mimeType, _ ->
-            enqueueDownload(tab.isPrivate, url, contentDisposition, mimeType)
+            enqueueDownload(tab.isPrivate, url, contentDisposition, mimeType)?.let { downloadId ->
+                tab.listener.onDownloadEnqueued(tab.id, downloadId)
+            }
         }
 
         tab.pendingUrl?.let { url ->
@@ -308,9 +310,9 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
         url: String?,
         contentDisposition: String?,
         mimeType: String?,
-    ) {
-        if (isPrivate || url == null) return
-        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return
+    ): Long? {
+        if (isPrivate || url == null) return null
+        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return null
 
         val fileName = safeFileName(contentDisposition, uri)
         val request = DownloadManager.Request(uri)
@@ -328,7 +330,7 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
         }
 
         mimeType?.takeIf { it.isNotBlank() }?.let(request::setMimeType)
-        runCatching { downloadManager.enqueue(request) }
+        return runCatching { downloadManager.enqueue(request) }.getOrNull()
     }
 
     private fun safeFileName(contentDisposition: String?, uri: Uri): String {

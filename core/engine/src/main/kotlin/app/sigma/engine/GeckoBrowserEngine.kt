@@ -164,10 +164,10 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
     private fun enqueueDownload(
         isPrivate: Boolean,
         response: WebResponse,
-    ) {
-        if (isPrivate) return
+    ): Long? {
+        if (isPrivate) return null
 
-        val uri = runCatching { Uri.parse(response.uri) }.getOrNull() ?: return
+        val uri = runCatching { Uri.parse(response.uri) }.getOrNull() ?: return null
         // GeckoView lowercases header names and exposes validated download metadata.
         val headers = response.headers.orEmpty()
         val fileName = safeFileName(headers["webresponseinfo-filename"], uri)
@@ -192,7 +192,7 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
         val contentType = headers["webresponseinfo-contenttype"] ?: headers["content-type"]
         contentType?.takeIf { it.isNotBlank() }?.let(request::setMimeType)
 
-        runCatching { downloadManager.enqueue(request) }
+        return runCatching { downloadManager.enqueue(request) }.getOrNull()
     }
 
     private fun safeFileName(name: String?, uri: Uri): String {
@@ -359,7 +359,9 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
                 }
 
                 override fun onExternalResponse(session: GeckoSession, response: WebResponse) {
-                    enqueueDownload(isPrivate, response)
+                    enqueueDownload(isPrivate, response)?.let { downloadId ->
+                        listener.onDownloadEnqueued(id, downloadId)
+                    }
                 }
 
                 /**

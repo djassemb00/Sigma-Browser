@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.sigma.data.BookmarkRepository
 import app.sigma.data.CollectionNames
 import app.sigma.data.CollectionRepository
+import app.sigma.data.DownloadRepository
 import app.sigma.data.HistoryRepository
 import app.sigma.data.SavedTab
 import app.sigma.data.TabSessionRepository
@@ -30,6 +31,7 @@ class BrowserViewModel(
     private val bookmarkRepository: BookmarkRepository,
     private val tabSessionRepository: TabSessionRepository,
     private val collectionRepository: CollectionRepository,
+    private val downloadRepository: DownloadRepository,
     private val settings: UserSettings,
 ) : ViewModel() {
 
@@ -45,6 +47,9 @@ class BrowserViewModel(
     private var pendingExternalUrl: String? = null
 
     private var suggestionsJob: Job? = null
+
+    /** Polls the system download store only while the downloads screen is open. */
+    private var downloadsJob: Job? = null
 
     private val tabListener = object : TabListener {
 
@@ -99,6 +104,13 @@ class BrowserViewModel(
             if (_state.value.isHomeVisible) return
             if (tab.url.isBlank()) return
             _state.update { it.copy(loadErrorUrl = tab.url) }
+        }
+
+        override fun onDownloadEnqueued(tabId: String, downloadId: Long) {
+            viewModelScope.launch {
+                downloadRepository.remember(downloadId)
+                if (_state.value.isDownloadsVisible) refreshDownloads()
+            }
         }
 
         override fun onBlocked(tabId: String, count: Int) {
@@ -550,7 +562,50 @@ class BrowserViewModel(
         }
     }
 
+    fun openDownloads() {
+        _state.update { it.copy(isDownloadsVisible = true) }
+        downloadsJob?.cancel()
+        downloadsJob = viewModelScope.launch {
+            while (true) {
+                val entries = runCatching { downloadRepository.entries() }.getOrDefault(emptyList())
+                _state.update { it.copy(downloads = entries) }
+                // Stop polling once nothing is moving: a idle screen should not
+                // wake the process every second.
+                if (entries.none { it.isActive }) break
+                delay(DOWNLOAD_POLL_MS)
+            }
+        }
+    }
+
+    fun closeDownloads() {
+        downloadsJob?.cancel()
+        downloadsJob = null
+        _state.update { it.copy(isDownloadsVisible = false) }
+    }
+
+    fun refreshDownloads() {
+        viewModelScope.launch {
+            val entries = runCatching { downloadRepository.entries() }.getOrDefault(emptyList())
+            _state.update { it.copy(downloads = entries) }
+        }
+    }
+
+    fun cancelDownload(id: Long) {
+        viewModelScope.launch {
+            downloadRepository.cancel(id)
+            refreshDownloads()
+        }
+    }
+
+    fun removeDownload(id: Long) {
+        viewModelScope.launch {
+            downloadRepository.remove(id)
+            refreshDownloads()
+        }
+    }
+
     companion object {
+        private const val DOWNLOAD_POLL_MS = 1_000L
         private const val SUGGESTION_DEBOUNCE_MS = 250L
         private const val RECENT_LIMIT = 5
         private const val MAX_SUGGESTIONS = 5
@@ -561,6 +616,7 @@ class BrowserViewModel(
             bookmarkRepository: BookmarkRepository,
             tabSessionRepository: TabSessionRepository,
             collectionRepository: CollectionRepository,
+            downloadRepository: DownloadRepository,
             settings: UserSettings,
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -570,6 +626,7 @@ class BrowserViewModel(
                     bookmarkRepository = bookmarkRepository,
                     tabSessionRepository = tabSessionRepository,
                     collectionRepository = collectionRepository,
+                    downloadRepository = downloadRepository,
                     settings = settings,
                 )
             }

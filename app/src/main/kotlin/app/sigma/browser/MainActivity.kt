@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
                 bookmarkRepository = sigmaApp.bookmarkRepository,
                 tabSessionRepository = sigmaApp.tabSessionRepository,
                 collectionRepository = sigmaApp.collectionRepository,
+                downloadRepository = sigmaApp.downloadRepository,
                 settings = sigmaApp.settings,
             ),
         )[BrowserViewModel::class.java]

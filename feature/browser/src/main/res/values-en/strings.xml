@@ -96,4 +96,21 @@
     <string name="browser_protection_note_local">Blocking happens inside the engine on your device: no proxy, nothing sent anywhere.</string>
     <string name="browser_protection_note_layers">This number comes from the built-in tracking protection of the engine. The Sigma list blocks known ad networks as a separate layer and is not counted here.</string>
     <string name="browser_protection_close">Close</string>
+
+    <string name="downloads_title">Downloads</string>
+    <string name="downloads_close">Close</string>
+    <string name="downloads_empty">No downloads yet</string>
+    <string name="downloads_empty_hint">Every file you download from the browser shows up here with its size and progress, and you open it from the same place.</string>
+    <string name="downloads_status_pending">Queued</string>
+    <string name="downloads_status_running">Downloading</string>
+    <string name="downloads_status_paused">Paused</string>
+    <string name="downloads_status_successful">Completed</string>
+    <string name="downloads_status_failed">Failed</string>
+    <string name="downloads_progress">%1$s of %2$s</string>
+    <string name="downloads_size_unknown">%1$s — size unknown</string>
+    <string name="downloads_open">Open</string>
+    <string name="downloads_cancel">Cancel</string>
+    <string name="downloads_remove">Delete</string>
+    <string name="downloads_no_app">No app on your device can open this kind of file</string>
+    <string name="downloads_note">Android downloads the files and stores them in the Downloads folder; Sigma only lists them and sends them nowhere.</string>
 </resources>

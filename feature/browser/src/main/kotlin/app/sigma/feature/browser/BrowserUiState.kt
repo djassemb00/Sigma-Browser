@@ -35,6 +35,8 @@ data class BrowserUiState(
     val engineFailure: Boolean = false,
     /** Reader mode article, when one was extracted and is being displayed. */
     val readerArticle: ReaderArticle? = null,
+    val isDownloadsVisible: Boolean = false,
+    val downloads: List<DownloadEntry> = emptyList(),
     /** The page had no readable article to show. */
     val readerFailed: Boolean = false,
 ) {

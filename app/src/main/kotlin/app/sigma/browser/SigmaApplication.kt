@@ -6,6 +6,8 @@ import android.os.StrictMode
 import app.sigma.data.BookmarkRepository
 import app.sigma.data.CollectionRepository
 import app.sigma.data.HistoryRepository
+import app.sigma.data.AndroidDownloadRepository
+import app.sigma.data.DownloadRepository
 import app.sigma.data.SigmaDatabase
 import app.sigma.data.SqliteBookmarkRepository
 import app.sigma.data.SqliteCollectionRepository
@@ -62,6 +64,8 @@ class SigmaApplication : Application() {
     val tabSessionRepository: TabSessionRepository by lazy { SqliteTabSessionRepository(database) }
 
     val collectionRepository: CollectionRepository by lazy { SqliteCollectionRepository(database) }
+
+    val downloadRepository: DownloadRepository by lazy { AndroidDownloadRepository(this) }
 
     val settings: UserSettings by lazy { UserSettings(this) }
 }

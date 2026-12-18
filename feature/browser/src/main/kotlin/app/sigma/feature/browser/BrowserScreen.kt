@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.sigma.data.DownloadEntry
 import android.app.DownloadManager
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -100,10 +101,21 @@ fun BrowserRoute(
         }
     }
 
-    val openDownloads: () -> Unit = {
-        val intent = Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { context.startActivity(intent) }
+    // Opening a finished file needs an activity context, so it stays here in
+    // the stateful layer while the screen itself stays pure.
+    val openDownloadedFile: (DownloadEntry) -> Unit = { entry ->
+        val uri = runCatching {
+            context.getSystemService(DownloadManager::class.java)?.getUriForDownloadedFile(entry.id)
+        }.getOrNull()
+        val intent = uri?.let {
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(it, entry.mimeType ?: "*/*")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (intent == null || runCatching { context.startActivity(intent) }.isFailure) {
+            Toast.makeText(context, R.string.downloads_no_app, Toast.LENGTH_SHORT).show()
+        }
     }
 
     BackHandler(enabled = state.isMenuVisible) {
@@ -114,6 +126,9 @@ fun BrowserRoute(
     }
     BackHandler(enabled = state.readerArticle != null) {
         viewModel.closeReader()
+    }
+    BackHandler(enabled = state.isDownloadsVisible) {
+        viewModel.closeDownloads()
     }
     BackHandler(
         enabled = !state.isTabsSheetVisible &&
@@ -151,7 +166,11 @@ fun BrowserRoute(
         onSelectSearchEngine = onSelectSearchEngine,
         onShare = shareCurrentUrl,
         onCopyLink = copyCurrentUrl,
-        onOpenDownloads = openDownloads,
+        onOpenDownloads = viewModel::openDownloads,
+        onCloseDownloads = viewModel::closeDownloads,
+        onCancelDownload = viewModel::cancelDownload,
+        onRemoveDownload = viewModel::removeDownload,
+        onOpenDownload = openDownloadedFile,
         onOpenCollections = viewModel::openCollectionsDialog,
         onOpenCollectionsList = onOpenCollectionsList,
         onSaveToCollection = viewModel::saveActivePageToCollection,
@@ -202,6 +221,10 @@ fun BrowserScreen(
     onShare: () -> Unit,
     onCopyLink: () -> Unit,
     onOpenDownloads: () -> Unit,
+    onCloseDownloads: () -> Unit,
+    onCancelDownload: (Long) -> Unit,
+    onRemoveDownload: (Long) -> Unit,
+    onOpenDownload: (DownloadEntry) -> Unit,
     onOpenCollections: () -> Unit,
     onSaveToCollection: (String) -> Unit,
     onCreateCollection: () -> Unit,
@@ -302,7 +325,7 @@ fun BrowserScreen(
         },
         bottomBar = {
             // Reading is full-screen: no navigation chrome competing with text.
-            if (state.readerArticle != null) return@Scaffold
+            if (state.readerArticle != null || state.isDownloadsVisible) return@Scaffold
             BrowserBottomBar(
                 canGoBack = activeTab?.canGoBack == true,
                 canGoForward = activeTab?.canGoForward == true,
@@ -326,7 +349,7 @@ fun BrowserScreen(
             // shows — otherwise it covers the home screen completely.
             // The error screen is Compose content too, so the view is dropped
             // while it is shown.
-            if (state.hasActiveContent && state.loadErrorUrl == null) {
+            if (state.hasActiveContent && state.loadErrorUrl == null && !state.isDownloadsVisible) {
                 viewport(state.activeTabId, Modifier.fillMaxSize())
             }
 
@@ -357,6 +380,17 @@ fun BrowserScreen(
                     url = failedUrl,
                     onRetry = onRetryLoad,
                     onDismiss = onDismissLoadError,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            if (state.isDownloadsVisible) {
+                DownloadsScreen(
+                    entries = state.downloads,
+                    onClose = onCloseDownloads,
+                    onOpen = onOpenDownload,
+                    onCancel = onCancelDownload,
+                    onRemove = onRemoveDownload,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

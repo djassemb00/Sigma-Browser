@@ -90,4 +90,11 @@ interface TabListener {
      * Engines without built-in protection simply never call it.
      */
     fun onBlocked(tabId: String, count: Int) {}
+
+    /**
+     * A download was handed to the system DownloadManager with this id, so the
+     * app can list it in its own downloads screen. The system still owns the
+     * transfer; we only track the id.
+     */
+    fun onDownloadEnqueued(tabId: String, downloadId: Long) {}
 }
