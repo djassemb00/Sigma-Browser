@@ -6,11 +6,10 @@ import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermits
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.Semaphore
 
 /**
  * First-party favicons.
@@ -49,7 +48,15 @@ object FaviconCache {
         val missedAt = misses[host]
         if (missedAt != null && System.currentTimeMillis() - missedAt < missingTtlMs) return null
 
-        val bitmap = withContext(Dispatchers.IO) { gate.withPermits(1) { download(host) } }
+        val bitmap = withContext(Dispatchers.IO) {
+            // Blocking is fine here: this already runs on the IO dispatcher.
+            gate.acquire()
+            try {
+                download(host)
+            } finally {
+                gate.release()
+            }
+        }
         if (bitmap == null) {
             misses[host] = System.currentTimeMillis()
             return null
