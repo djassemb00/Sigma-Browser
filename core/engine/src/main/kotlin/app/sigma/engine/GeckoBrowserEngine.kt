@@ -118,10 +118,17 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
         mainHandler.post { runCatching { result.complete(value) } }
     }
 
-    override fun captureSessionState(tabId: String): String? {
-        val session = tabs[tabId]?.session ?: return null
-        return runCatching { session.sessionState?.toString() }.getOrNull()
-    }
+    /**
+     * GeckoView has no synchronous `getSessionState` (it was removed in v82);
+     * the engine pushes the state through ProgressDelegate, so we keep the last
+     * one per tab. That is also the state the user would want restored: the
+     * most recent, not a snapshot taken at an arbitrary moment.
+     */
+    @Volatile
+    private var sessionStates = mutableMapOf<String, String>()
+
+    override fun captureSessionState(tabId: String): String? =
+        synchronized(sessionStates) { sessionStates[tabId] }
 
     override fun restoreSessionState(tabId: String, state: String?): Boolean {
         if (state.isNullOrBlank()) return false
@@ -193,6 +200,7 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
 
     override fun closeTab(tabId: String) {
         tabs.remove(tabId)?.close()
+        synchronized(sessionStates) { sessionStates.remove(tabId) }
     }
 
     override fun selectTab(tabId: String) {
@@ -407,6 +415,17 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
                     securityInfo: GeckoSession.ProgressDelegate.SecurityInformation,
                 ) {
                     listener.onSecurityChanged(id, securityInfo.isSecure)
+                }
+
+                override fun onSessionStateChange(
+                    session: GeckoSession,
+                    sessionState: GeckoSession.SessionState,
+                ) {
+                    // Private tabs keep their state in memory only: the map dies
+                    // with the process and nothing is written for them anyway.
+                    synchronized(sessionStates) {
+                        sessionStates[id] = sessionState.toString()
+                    }
                 }
             }
 
