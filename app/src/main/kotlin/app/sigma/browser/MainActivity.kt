@@ -6,7 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.sigma.data.ThemeMode
@@ -55,6 +57,15 @@ class MainActivity : ComponentActivity() {
                     collectionRepository = sigmaApp.collectionRepository,
                     settings = sigmaApp.settings,
                 )
+            }
+
+            // Cold start ends when the home screen is actually on screen, not
+            // when the activity is created. Play Vitals and `adb shell am
+            // start -W` both read this marker, so it must mean "drawn".
+            LaunchedEffect(Unit) {
+                withFrameNanos { }
+                withFrameNanos { }
+                reportFullyDrawn()
             }
         }
 

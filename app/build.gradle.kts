@@ -35,8 +35,12 @@ android {
         applicationId = "app.sigma.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.16.0"
+        versionCode = 17
+        versionName = "0.17.0"
+
+        // The app ships Arabic and English only. Without this, every AndroidX
+        // and Material string in other languages is packaged and never shown.
+        resourceConfigurations += listOf("ar", "en")
     }
 
     // Two engines, one codebase. "gecko" bundles GeckoView (privacy, ad blocker,
@@ -88,6 +92,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // The dependency blob Play uses for auditing is not needed in a sideload build.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     buildFeatures {
         compose = true
         // The settings screen shows the real version from BuildConfig.
@@ -107,6 +117,11 @@ android {
     packaging {
         resources.excludes += setOf(
             "/META-INF/{AL2.0,LGPL2.1}",
+            // Build metadata nothing reads at runtime.
+            "META-INF/*.version",
+            "META-INF/*.kotlin_module",
+            "kotlin/**",
+            "DebugProbesKt.bin",
         )
         // GeckoView stores ~130 MB of native code (libxul.so). The Android
         // default keeps .so files uncompressed, which made the download 180 MB.

@@ -98,6 +98,12 @@ jobs:
           def mb(value: int) -> str:
               return f"{value / 1e6:.1f} MB"
 
+          # Size budgets: the lite APK is the "downloads in a second" build and
+          # the Gecko APK is dominated by libxul.so (~63 MiB, not ours to shrink).
+          # Crossing these means a dependency or resource crept back in.
+          MIB = 1024 * 1024
+          BUDGETS = {"lite": 3 * MIB, "gecko": 100 * MIB}
+
           for apk in sorted(glob.glob("app/build/outputs/apk/*/release/*.apk")):
               name = os.path.basename(apk)
               with zipfile.ZipFile(apk) as z:
@@ -117,6 +123,13 @@ jobs:
               )
               if not has_dex:
                   print(f"::error title={name}::APK contains no classes.dex")
+              flavor = "lite" if name.startswith("app-lite") else "gecko"
+              budget = BUDGETS[flavor]
+              if os.path.getsize(apk) > budget:
+                  print(
+                      f"::error title={name}::size budget exceeded — "
+                      f"{mb(os.path.getsize(apk))} > {mb(budget)}"
+                  )
           PY
 
       # Informational until a lint baseline is generated on a real toolchain.

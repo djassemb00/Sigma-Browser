@@ -1,6 +1,8 @@
 package app.sigma.browser
 
 import android.app.Application
+import android.os.Build
+import android.os.StrictMode
 import app.sigma.data.BookmarkRepository
 import app.sigma.data.CollectionRepository
 import app.sigma.data.HistoryRepository
@@ -20,6 +22,31 @@ import app.sigma.engine.BrowserEngine
  * Manual DI keeps the build free of annotation processors; see docs/BUILD.md.
  */
 class SigmaApplication : Application() {
+
+    override fun onCreate() {
+        super.onCreate()
+        if (BuildConfig.DEBUG) {
+            // Loud in debug, absent in release: any disk or network call that
+            // sneaks onto the main thread shows up in logcat during development
+            // instead of becoming a frozen frame in production.
+            StrictMode.setThreadPolicy(
+                StrictMode.ThreadPolicy.Builder()
+                    .detectDiskReads()
+                    .detectDiskWrites()
+                    .detectNetwork()
+                    .penaltyLog()
+                    .build(),
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                StrictMode.setVmPolicy(
+                    StrictMode.VmPolicy.Builder()
+                        .detectUnsafeIntentLaunch()
+                        .penaltyLog()
+                        .build(),
+                )
+            }
+        }
+    }
 
     /** GeckoView in the "gecko" flavor, the system WebView in "lite". */
     val engine: BrowserEngine by lazy { createBrowserEngine(this).also { it.preWarm() } }

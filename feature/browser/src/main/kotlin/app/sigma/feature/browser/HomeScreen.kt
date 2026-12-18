@@ -50,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -110,23 +111,10 @@ fun HomeScreen(
     onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var query by remember { mutableStateOf("") }
-    var engineMenuOpen by remember { mutableStateOf(false) }
-
-    val keyboard = LocalSoftwareKeyboardController.current
-    val focusManager = LocalFocusManager.current
+    // No state is hoisted here on purpose: typing is confined to SearchCard, so
+    // the shortcut grid and the recent list never recompose per keystroke.
     val palette = SigmaThemeColors
     val colors = MaterialTheme.colorScheme
-
-    val submit: (String) -> Unit = { value ->
-        val trimmed = value.trim()
-        if (trimmed.isNotEmpty()) {
-            onNavigate(trimmed)
-            query = ""
-            keyboard?.hide()
-            focusManager.clearFocus()
-        }
-    }
 
     val heroBrush = Brush.verticalGradient(
         colors = listOf(palette.heroTop, colors.background),
@@ -183,15 +171,10 @@ fun HomeScreen(
 
                 Reveal(120) {
                     SearchCard(
-                        query = query,
-                        onQueryChange = { query = it },
                         engine = selectedEngine,
                         engines = engines,
-                        engineMenuOpen = engineMenuOpen,
-                        onEngineMenuOpenChange = { engineMenuOpen = it },
                         onSelectEngine = onSelectEngine,
-                        onSubmit = { submit(query) },
-                        onClear = { query = "" },
+                        onNavigate = onNavigate,
                     )
                 }
 
@@ -304,19 +287,31 @@ private fun BrandRow() {
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun SearchCard(
-    query: String,
-    onQueryChange: (String) -> Unit,
     engine: SearchEngine,
     engines: List<SearchEngine>,
-    engineMenuOpen: Boolean,
-    onEngineMenuOpenChange: (Boolean) -> Unit,
     onSelectEngine: (SearchEngine) -> Unit,
-    onSubmit: () -> Unit,
-    onClear: () -> Unit,
+    onNavigate: (String) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val palette = SigmaThemeColors
     var focused by remember { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var engineMenuOpen by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
+    // Trimmed, cleared and unfocused in one place, so the field never submits
+    // the same text twice.
+    val onSubmit: () -> Unit = {
+        val trimmed = query.trim()
+        if (trimmed.isNotEmpty()) {
+            onNavigate(trimmed)
+            query = ""
+            keyboard?.hide()
+            focusManager.clearFocus()
+        }
+    }
+    val onClear: () -> Unit = { query = "" }
 
     val elevation by animateDpAsState(
         targetValue = if (focused) 16.dp else 8.dp,
@@ -355,7 +350,7 @@ private fun SearchCard(
                     }
                     BasicTextField(
                         value = query,
-                        onValueChange = onQueryChange,
+                        onValueChange = { query = it },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 12.dp)
@@ -403,7 +398,7 @@ private fun SearchCard(
             ) {
                 Box {
                     Surface(
-                        onClick = { onEngineMenuOpenChange(true) },
+                        onClick = { engineMenuOpen = true },
                         shape = CircleShape,
                         color = colors.secondaryContainer,
                     ) {
@@ -427,14 +422,14 @@ private fun SearchCard(
                     }
                     DropdownMenu(
                         expanded = engineMenuOpen,
-                        onDismissRequest = { onEngineMenuOpenChange(false) },
+                        onDismissRequest = { engineMenuOpen = false },
                     ) {
                         engines.forEach { candidate ->
                             DropdownMenuItem(
                                 text = { Text(candidate.displayName) },
                                 onClick = {
                                     onSelectEngine(candidate)
-                                    onEngineMenuOpenChange(false)
+                                    engineMenuOpen = false
                                 },
                                 trailingIcon = {
                                     if (candidate == engine) {

@@ -6,6 +6,8 @@ import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermits
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
@@ -27,6 +29,13 @@ object FaviconCache {
     private val misses = mutableMapOf<String, Long>()
     private val missingTtlMs = 10 * 60 * 1000L
 
+    /**
+     * At most four icons in flight. The home screen plus the tab sheet can ask
+     * for dozens of icons at once; opening a socket for each of them competes
+     * with the page the user is actually waiting for.
+     */
+    private val gate = Semaphore(4)
+
     private const val TARGET_PX = 96
     private const val CONNECT_TIMEOUT_MS = 4000
     private const val READ_TIMEOUT_MS = 4000
@@ -40,7 +49,7 @@ object FaviconCache {
         val missedAt = misses[host]
         if (missedAt != null && System.currentTimeMillis() - missedAt < missingTtlMs) return null
 
-        val bitmap = withContext(Dispatchers.IO) { download(host) }
+        val bitmap = withContext(Dispatchers.IO) { gate.withPermits(1) { download(host) } }
         if (bitmap == null) {
             misses[host] = System.currentTimeMillis()
             return null
