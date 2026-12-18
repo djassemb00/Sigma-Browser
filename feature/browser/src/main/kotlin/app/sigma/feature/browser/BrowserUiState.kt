@@ -1,6 +1,7 @@
 package app.sigma.feature.browser
 
 import app.sigma.data.Collection
+import app.sigma.data.DownloadEntry
 import app.sigma.data.HistoryEntry
 import app.sigma.engine.PermissionRequest
 import app.sigma.engine.UrlParser
