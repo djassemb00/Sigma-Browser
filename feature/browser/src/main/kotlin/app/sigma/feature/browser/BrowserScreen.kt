@@ -92,6 +92,37 @@ fun BrowserRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    // Device credential, not a PIN we invent: the same screen the phone uses to
+    // unlock itself, so Sigma never stores or sees the secret.
+    val lockTitle = stringResource(R.string.private_lock_system_title)
+    val lockDescription = stringResource(R.string.private_lock_system_description)
+    val credentialLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) viewModel.unlockPrivateTabs()
+    }
+    val requestUnlock: () -> Unit = {
+        val keyguard = context.getSystemService(KeyguardManager::class.java)
+        val intent = keyguard?.createConfirmDeviceCredentialIntent(lockTitle, lockDescription)
+        if (intent != null) {
+            runCatching { credentialLauncher.launch(intent) }
+        }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                // Coming back always re-checks: an unlock is for one stay only.
+                Lifecycle.Event.ON_RESUME -> viewModel.onAppResumed()
+                Lifecycle.Event.ON_PAUSE -> viewModel.onAppBackgrounded()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     val shareCurrentUrl: () -> Unit = {
         val url = state.activeTab?.url
         if (!url.isNullOrBlank()) {
@@ -262,36 +293,6 @@ fun BrowserScreen(
     // Pure view state: which sheet is open is not worth a ViewModel round trip.
     var protectionSheetVisible by remember { mutableStateOf(false) }
 
-    // Device credential, not a PIN we invent: the same screen the phone uses to
-    // unlock itself, so Sigma never stores or sees the secret.
-    val lockTitle = stringResource(R.string.private_lock_system_title)
-    val lockDescription = stringResource(R.string.private_lock_system_description)
-    val credentialLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) viewModel.unlockPrivateTabs()
-    }
-    val requestUnlock: () -> Unit = {
-        val keyguard = context.getSystemService(KeyguardManager::class.java)
-        val intent = keyguard?.createConfirmDeviceCredentialIntent(lockTitle, lockDescription)
-        if (intent != null) {
-            runCatching { credentialLauncher.launch(intent) }
-        }
-    }
-
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                // Coming back always re-checks: an unlock is for one stay only.
-                Lifecycle.Event.ON_RESUME -> viewModel.onAppResumed()
-                Lifecycle.Event.ON_PAUSE -> viewModel.onAppBackgrounded()
-                else -> Unit
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
     val undoLabel = stringResource(R.string.browser_undo)
 
     LaunchedEffect(state.closedTab) {

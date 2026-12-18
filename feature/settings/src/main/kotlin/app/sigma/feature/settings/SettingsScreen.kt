@@ -81,15 +81,15 @@ fun SettingsRoute(
     val dataSaver by settings.dataSaver.collectAsStateWithLifecycle()
     val adBlocking by settings.adBlocking.collectAsStateWithLifecycle()
     val privateLock by settings.privateTabLock.collectAsStateWithLifecycle()
-    val deviceSecure = remember(context) {
-        context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
-    }
     var confirm by remember { mutableStateOf<ConfirmAction?>(null) }
     var feedbackMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val historyCleared = stringResource(R.string.settings_history_cleared)
     val bookmarksCleared = stringResource(R.string.settings_bookmarks_cleared)
     val context = LocalContext.current
+    val deviceSecure = remember(context) {
+        context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/html"),
