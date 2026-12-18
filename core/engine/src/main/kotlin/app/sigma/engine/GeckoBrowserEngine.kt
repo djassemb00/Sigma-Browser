@@ -56,6 +56,17 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
         mainHandler.post { runCatching { result.complete(value) } }
     }
 
+    override fun evaluateJs(tabId: String, script: String, onResult: (String?) -> Unit) {
+        val tab = tabs[tabId]
+        if (tab == null) {
+            onResult(null)
+            return
+        }
+        runCatching {
+            tab.session.evaluateJS(script).accept { value -> onResult(value?.toString()) }
+        }.onFailure { onResult(null) }
+    }
+
     override fun preWarm() {
         if (!released) runtime
     }

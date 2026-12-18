@@ -76,6 +76,25 @@ class BrowserUiStateRegressionTest {
         assertFalse(state.hasActiveContent)
     }
 
+    /**
+     * Reader mode is Compose content, and the embedded web view draws above
+     * Compose — so opening the reader must unmount the page, or the article
+     * would be hidden behind it.
+     */
+    @Test
+    fun `reader mode unmounts the web view`() {
+        val article = ReaderArticle(title = "عنوان", paragraphs = listOf("أ", "ب"))
+        val state = BrowserUiState(
+            tabs = listOf(BrowserTabUi(id = "1", url = "https://news.example/a")),
+            activeTabId = "1",
+            isHomeVisible = false,
+            readerArticle = article,
+        )
+
+        assertFalse(state.hasActiveContent)
+        assertEquals(article, state.readerArticle)
+    }
+
     @Test
     fun `progress stays within the bar range`() {
         assertEquals(0, BrowserTabUi(id = "1").progress)

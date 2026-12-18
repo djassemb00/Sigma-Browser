@@ -58,6 +58,7 @@ fun BrowserMenu(
     onOpenCollections: () -> Unit,
     canSaveToCollection: Boolean,
     onCopyLink: () -> Unit,
+    onOpenReader: () -> Unit,
     onShare: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenBookmarks: () -> Unit,
@@ -116,6 +117,12 @@ fun BrowserMenu(
                 icon = Icons.Default.List,
                 label = stringResource(R.string.browser_copy_link),
                 onClick = onCopyLink,
+            )
+            MenuRow(
+                icon = Icons.Default.List,
+                label = stringResource(R.string.browser_reader),
+                subtitle = stringResource(R.string.browser_reader_hint),
+                onClick = onOpenReader,
             )
             MenuRow(
                 icon = Icons.Default.Share,

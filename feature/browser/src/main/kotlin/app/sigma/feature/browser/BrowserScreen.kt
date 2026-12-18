@@ -110,6 +110,9 @@ fun BrowserRoute(
     BackHandler(enabled = state.isTabsSheetVisible) {
         viewModel.dismissTabsSheet()
     }
+    BackHandler(enabled = state.readerArticle != null) {
+        viewModel.closeReader()
+    }
     BackHandler(
         enabled = !state.isTabsSheetVisible &&
             !state.isMenuVisible &&
@@ -162,6 +165,9 @@ fun BrowserRoute(
         onPermissionDecision = viewModel::resolvePermission,
         onDismissCrashReport = viewModel::dismissCrashReport,
         onDismissEngineFailure = viewModel::dismissEngineFailure,
+        onOpenReader = viewModel::openReader,
+        onCloseReader = viewModel::closeReader,
+        onDismissReaderFailure = viewModel::dismissReaderFailure,
     )
 }
 
@@ -208,6 +214,9 @@ fun BrowserScreen(
     onPermissionDecision: (Boolean) -> Unit,
     onDismissCrashReport: () -> Unit,
     onDismissEngineFailure: () -> Unit,
+    onOpenReader: () -> Unit,
+    onCloseReader: () -> Unit,
+    onDismissReaderFailure: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val activeTab = state.activeTab
@@ -244,6 +253,16 @@ fun BrowserScreen(
         onDismissSavedNotice()
     }
 
+    val readerFailedMessage = stringResource(R.string.browser_reader_failed)
+    LaunchedEffect(state.readerFailed) {
+        if (!state.readerFailed) return@LaunchedEffect
+        snackbarHostState.showSnackbar(
+            message = readerFailedMessage,
+            duration = SnackbarDuration.Short,
+        )
+        onDismissReaderFailure()
+    }
+
     val engineFailureMessage = stringResource(R.string.browser_engine_start_failed)
     LaunchedEffect(state.engineFailure) {
         if (!state.engineFailure) return@LaunchedEffect
@@ -278,6 +297,8 @@ fun BrowserScreen(
             )
         },
         bottomBar = {
+            // Reading is full-screen: no navigation chrome competing with text.
+            if (state.readerArticle != null) return@Scaffold
             BrowserBottomBar(
                 canGoBack = activeTab?.canGoBack == true,
                 canGoForward = activeTab?.canGoForward == true,
@@ -303,6 +324,15 @@ fun BrowserScreen(
             // while it is shown.
             if (state.hasActiveContent && state.loadErrorUrl == null) {
                 viewport(state.activeTabId, Modifier.fillMaxSize())
+            }
+
+            state.readerArticle?.let { article ->
+                ReaderScreen(
+                    article = article,
+                    host = state.activeTab?.host.orEmpty(),
+                    onClose = onCloseReader,
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
 
             if (state.isHomeVisible) {
@@ -380,6 +410,10 @@ fun BrowserScreen(
             onOpenCollections = {
                 onDismissMenu()
                 onOpenCollections()
+            },
+            onOpenReader = {
+                onDismissMenu()
+                onOpenReader()
             },
             canSaveToCollection = activeTab?.isPrivate != true,
             onShare = {

@@ -49,6 +49,14 @@ interface BrowserEngine {
     /** Grants or denies a previously emitted [PermissionRequest]. */
     fun resolvePermission(requestId: Long, allow: Boolean)
 
+    /**
+     * Runs a read-only script in the page and returns its result as text.
+     *
+     * Used by reader mode. Callback runs on the main thread and receives null
+     * when the tab is gone or the script throws.
+     */
+    fun evaluateJs(tabId: String, script: String, onResult: (String?) -> Unit)
+
     /** Warms up the engine so the first tab opens faster. Safe to call early. */
     fun preWarm()
 

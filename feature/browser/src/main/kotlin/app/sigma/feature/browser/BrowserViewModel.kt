@@ -132,6 +132,33 @@ class BrowserViewModel(
         _state.update { it.copy(engineFailure = false) }
     }
 
+    /**
+     * Reader mode. The page is asked for its text; a page that has no article
+     * (a search result, a home page, a checkout) says so instead of pretending.
+     */
+    fun openReader() {
+        val tabId = _state.value.activeTabId ?: return
+        if (_state.value.readerArticle != null) return
+        engine.evaluateJs(tabId, ReaderExtractor.SCRIPT) { raw ->
+            val article = runCatching { ReaderExtractor.parse(raw) }.getOrNull()
+            _state.update { state ->
+                state.copy(
+                    readerArticle = article,
+                    readerFailed = article == null,
+                    isMenuVisible = false,
+                )
+            }
+        }
+    }
+
+    fun closeReader() {
+        _state.update { it.copy(readerArticle = null) }
+    }
+
+    fun dismissReaderFailure() {
+        _state.update { it.copy(readerFailed = false) }
+    }
+
     fun loadRecentHistory() {
         viewModelScope.launch {
             val recent = runCatching { historyRepository.recent(RECENT_LIMIT) }

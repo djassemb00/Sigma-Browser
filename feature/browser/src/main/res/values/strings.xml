@@ -78,4 +78,13 @@
     <string name="browser_crash_dismiss">تجاهل</string>
     <string name="browser_crash_copied">نُسخ التقرير — أنت من يقرّر مشاركته</string>
     <string name="browser_engine_start_failed">تعذّر بدء محرك التصفح. أعد المحاولة، وإن تكرّر فأغلق التطبيق وافتحه.</string>
+
+    <string name="browser_reader">وضع القارئ</string>
+    <string name="browser_reader_close">إغلاق وضع القارئ</string>
+    <string name="browser_reader_smaller">تصغير الخط</string>
+    <string name="browser_reader_larger">تكبير الخط</string>
+    <string name="browser_reader_failed">لا يوجد مقال قابل للقراءة في هذه الصفحة</string>
+    <string name="browser_reader_meta">%1$s · %2$d كلمة</string>
+
+    <string name="browser_reader_hint">اعرض المقال وحده، بلا قوائم ولا إعلانات</string>
 </resources>

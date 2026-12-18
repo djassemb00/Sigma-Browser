@@ -33,6 +33,10 @@ data class BrowserUiState(
     val crashReport: String? = null,
     /** The engine refused to create a tab or start a load. */
     val engineFailure: Boolean = false,
+    /** Reader mode article, when one was extracted and is being displayed. */
+    val readerArticle: ReaderArticle? = null,
+    /** The page had no readable article to show. */
+    val readerFailed: Boolean = false,
 ) {
     val activeTab: BrowserTabUi?
         get() = tabs.firstOrNull { it.id == activeTabId }
@@ -43,7 +47,9 @@ data class BrowserUiState(
      * mounted when this is true — otherwise it would cover the home screen.
      */
     val hasActiveContent: Boolean
-        get() = !isHomeVisible && !UrlParser.isBlankPage(activeTab?.url)
+        get() = !isHomeVisible &&
+            readerArticle == null &&
+            !UrlParser.isBlankPage(activeTab?.url)
 }
 
 /** Last closed tab, kept only long enough to offer undo. */

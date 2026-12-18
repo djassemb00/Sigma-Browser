@@ -78,4 +78,13 @@
     <string name="browser_crash_dismiss">Dismiss</string>
     <string name="browser_crash_copied">Report copied — sharing is up to you</string>
     <string name="browser_engine_start_failed">The browsing engine could not start. Try again, or restart the app if it repeats.</string>
+
+    <string name="browser_reader">Reader mode</string>
+    <string name="browser_reader_close">Close reader mode</string>
+    <string name="browser_reader_smaller">Smaller text</string>
+    <string name="browser_reader_larger">Larger text</string>
+    <string name="browser_reader_failed">No readable article on this page</string>
+    <string name="browser_reader_meta">%1$s · %2$d words</string>
+
+    <string name="browser_reader_hint">Show the article alone, without menus or ads</string>
 </resources>

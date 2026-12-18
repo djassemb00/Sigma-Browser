@@ -16,6 +16,7 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
+import org.json.JSONTokener
 import android.webkit.WebViewClient
 import app.sigma.engine.BrowserEngine
 import app.sigma.engine.PermissionRequest
@@ -70,6 +71,32 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
         val origin: String,
         val callback: GeolocationPermissions.Callback,
     )
+
+    override fun evaluateJs(tabId: String, script: String, onResult: (String?) -> Unit) {
+        val view = tabs[tabId]?.view
+        if (view == null) {
+            onResult(null)
+            return
+        }
+        runCatching {
+            view.evaluateJavascript(script) { raw -> onResult(decodeJsResult(raw)) }
+        }.onFailure { onResult(null) }
+    }
+
+    /**
+     * WebView hands back a JSON representation ("\"text\"" for a string), while
+     * GeckoView hands back the value itself. Reader mode expects the plain text,
+     * so the difference is normalised here, in the engine.
+     */
+    private fun decodeJsResult(raw: String?): String? {
+        if (raw == null || raw == "null") return null
+        return runCatching {
+            when (val decoded = JSONTokener(raw).nextValue()) {
+                is String -> decoded
+                else -> decoded?.toString()
+            }
+        }.getOrElse { raw }
+    }
 
     override fun preWarm() {
         if (released) return
