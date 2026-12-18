@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -37,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.sigma.designsystem.AdaptiveLayout
 import app.sigma.designsystem.theme.SigmaThemeColors
 
 /**
@@ -120,6 +122,10 @@ fun ReaderScreen(
 
             Column(
                 modifier = Modifier
+                    // A 1024 dp line of text is unreadable: cap the column and
+                    // centre it, so a tablet reads like a book, not like a banner.
+                    .widthIn(max = AdaptiveLayout.READING_MAX_WIDTH_DP.dp)
+                    .align(Alignment.CenterHorizontally)
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 22.dp, vertical = 18.dp),

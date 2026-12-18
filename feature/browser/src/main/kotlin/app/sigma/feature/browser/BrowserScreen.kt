@@ -3,10 +3,12 @@ package app.sigma.feature.browser
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,6 +53,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.sigma.data.DownloadEntry
+import app.sigma.designsystem.AdaptiveLayout
 import android.app.DownloadManager
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -300,8 +303,13 @@ fun BrowserScreen(
         onDismissEngineFailure()
     }
 
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    // Two layouts only: bottom bar for phones, side rail once the window can
+    // hold a rail beside a page without squeezing it.
+    val isWide = AdaptiveLayout.isWide(maxWidth.value.toInt())
+
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -328,6 +336,7 @@ fun BrowserScreen(
         bottomBar = {
             // Reading is full-screen: no navigation chrome competing with text.
             if (state.readerArticle != null || state.isDownloadsVisible) return@Scaffold
+            if (isWide) return@Scaffold
             BrowserBottomBar(
                 canGoBack = activeTab?.canGoBack == true,
                 canGoForward = activeTab?.canGoForward == true,
@@ -341,10 +350,15 @@ fun BrowserScreen(
             )
         },
     ) { innerPadding ->
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
+        ) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
         ) {
             // GeckoView is an embedded Android view: it always draws above
             // Compose content, so it must not exist while the home screen
@@ -397,6 +411,21 @@ fun BrowserScreen(
                 )
             }
         }
+        if (isWide && state.readerArticle == null && !state.isDownloadsVisible) {
+            BrowserRail(
+                canGoBack = activeTab?.canGoBack == true,
+                canGoForward = activeTab?.canGoForward == true,
+                tabCount = state.tabs.size,
+                isOnHome = state.isHomeVisible,
+                onBack = onBack,
+                onForward = onForward,
+                onHome = onHome,
+                onOpenTabs = onOpenTabs,
+                onOpenMenu = onOpenMenu,
+            )
+        }
+        }
+    }
     }
 
     if (state.isTabsSheetVisible) {
@@ -610,6 +639,98 @@ private fun BrowserBottomBar(
                     onClick = onOpenMenu,
                 )
             }
+        }
+    }
+}
+
+/**
+ * Tablet / foldable navigation: the same five actions as the bottom bar, moved
+ * to the side where a wide window has room and the thumb does not.
+ */
+@Composable
+private fun BrowserRail(
+    canGoBack: Boolean,
+    canGoForward: Boolean,
+    tabCount: Int,
+    isOnHome: Boolean,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
+    onHome: () -> Unit,
+    onOpenTabs: () -> Unit,
+    onOpenMenu: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val palette = SigmaThemeColors
+    val tabsLabel = stringResource(R.string.browser_tabs_count, tabCount)
+
+    Surface(
+        color = palette.barSurface,
+        modifier = Modifier
+            .width(AdaptiveLayout.RAIL_WIDTH_DP.dp)
+            .fillMaxHeight(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .navigationBarsPadding()
+                .padding(vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            BarAction(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.browser_back),
+                enabled = canGoBack,
+                onClick = onBack,
+            )
+            BarAction(
+                icon = Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = stringResource(R.string.browser_forward),
+                enabled = canGoForward,
+                onClick = onForward,
+            )
+            BarAction(
+                icon = Icons.Default.Home,
+                contentDescription = stringResource(R.string.browser_home),
+                enabled = !isOnHome,
+                onClick = onHome,
+            )
+
+            Spacer(Modifier.weight(1f))
+
+            Surface(
+                onClick = onOpenTabs,
+                modifier = Modifier.semantics { contentDescription = tabsLabel },
+                shape = RoundedCornerShape(12.dp),
+                color = if (tabCount > 1) colors.primaryContainer else palette.chipSurface,
+                border = BorderStroke(
+                    1.dp,
+                    if (tabCount > 1) colors.primary.copy(alpha = 0.35f) else palette.cardBorder,
+                ),
+            ) {
+                Box(
+                    modifier = Modifier.size(44.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = tabCount.toString(),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = if (tabCount > 1) {
+                            colors.onPrimaryContainer
+                        } else {
+                            colors.onSurfaceVariant
+                        },
+                        modifier = Modifier.clearAndSetSemantics {},
+                    )
+                }
+            }
+
+            BarAction(
+                icon = Icons.Default.MoreVert,
+                contentDescription = stringResource(R.string.browser_menu),
+                enabled = true,
+                onClick = onOpenMenu,
+            )
         }
     }
 }

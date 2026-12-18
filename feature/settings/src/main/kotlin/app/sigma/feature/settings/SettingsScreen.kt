@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -53,6 +54,7 @@ import app.sigma.data.HistoryRepository
 import app.sigma.data.SearchEngine
 import app.sigma.data.ThemeMode
 import app.sigma.data.UserSettings
+import app.sigma.designsystem.AdaptiveLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -127,8 +129,12 @@ fun SettingsRoute(
     }
 
     Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0)) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier
+                // Centred, capped column: settings rows across a 1280 dp window
+                // are unreadable and pointless to stretch.
+                .widthIn(max = AdaptiveLayout.CONTENT_MAX_WIDTH_DP.dp)
                 .fillMaxSize()
                 .padding(innerPadding)
                 .windowInsetsPadding(WindowInsets.statusBars)
@@ -320,6 +326,7 @@ fun SettingsRoute(
                 }
             },
         )
+        }
     }
 }
 

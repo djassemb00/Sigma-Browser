@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
@@ -81,6 +82,7 @@ import android.content.ClipboardManager
 import android.widget.Toast
 import app.sigma.data.HistoryEntry
 import app.sigma.data.SearchEngine
+import app.sigma.designsystem.AdaptiveLayout
 import app.sigma.designsystem.theme.SigmaThemeColors
 import app.sigma.designsystem.theme.rememberReduceMotion
 import app.sigma.designsystem.theme.SiteAvatar
@@ -149,6 +151,10 @@ fun HomeScreen(
 
             Column(
                 modifier = Modifier
+                    // Centred column on tablets: a search card stretched across
+                    // 1280 dp looks like a mistake, not a design.
+                    .widthIn(max = AdaptiveLayout.CONTENT_MAX_WIDTH_DP.dp)
+                    .align(Alignment.TopCenter)
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .windowInsetsPadding(WindowInsets.statusBars)
