@@ -100,4 +100,20 @@ class BrowserUiStateRegressionTest {
         assertEquals(0, BrowserTabUi(id = "1").progress)
         assertEquals(100, BrowserTabUi(id = "2", progress = 100).progress)
     }
+
+    @Test
+    fun `blocked count is per tab and starts at zero`() {
+        assertEquals(0, BrowserTabUi(id = "1").blockedCount)
+
+        val state = BrowserUiState(
+            tabs = listOf(
+                BrowserTabUi(id = "1", blockedCount = 3),
+                BrowserTabUi(id = "2"),
+            ),
+            activeTabId = "1",
+        )
+
+        assertEquals(3, state.activeTab!!.blockedCount)
+        assertEquals(0, state.tabs.last().blockedCount)
+    }
 }

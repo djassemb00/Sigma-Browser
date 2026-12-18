@@ -84,4 +84,10 @@ interface TabListener {
 
     /** The page finished loading with an error (offline, DNS, TLS, timeout). */
     fun onLoadFailed(tabId: String)
+
+    /**
+     * [count] resources were blocked by the engine's tracking protection.
+     * Engines without built-in protection simply never call it.
+     */
+    fun onBlocked(tabId: String, count: Int) {}
 }

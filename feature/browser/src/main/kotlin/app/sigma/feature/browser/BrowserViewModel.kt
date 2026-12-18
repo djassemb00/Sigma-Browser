@@ -101,6 +101,10 @@ class BrowserViewModel(
             _state.update { it.copy(loadErrorUrl = tab.url) }
         }
 
+        override fun onBlocked(tabId: String, count: Int) {
+            updateTab(tabId) { it.copy(blockedCount = it.blockedCount + count) }
+        }
+
         override fun onPermissionRequested(request: PermissionRequest) {
             val current = _state.value.permissionRequest
             if (current == null) {

@@ -69,6 +69,8 @@ data class BrowserTabUi(
     val canGoForward: Boolean = false,
     val isSecure: Boolean = false,
     val isDesktopMode: Boolean = false,
+    /** Resources the engine blocked on this tab since it was opened. */
+    val blockedCount: Int = 0,
 ) {
     val displayTitle: String
         get() = title.ifBlank { url.ifBlank { "" } }

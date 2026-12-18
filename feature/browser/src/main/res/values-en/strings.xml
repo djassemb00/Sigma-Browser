@@ -87,4 +87,13 @@
     <string name="browser_reader_meta">%1$s · %2$d words</string>
 
     <string name="browser_reader_hint">Show the article alone, without menus or ads</string>
+
+    <string name="browser_protection">Protection report</string>
+    <string name="browser_protection_row_hint">%1$d blocked on this page</string>
+    <string name="browser_protection_title">Protection report</string>
+    <string name="browser_protection_count">items blocked by tracking protection on this page</string>
+    <string name="browser_protection_zero">Nothing has been blocked on this page yet</string>
+    <string name="browser_protection_note_local">Blocking happens inside the engine on your device: no proxy, nothing sent anywhere.</string>
+    <string name="browser_protection_note_layers">This number comes from the engine's built-in tracking protection. Sigma's own list blocks known ad networks as a separate layer and is not counted here.</string>
+    <string name="browser_protection_close">Close</string>
 </resources>

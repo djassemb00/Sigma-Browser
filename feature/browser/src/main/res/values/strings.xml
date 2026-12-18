@@ -87,4 +87,13 @@
     <string name="browser_reader_meta">%1$s · %2$d كلمة</string>
 
     <string name="browser_reader_hint">اعرض المقال وحده، بلا قوائم ولا إعلانات</string>
+
+    <string name="browser_protection">تقرير الحماية</string>
+    <string name="browser_protection_row_hint">%1$d عنصرًا محجوبًا في هذه الصفحة</string>
+    <string name="browser_protection_title">تقرير الحماية</string>
+    <string name="browser_protection_count">عنصرًا حجبها محرك التتبّع في هذه الصفحة</string>
+    <string name="browser_protection_zero">لم يُحجب شيء في هذه الصفحة بعد</string>
+    <string name="browser_protection_note_local">الحجب يحدث داخل المحرك على جهازك: لا خادم وسيط، ولا شيء يُرسل إلى أي جهة.</string>
+    <string name="browser_protection_note_layers">هذا الرقم من حماية التتبّع المدمجة في المحرك. قائمة سيغما تحجب شبكات الإعلانات المعروفة كطبقة منفصلة، ولا تُحتسب هنا.</string>
+    <string name="browser_protection_close">إغلاق</string>
 </resources>

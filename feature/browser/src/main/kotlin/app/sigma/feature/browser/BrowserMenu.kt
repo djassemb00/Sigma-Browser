@@ -55,6 +55,8 @@ fun BrowserMenu(
     isDesktopMode: Boolean,
     onToggleDesktopMode: () -> Unit,
     onOpenDownloads: () -> Unit,
+    onOpenProtection: () -> Unit,
+    blockedCount: Int,
     onOpenCollections: () -> Unit,
     canSaveToCollection: Boolean,
     onCopyLink: () -> Unit,
@@ -105,6 +107,12 @@ fun BrowserMenu(
                 icon = Icons.Default.List,
                 label = stringResource(R.string.browser_downloads),
                 onClick = onOpenDownloads,
+            )
+            MenuRow(
+                icon = Icons.Default.Lock,
+                label = stringResource(R.string.browser_protection),
+                subtitle = stringResource(R.string.browser_protection_row_hint, blockedCount),
+                onClick = onOpenProtection,
             )
             if (canSaveToCollection) {
                 MenuRow(

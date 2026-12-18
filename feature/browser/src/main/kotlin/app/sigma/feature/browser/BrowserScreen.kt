@@ -38,7 +38,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -221,6 +223,8 @@ fun BrowserScreen(
 ) {
     val activeTab = state.activeTab
     val snackbarHostState = remember { SnackbarHostState() }
+    // Pure view state: which sheet is open is not worth a ViewModel round trip.
+    var protectionSheetVisible by remember { mutableStateOf(false) }
     val undoLabel = stringResource(R.string.browser_undo)
 
     LaunchedEffect(state.closedTab) {
@@ -386,6 +390,14 @@ fun BrowserScreen(
         )
     }
 
+    if (protectionSheetVisible) {
+        ProtectionSheet(
+            blockedCount = activeTab?.blockedCount ?: 0,
+            host = activeTab?.host.orEmpty(),
+            onDismiss = { protectionSheetVisible = false },
+        )
+    }
+
     if (state.isMenuVisible) {
         BrowserMenu(
             onDismiss = onDismissMenu,
@@ -403,6 +415,11 @@ fun BrowserScreen(
                 onDismissMenu()
                 onOpenDownloads()
             },
+            onOpenProtection = {
+                onDismissMenu()
+                protectionSheetVisible = true
+            },
+            blockedCount = activeTab?.blockedCount ?: 0,
             onCopyLink = {
                 onDismissMenu()
                 onCopyLink()

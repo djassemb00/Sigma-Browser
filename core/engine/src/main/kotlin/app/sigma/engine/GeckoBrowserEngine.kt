@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
@@ -334,6 +335,18 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
                     session: GeckoSession,
                     perm: GeckoSession.PermissionDelegate.ContentPermission,
                 ): GeckoResult<Int> = handleContentPermission(id, perm)
+            }
+
+            // Tracking protection is on in the session settings; this is where
+            // the engine tells us it actually removed something, so the UI can
+            // show a real number instead of a marketing badge.
+            session.contentBlockingDelegate = object : GeckoSession.ContentBlockingDelegate {
+                override fun onContentBlocked(
+                    session: GeckoSession,
+                    event: ContentBlocking.BlockEvent,
+                ) {
+                    listener.onBlocked(id, 1)
+                }
             }
 
             session.contentDelegate = object : GeckoSession.ContentDelegate {
