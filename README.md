@@ -6,11 +6,11 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 ## الحالة | Status
 
-🚧 **نسخة v0.19.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8 + بوابتا إمكانية وصول وحجم + معالجة أخطاء).
+🚧 **نسخة v0.20.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8 + بوابتا إمكانية وصول وحجم + معالجة أخطاء).
 
 ## التثبيت (بناء تجريبي)
 
-نزّل APK من [الإصدار v0.19.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.19.0). هناك **نسختان من نفس الكود**:
+نزّل APK من [الإصدار v0.20.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.20.0). هناك **نسختان من نفس الكود**:
 
 | الملف | الحجم | المحرك | متى تختاره |
 |---|---|---|---|
@@ -42,6 +42,7 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 - محرك GeckoView: جلسة لكل تبويب، تبويب خاص، تتبّع العنوان/التحميل/التنقل
 - **سجل ومفضلة دائمة** (SQLite محلي) مع شاشات بحث وحذف ومسح كامل
 - **حجب إعلانات ومتتبعات مدمج** (WebExtension يعمل داخل المحرك، بلا خادم)
+- **تقرير حماية بأرقام حقيقية**: عدّاد لكل تبويب من `ContentBlocking.Delegate` في المحرك، وورقة تشرح ما يُحتسب وما لا يُحتسب بدل شعار تسويقي
 - **أذونات المواقع**: نافذة موافقة للموقع الجغرافي والإشعارات (الكاميرا/الميكروفون مرفوضة افتراضيًا)
 - **استعادة الجلسة**: تُعاد روابط التبويبات غير الخاصة بعد إغلاق التطبيق
 - **المظهر**: حسب النظام · فاتح · داكن
@@ -59,7 +60,7 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 - **المجموعات**: احفظ الصفحة في مجموعة من القائمة، وتصفّح المجموعات من تبويب في المكتبة (التبويبات الخاصة لا تُحفظ)
 - **إعدادات محرك البحث**: DuckDuckGo · Google · Bing · Startpage · Brave · Ecosia
 - واجهة Compose: شريط عنوان موحّد بنجمة المفضلة، صفحة بداية عربية، تبويبات، قائمة
-- `CrashReport` (تنقيح تقارير الانهيار) + `UrlParser` + `SearchEngine` + `ThemeMode` + `BookmarkBackup` + `CollectionNames` + حالة الواجهة مع **56 اختبار وحدة**
+- `CrashReport` (تنقيح تقارير الانهيار) + `UrlParser` + `SearchEngine` + `ThemeMode` + `BookmarkBackup` + `CollectionNames` + حالة الواجهة مع **57 اختبار وحدة**
 - فتح روابط `http/https` من تطبيقات أخرى
 - CI: فحص بنية + تدقيق تبعيات + **تدقيق إمكانية وصول** + **ميزانية حجم** + اختبارات + بناء APK
 
