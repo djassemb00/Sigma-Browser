@@ -3,6 +3,7 @@ package app.sigma.feature.browser
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.ComponentName
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
