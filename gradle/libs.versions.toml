@@ -12,6 +12,8 @@ composeBom = "2025.04.01"
 coroutines = "1.10.2"
 geckoview = "150.0.20260415192539"
 junit = "4.13.2"
+# Test-only: the JVM unit tests need a real org.json (android.jar ships a stub).
+json = "20240303"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -31,6 +33,7 @@ compose-material-icons-core = { module = "androidx.compose.material:material-ico
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 geckoview = { module = "org.mozilla.geckoview:geckoview", version.ref = "geckoview" }
 junit = { module = "junit:junit", version.ref = "junit" }
+json = { module = "org.json:json", version.ref = "json" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

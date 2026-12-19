@@ -130,6 +130,15 @@ sdk.dir=/path/to/Android/Sdk
 
 `tools/dep_audit.py` يربط استيرادات كل وحدة (`androidx.compose.*`, GeckoView, coroutines…) بما هو معلن في `build.gradle.kts`، وينبّه إلى استيراد بلا اعتمادية صريحة — كشف فعلًا نقص `compose.foundation` في `:app`.
 
+## بوابة الاتساق
+
+`tools/consistency_gate.py` يقارن ما تقوله الوثائق بما في المستودع: عدد صفوف `docs/backlog.csv` وحالاتها مع أرقام `README.md` و`docs/REMAINING_AR.md` و`docs/PLAN_AR.md`، والإصدار مع رابط التنزيل، ووسم الإصدار المطلوب في `workflow_dispatch` مع `versionName`. السبب مباشر: وجدت بيدي ثلاث حالات انحراف (عدد بنود قديم، رابط إصدار متأخر، سطر تقدّم لم يُعَدّ حسابه)، والبوابة تمنع تكرارها في كل دفعة.
+
+```bash
+python3 tools/consistency_gate.py                  # على أي دفعة
+python3 tools/consistency_gate.py --tag v0.37.0     # قبل إطلاق إصدار
+```
+
 ## فحص السقالة
 
 `tools/check_scaffold.py` يتحقق من: syntax-adjacent structure, الحزم والاستيراد عبر الوحدات، مراجع الموارد في اللغتين، تطابق أسماء الوسائط المسماة مع تعريفات الدوال/data classes، وتكرار أسماء الوسائط في التعريف نفسه — وهذا الأخير كشف خطأً حقيقيًا قبل التصريف.

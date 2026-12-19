@@ -48,4 +48,8 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    // The release JSON is parsed with org.json, which android.jar only stubs on
+    // the JVM; this puts the real implementation on the unit-test classpath so
+    // the parser can be tested against GitHub's actual payload shape.
+    testImplementation(libs.json)
 }

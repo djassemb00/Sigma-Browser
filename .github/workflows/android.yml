@@ -37,6 +37,12 @@ jobs:
       - name: Accessibility audit
         run: python3 tools/a11y_audit.py
 
+      # Documents drift silently: a count that was true last release stays in
+      # the README forever. This gate compares what the documents say with the
+      # repository, and fails a release whose tag disagrees with the build.
+      - name: Consistency gate
+        run: python3 tools/consistency_gate.py --tag "${{ github.event.inputs.tag }}"
+
   blocker-rules:
     name: Ad-blocker rules
     runs-on: ubuntu-latest

@@ -35,8 +35,8 @@ android {
         applicationId = "app.sigma.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = 37
-        versionName = "0.36.0"
+        versionCode = 38
+        versionName = "0.37.0"
 
         // The app ships Arabic and English only. Without this, every AndroidX
         // and Material string in other languages is packaged and never shown.

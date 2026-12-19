@@ -34,6 +34,8 @@ if command -v python3 >/dev/null 2>&1; then
     || { bad "dependency audit failed — see /tmp/sigma-dep.log"; tail -5 /tmp/sigma-dep.log; }
   python3 tools/a11y_audit.py >/tmp/sigma-a11y.log 2>&1 && ok "a11y + i18n: labels, 48dp, RTL, digits, 3 locales" \
     || { bad "a11y/i18n failed — see /tmp/sigma-a11y.log"; tail -8 /tmp/sigma-a11y.log; }
+  python3 tools/consistency_gate.py >/tmp/sigma-consistency.log 2>&1 && ok "consistency: backlog counts, docs numbers, version and tag" \
+    || { bad "consistency failed — see /tmp/sigma-consistency.log"; tail -8 /tmp/sigma-consistency.log; }
 else
   bad "python3 not found — the static gates cannot run"
 fi
