@@ -62,6 +62,9 @@ class AboutInfoTest {
             )
         }
         assertEquals(AboutInfo.LICENSE_URL, AboutInfo.componentFor("Sigma")?.linkUrl)
+        AboutInfo.components.mapNotNull { it.linkUrl }.forEach { url ->
+            assertTrue("not https: $url", url.startsWith("https://"))
+        }
     }
 
     @Test

@@ -31,6 +31,10 @@ object AboutInfo {
     const val APP_LICENSE = "MPL 2.0"
     const val LICENSE_URL = "https://github.com/djassemb00/Sigma-Browser/blob/main/LICENSE"
 
+    /** Canonical public texts, so every row in the dialog leads somewhere. */
+    const val MPL_URL = "https://www.mozilla.org/MPL/2.0/"
+    const val APACHE_URL = "https://www.apache.org/licenses/LICENSE-2.0"
+
     const val SOURCE_URL = "https://github.com/djassemb00/Sigma-Browser"
     const val ISSUES_URL = "https://github.com/djassemb00/Sigma-Browser/issues"
     const val SECURITY_URL = "https://github.com/djassemb00/Sigma-Browser/blob/main/SECURITY.md"
@@ -54,16 +58,19 @@ object AboutInfo {
             name = "GeckoView",
             license = "MPL 2.0",
             noteRes = R.string.about_component_gecko,
+            linkUrl = MPL_URL,
         ),
         AboutComponent(
             name = "AndroidX · Jetpack Compose",
             license = "Apache 2.0",
             noteRes = R.string.about_component_androidx,
+            linkUrl = APACHE_URL,
         ),
         AboutComponent(
             name = "Kotlin · kotlinx.coroutines",
             license = "Apache 2.0",
             noteRes = R.string.about_component_kotlin,
+            linkUrl = APACHE_URL,
         ),
         AboutComponent(
             name = "IBM Plex Sans Arabic",
@@ -75,6 +82,7 @@ object AboutInfo {
             name = "Sigma Blocker (WebExtension)",
             license = "Sigma",
             noteRes = R.string.about_component_blocker,
+            linkUrl = LICENSE_URL,
         ),
     )
 
