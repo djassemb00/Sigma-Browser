@@ -6,11 +6,11 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 ## الحالة | Status
 
-🚧 **نسخة v0.35.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8 + بوابتا إمكانية وصول وحجم + معالجة أخطاء).
+🚧 **نسخة v0.36.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8 + بوابتا إمكانية وصول وحجم + معالجة أخطاء).
 
 ## التثبيت (بناء تجريبي)
 
-نزّل APK من [الإصدار v0.35.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.35.0). هناك **نسختان من نفس الكود**:
+نزّل APK من [الإصدار v0.35.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.36.0). هناك **نسختان من نفس الكود**:
 
 | الملف | الحجم | المحرك | متى تختاره |
 |---|---|---|---|
@@ -70,16 +70,17 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 - **ثلاث لغات**: العربية (الأساس) والإنجليزية والفرنسية، بتزامن مفاتيح يفرضه CI في كل بناء
 - **وضع توفير البيانات** بمفتاح محفوظ وشريحة في شريط العنوان، وطبقتين اختياريتين: حجب الفيديو، وتعطيل السكربتات (Gecko: الثلاثة · lite: الصور والسكربتات)
 - **المجموعات**: احفظ الصفحة في مجموعة من القائمة، وتصفّح المجموعات من تبويب في المكتبة (التبويبات الخاصة لا تُحفظ)
+- **فحص التحديثات** من «عن التطبيق»: طلب واحد إلى GitHub عند ضغطك فقط، يقارن الأرقام لا النصوص، ويعطيك ملف APK للمعمارية الصحيحة أو صفحة الإصدارات إن لم يوجد ملف لها
 - **إعدادات محرك البحث**: DuckDuckGo · Google · Bing · Startpage · Brave · Ecosia
 - واجهة Compose: شريط عنوان موحّد بنجمة المفضلة، صفحة بداية عربية، تبويبات، قائمة
-- `CrashReport` (تنقيح تقارير الانهيار) + `UrlParser` + `SearchEngine` + `ThemeMode` + `BookmarkBackup` + `CollectionNames` + حالة الواجهة مع **111 اختبار وحدة**
+- `CrashReport` (تنقيح تقارير الانهيار) + `UrlParser` + `SearchEngine` + `ThemeMode` + `BookmarkBackup` + `CollectionNames` + حالة الواجهة و`UpdateCheck` (مقارنة الإصدارات واختيار ملف التحديث) مع **132 اختبار وحدة**
 - فتح روابط `http/https` من تطبيقات أخرى
 - CI: فحص بنية + تدقيق تبعيات + **تدقيق إمكانية وصول** + **ميزانية حجم** + اختبارات + بناء APK
 
 **الوثائق:**
 [الخطة](docs/PLAN_AR.md) · [التوطين وRTL](docs/I18N_AR.md) · [قائمة تحقق الإطلاق](docs/LAUNCH_CHECKLIST_AR.md) · [سجل القياسات](docs/MEASUREMENTS_AR.md) · [شرح البنود المتبقية](docs/REMAINING_AR.md) · [تحليل المنافسين](docs/COMPETITORS_AR.md) · [تدقيق الاسم](docs/BRAND_CHECK_AR.md) · [البناء](docs/BUILD.md) · [الأداء والقياس](docs/PERF_AR.md) · [معالجة الأخطاء](docs/ERRORS_AR.md) · [الإصدار والتوقيع](docs/RELEASE_AR.md) · [الاختبار المغلق](docs/CLOSED_TESTING_AR.md) · [صفحة المتجر](docs/STORE_LISTING_AR.md) · [الامتثال وData safety](docs/DATA_SAFETY_AR.md) · [قرار الإطلاق](docs/GO_NO_GO_AR.md) · [الخصوصية](docs/PRIVACY_AR.md)
 
-**قادم:** قياس الأداء على جهاز ضعيف، اختبارات واجهة آلية، أذونات الكاميرا/الميكروفون، استعادة سجل الرجوع، عدّاد الحجب، إدارة التحميلات داخل التطبيق، التوقيع والنشر على Play. التفاصيل في [`docs/BUILD.md`](docs/BUILD.md).
+**قادم:** قياس الأداء على جهاز ضعيف، اختبارات واجهة آلية، أذونات الكاميرا/الميكروفون، استعادة سجل الرجوع، إدارة الإضافات، توقيع APK. النشر على Play **مؤجَّل بقرار 17 ديسمبر 2026**. التفاصيل في [`docs/BUILD.md`](docs/BUILD.md) و[`docs/REMAINING_AR.md`](docs/REMAINING_AR.md).
 
 ## البناء | Build
 
@@ -114,7 +115,7 @@ tools/                   فحوصات بنية المشروع
 | [`docs/BUILD.md`](docs/BUILD.md) | البناء، مصفوفة الإصدارات، الحالة والمتبقي |
 | [`docs/RELEASE_AR.md`](docs/RELEASE_AR.md) | التوقيع، R8، وقائمة النشر على Google Play |
 | [`docs/GECKO_API_AR.md`](docs/GECKO_API_AR.md) | جرد واجهات GeckoView المستخدمة ونقاط المخاطرة عند البناء |
-| [`docs/backlog.csv`](docs/backlog.csv) | 57 مهمة قابلة للاستيراد إلى Linear/Jira |
+| [`docs/backlog.csv`](docs/backlog.csv) | 58 مهمة قابلة للاستيراد إلى Linear/Jira |
 | [`docs/PRIVACY_AR.md`](docs/PRIVACY_AR.md) | مسودة سياسة الخصوصية |
 
 ## القرارات الأساسية | Key decisions

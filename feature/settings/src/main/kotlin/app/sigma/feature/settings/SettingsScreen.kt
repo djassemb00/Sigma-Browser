@@ -75,6 +75,8 @@ fun SettingsRoute(
     permissionMemory: PermissionMemory,
     versionName: String,
     versionCode: Int,
+    isLite: Boolean,
+    deviceAbis: List<String>,
     strictDataSaverAvailable: Boolean,
     onBack: () -> Unit,
 ) {
@@ -86,6 +88,8 @@ fun SettingsRoute(
         AboutScreen(
             versionName = versionName,
             versionCode = versionCode,
+            isLite = isLite,
+            deviceAbis = deviceAbis,
             onBack = { aboutVisible = false },
         )
         return

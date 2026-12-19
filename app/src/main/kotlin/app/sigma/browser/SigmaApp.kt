@@ -1,5 +1,6 @@
 package app.sigma.browser
 
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -84,6 +85,10 @@ fun SigmaApp(
             // Single source of truth for the version, straight from Gradle.
             versionName = BuildConfig.VERSION_NAME,
             versionCode = BuildConfig.VERSION_CODE,
+            // The flavor decides which APK the update check offers; the ABI
+            // list is what this device can actually install.
+            isLite = BuildConfig.FLAVOR == "lite",
+            deviceAbis = Build.SUPPORTED_ABIS.toList(),
             onBack = { destinationName = AppDestination.BROWSER.name },
         )
     }

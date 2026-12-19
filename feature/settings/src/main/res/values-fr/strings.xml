@@ -47,7 +47,7 @@
     <string name="about_privacy">Confidentialité</string>
     <string name="about_privacy_hint">Ce qui reste sur votre appareil et ce que nous ne collectons jamais</string>
     <string name="about_privacy_title">Politique de confidentialité</string>
-    <string name="about_privacy_body">Sigma Web n’a ni compte ni serveur propre, et votre historique de navigation n’est jamais envoyé nulle part.\n\nStocké uniquement sur votre appareil : l’historique, les marque-pages, les collections, les réglages, les autorisations de sites que vous avez acceptées et l’état des onglets ouverts. Les onglets privés n’écrivent rien sur le disque.\n\nAutorisations demandées : Internet uniquement. Ni position, ni caméra, ni contacts, pas d’identifiant publicitaire, pas d’outil d’analyse.\n\nLe bloqueur de publicités fonctionne dans l’application avec des règles intégrées, ne contacte aucun serveur et ne se met pas à jour tout seul.\n\nLa politique complète est le fichier PRIVACY_AR.md du dépôt.</string>
+    <string name="about_privacy_body">Sigma Web n’a ni compte ni serveur propre, et votre historique de navigation n’est jamais envoyé nulle part.\n\nStocké uniquement sur votre appareil : l’historique, les marque-pages, les collections, les réglages, les autorisations de sites que vous avez acceptées et l’état des onglets ouverts. Les onglets privés n’écrivent rien sur le disque.\n\nAutorisations demandées : Internet uniquement. Ni position, ni caméra, ni contacts, pas d’identifiant publicitaire, pas d’outil d’analyse.\n\nLe bloqueur de publicités fonctionne dans l’application avec des règles intégrées, ne contacte aucun serveur et ne se met pas à jour tout seul.\n\nQuand vous appuyez sur « Vérifier les mises à jour », une requête part vers GitHub pour connaître la dernière version publiée ; elle ne porte aucun identifiant ni rien sur votre navigation.\n\nLa politique complète est le fichier PRIVACY_AR.md du dépôt.</string>
     <string name="about_licenses">Licences</string>
     <string name="about_licenses_hint">Les composants open source sur lesquels l’application est construite</string>
     <string name="about_licenses_title">Licences</string>
@@ -70,4 +70,18 @@
     <string name="settings_block_scripts">Désactiver les scripts</string>
     <string name="settings_block_scripts_hint">Le plus économe en données et le plus susceptible de casser des pages : certains sites ne fonctionneront pas</string>
     <string name="settings_block_media_unavailable">Le blocage vidéo n’est pas disponible dans l’édition lite : le moteur du système n’a pas d’option pour cela</string>
+
+    <string name="about_section_update">Mises à jour</string>
+    <string name="about_update">Vérifier les mises à jour</string>
+    <string name="about_update_hint">Interroge GitHub uniquement sur appui, puis affiche la dernière version publiée</string>
+    <string name="about_update_checking">Vérification…</string>
+    <string name="about_update_uptodate_title">Vous avez la dernière version</string>
+    <string name="about_update_uptodate_body">Vous utilisez %1$s, la version publiée la plus récente. Aucune vérification en arrière-plan ; revenez sur ce bouton quand vous voulez.</string>
+    <string name="about_update_available_title">Une version plus récente est disponible</string>
+    <string name="about_update_available_body">Vous avez %1$s et la version publiée la plus récente est %2$s. La mise à jour est manuelle : téléchargez l’APK et installez-le par-dessus — historique, favoris et réglages sont conservés.</string>
+    <string name="about_update_note">La vérification est une seule requête vers GitHub, sans compte ni identifiant, et n’envoie rien sur votre navigation.</string>
+    <string name="about_update_download">Ouvrir la page de téléchargement</string>
+    <string name="about_update_failed_title">Vérification impossible</string>
+    <string name="about_update_failed_network">GitHub n’a pas répondu : vérifiez votre connexion et réessayez. L’application n’a envoyé que la requête elle-même.</string>
+    <string name="about_update_failed_version">GitHub a renvoyé un numéro de version illisible, donc je n’ai pas pu décider s’il est plus récent. La page des versions est dans Code source.</string>
 </resources>

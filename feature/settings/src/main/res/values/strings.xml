@@ -49,7 +49,7 @@
     <string name="about_privacy">الخصوصية</string>
     <string name="about_privacy_hint">ما يُحفظ على جهازك وما لا نجمعه</string>
     <string name="about_privacy_title">سياسة الخصوصية</string>
-    <string name="about_privacy_body">لا يوجد في سيغما ويب حساب ولا خادم خاص به، ولا يُرسل سجل تصفّحك إلى أي جهة.\n\nيُحفظ على جهازك فقط: السجل، المفضلة، المجموعات، إعداداتك، أذونات المواقع التي وافقت عليها، وحالة التبويبات المفتوحة. التبويبات الخاصة لا تكتب شيئًا على القرص.\n\nالأذونات المطلوبة: الإنترنت فقط. لا إذن موقع ولا كاميرا ولا جهات اتصال، ولا معرّف إعلاني، ولا أدوات تحليل.\n\nحاجب الإعلانات يعمل داخل التطبيق بقواعد مدمجة ولا يتصل بخادم، ولا يُحدَّث تلقائيًا.\n\nالنص الكامل للسياسة في ملف PRIVACY_AR.md داخل المستودع.</string>
+    <string name="about_privacy_body">لا يوجد في سيغما ويب حساب ولا خادم خاص به، ولا يُرسل سجل تصفّحك إلى أي جهة.\n\nيُحفظ على جهازك فقط: السجل، المفضلة، المجموعات، إعداداتك، أذونات المواقع التي وافقت عليها، وحالة التبويبات المفتوحة. التبويبات الخاصة لا تكتب شيئًا على القرص.\n\nالأذونات المطلوبة: الإنترنت فقط. لا إذن موقع ولا كاميرا ولا جهات اتصال، ولا معرّف إعلاني، ولا أدوات تحليل.\n\nحاجب الإعلانات يعمل داخل التطبيق بقواعد مدمجة ولا يتصل بخادم، ولا يُحدَّث تلقائيًا.\n\nعند ضغطك على «فحص التحديثات» يُرسل طلب واحد إلى GitHub لمعرفة آخر إصدار منشور؛ لا يُرسل معه أي معرّف ولا شيء عن تصفّحك.\n\nالنص الكامل للسياسة في ملف PRIVACY_AR.md داخل المستودع.</string>
     <string name="about_licenses">التراخيص</string>
     <string name="about_licenses_hint">المكوّنات مفتوحة المصدر التي بُني عليها التطبيق</string>
     <string name="about_licenses_title">التراخيص</string>
@@ -72,4 +72,18 @@
     <string name="settings_block_scripts">تعطيل السكربتات</string>
     <string name="settings_block_scripts_hint">أقصى توفير للبيانات، وأكثر ما يُعطّل الصفحات: بعض المواقع لن تعمل</string>
     <string name="settings_block_media_unavailable">حجب الفيديو غير متاح في النسخة الخفيفة: محرك النظام لا يوفّر مفتاحًا له</string>
+
+    <string name="about_section_update">التحديثات</string>
+    <string name="about_update">فحص التحديثات</string>
+    <string name="about_update_hint">يسأل GitHub عند الضغط فقط، ثم يعرض أحدث إصدار منشور</string>
+    <string name="about_update_checking">جارٍ الفحص…</string>
+    <string name="about_update_uptodate_title">لديك أحدث إصدار</string>
+    <string name="about_update_uptodate_body">الإصدار العامل عندك %1$s، وهو أحدث ما نُشر. لا فحص تلقائي في الخلفية؛ عد إلى هذا الزر متى شئت.</string>
+    <string name="about_update_available_title">يتوفّر إصدار أحدث</string>
+    <string name="about_update_available_body">لديك %1$s، وأحدث إصدار منشور هو %2$s. التحديث يدوي: نزّل ملف APK وثبّته فوق الحالي، فتبقى سجلاتك ومفضلتك وإعداداتك كما هي.</string>
+    <string name="about_update_note">الفحص طلب واحد إلى GitHub، بلا حساب وبلا أي معرّف، ولا يُرسل شيئًا عن تصفّحك.</string>
+    <string name="about_update_download">فتح صفحة التنزيل</string>
+    <string name="about_update_failed_title">تعذّر الفحص</string>
+    <string name="about_update_failed_network">لم يصل رد من GitHub: تحقّق من الاتصال ثم أعد المحاولة. لم يُرسل التطبيق شيئًا سوى عنوان الطلب.</string>
+    <string name="about_update_failed_version">ردّ GitHub برقم إصدار لا أستطيع قراءته، فلم أحكم إن كان أحدث. صفحة الإصدارات مفتوحة لك في «الكود المصدري».</string>
 </resources>

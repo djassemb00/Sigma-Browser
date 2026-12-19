@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
@@ -39,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +48,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.sigma.designsystem.AdaptiveLayout
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * "About" screen: version, privacy summary, licenses, and the real contact
@@ -60,6 +65,10 @@ import app.sigma.designsystem.AdaptiveLayout
 fun AboutScreen(
     versionName: String,
     versionCode: Int,
+    /** True in the `lite` flavor: the update check then offers the lite APK. */
+    isLite: Boolean,
+    /** `Build.SUPPORTED_ABIS`: which Gecko APK this phone can actually install. */
+    deviceAbis: List<String>,
     onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
@@ -78,6 +87,40 @@ fun AboutScreen(
             // No browser installed to show the source: say so instead of a tap
             // that silently does nothing.
             Toast.makeText(context, openFailed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // Update check: one request, only when the user presses the row. The
+    // result is kept on screen until dismissed so the version can be read and
+    // quoted, and nothing is stored or repeated in the background.
+    val scope = rememberCoroutineScope()
+    var checking by remember { mutableStateOf(false) }
+    var updateResult by remember { mutableStateOf<UpdateStatus?>(null) }
+    val checkForUpdate: () -> Unit = {
+        if (!checking) {
+            updateResult = null
+            checking = true
+            scope.launch {
+                val release = withContext(Dispatchers.IO) {
+                    runCatching { GitHubUpdateSource.fetchLatest("SigmaWeb/$versionName") }
+                        .getOrNull()
+                }
+                updateResult = if (release == null) {
+                    UpdateStatus.Unknown(UpdateStatus.Reason.NETWORK)
+                } else {
+                    UpdateCheck.evaluate(
+                        current = versionName,
+                        latestTag = release.tagName,
+                        assetUrls = release.assets,
+                        isLite = isLite,
+                        deviceAbis = deviceAbis,
+                        // The page for that exact release, used only when the
+                        // release ships no APK this phone can install.
+                        releasePageUrl = release.htmlUrl,
+                    )
+                }
+                checking = false
+            }
         }
     }
 
@@ -168,6 +211,26 @@ fun AboutScreen(
                     label = stringResource(R.string.about_source),
                     subtitle = AboutInfo.SOURCE_URL.removePrefix("https://"),
                     onClick = { openLink(AboutInfo.SOURCE_URL) },
+                )
+
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+                SectionHeader(stringResource(R.string.about_section_update))
+                AboutRow(
+                    icon = Icons.Default.Refresh,
+                    label = stringResource(R.string.about_update),
+                    subtitle = if (checking) {
+                        stringResource(R.string.about_update_checking)
+                    } else {
+                        stringResource(R.string.about_update_hint)
+                    },
+                    onClick = checkForUpdate,
+                )
+                Text(
+                    text = stringResource(R.string.about_update_note),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                 )
 
                 Spacer(Modifier.height(32.dp))
@@ -273,6 +336,56 @@ fun AboutScreen(
             },
             confirmButton = {
                 TextButton(onClick = { licenseText = null }) {
+                    Text(stringResource(R.string.about_close))
+                }
+            },
+        )
+    }
+
+    val shownUpdate = updateResult
+    if (shownUpdate != null) {
+        val body = when (shownUpdate) {
+            is UpdateStatus.UpToDate -> stringResource(
+                R.string.about_update_uptodate_body,
+                shownUpdate.current,
+            )
+
+            is UpdateStatus.Available -> stringResource(
+                R.string.about_update_available_body,
+                shownUpdate.current,
+                shownUpdate.latest,
+            )
+
+            is UpdateStatus.Unknown -> when (shownUpdate.reason) {
+                UpdateStatus.Reason.NETWORK -> stringResource(R.string.about_update_failed_network)
+                UpdateStatus.Reason.UNREADABLE_VERSION ->
+                    stringResource(R.string.about_update_failed_version)
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { updateResult = null },
+            title = {
+                Text(
+                    text = when (shownUpdate) {
+                        is UpdateStatus.UpToDate -> stringResource(R.string.about_update_uptodate_title)
+                        is UpdateStatus.Available -> stringResource(R.string.about_update_available_title)
+                        is UpdateStatus.Unknown -> stringResource(R.string.about_update_failed_title)
+                    },
+                )
+            },
+            text = { Text(text = body, style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = {
+                if (shownUpdate is UpdateStatus.Available) {
+                    TextButton(
+                        onClick = {
+                            updateResult = null
+                            openLink(shownUpdate.apkUrl ?: shownUpdate.releasePageUrl)
+                        },
+                    ) {
+                        Text(stringResource(R.string.about_update_download))
+                    }
+                }
+                TextButton(onClick = { updateResult = null }) {
                     Text(stringResource(R.string.about_close))
                 }
             },

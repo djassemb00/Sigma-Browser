@@ -49,7 +49,7 @@
     <string name="about_privacy">Privacy</string>
     <string name="about_privacy_hint">What stays on your device and what we never collect</string>
     <string name="about_privacy_title">Privacy policy</string>
-    <string name="about_privacy_body">Sigma Web has no account and no server of its own, and your browsing history is never sent anywhere.\n\nStored on your device only: history, bookmarks, collections, settings, the site permissions you approved, and the state of open tabs. Private tabs write nothing to disk.\n\nPermissions requested: internet only. No location, camera or contacts, no advertising id, no analytics.\n\nThe ad blocker runs inside the app with bundled rules, contacts no server, and does not update itself.\n\nThe full policy is the PRIVACY_AR.md file in the repository.</string>
+    <string name="about_privacy_body">Sigma Web has no account and no server of its own, and your browsing history is never sent anywhere.\n\nStored on your device only: history, bookmarks, collections, settings, the site permissions you approved, and the state of open tabs. Private tabs write nothing to disk.\n\nPermissions requested: internet only. No location, camera or contacts, no advertising id, no analytics.\n\nThe ad blocker runs inside the app with bundled rules, contacts no server, and does not update itself.\n\nWhen you press “Check for updates”, one request goes to GitHub for the latest published version; it carries no identifier and nothing about your browsing.\n\nThe full policy is the PRIVACY_AR.md file in the repository.</string>
     <string name="about_licenses">Licenses</string>
     <string name="about_licenses_hint">The open-source components this app is built on</string>
     <string name="about_licenses_title">Licenses</string>
@@ -72,4 +72,18 @@
     <string name="settings_block_scripts">Disable scripts</string>
     <string name="settings_block_scripts_hint">The biggest saving and the most likely to break pages: some sites will not work</string>
     <string name="settings_block_media_unavailable">Video blocking is not available in the lite edition: the system engine has no switch for it</string>
+
+    <string name="about_section_update">Updates</string>
+    <string name="about_update">Check for updates</string>
+    <string name="about_update_hint">Asks GitHub only when you tap, then shows the newest published version</string>
+    <string name="about_update_checking">Checking…</string>
+    <string name="about_update_uptodate_title">You have the newest version</string>
+    <string name="about_update_uptodate_body">You are running %1$s, the newest published build. Nothing checks in the background; come back to this button whenever you want.</string>
+    <string name="about_update_available_title">A newer version is available</string>
+    <string name="about_update_available_body">You have %1$s and the newest published build is %2$s. Updating is manual: download the APK and install it over this one — history, bookmarks and settings stay in place.</string>
+    <string name="about_update_note">The check is one request to GitHub with no account and no identifier, and it sends nothing about your browsing.</string>
+    <string name="about_update_download">Open download page</string>
+    <string name="about_update_failed_title">Could not check</string>
+    <string name="about_update_failed_network">GitHub did not answer: check your connection and try again. The app sent nothing but the request itself.</string>
+    <string name="about_update_failed_version">GitHub returned a version I cannot read, so I did not decide whether it is newer. The releases page is in Source code.</string>
 </resources>
