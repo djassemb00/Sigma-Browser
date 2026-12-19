@@ -302,6 +302,35 @@ for path, imp in imports:
             f"but {current}/build.gradle.kts has no {project_path} dependency"
         )
 
+# The version the app reports and the version the changelog announces must be
+# the same number: a release that ships 0.33.0 while the notes say 0.32.0 is the
+# kind of drift nobody notices until a user quotes the wrong build.
+VERSION_NAME = re.search(
+    r'versionName\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"', (ROOT / "app/build.gradle.kts").read_text()
+)
+CHANGELOG_TEXT = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+
+
+def _version_key(text: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in text.split("."))
+
+
+CHANGELOG_VERSIONS = [
+    _version_key(m) for m in re.findall(r"^## (\d+\.\d+\.\d+)", CHANGELOG_TEXT, re.MULTILINE)
+]
+if VERSION_NAME is None:
+    errors.append("app/build.gradle.kts: versionName is missing or not x.y.z")
+elif not CHANGELOG_VERSIONS:
+    errors.append("CHANGELOG.md: no '## x.y.z' section found")
+else:
+    newest = max(CHANGELOG_VERSIONS)
+    if newest != _version_key(VERSION_NAME.group(1)):
+        errors.append(
+            "CHANGELOG.md: newest section is "
+            + ".".join(str(p) for p in newest)
+            + f" but app versionName is {VERSION_NAME.group(1)}"
+        )
+
 # The About screen tells the user the app is under MPL 2.0. If the LICENSE file
 # is missing or replaced, that sentence becomes a lie, so the repository has to
 # agree with the UI.
