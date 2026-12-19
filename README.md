@@ -75,7 +75,7 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 - CI: فحص بنية + تدقيق تبعيات + **تدقيق إمكانية وصول** + **ميزانية حجم** + اختبارات + بناء APK
 
 **الوثائق:**
-[الخطة](docs/PLAN_AR.md) · [التوطين وRTL](docs/I18N_AR.md) · [قائمة تحقق الإطلاق](docs/LAUNCH_CHECKLIST_AR.md) · [سجل القياسات](docs/MEASUREMENTS_AR.md) · [البناء](docs/BUILD.md) · [الأداء والقياس](docs/PERF_AR.md) · [معالجة الأخطاء](docs/ERRORS_AR.md) · [الإصدار والتوقيع](docs/RELEASE_AR.md) · [الاختبار المغلق](docs/CLOSED_TESTING_AR.md) · [صفحة المتجر](docs/STORE_LISTING_AR.md) · [الامتثال وData safety](docs/DATA_SAFETY_AR.md) · [قرار الإطلاق](docs/GO_NO_GO_AR.md) · [الخصوصية](docs/PRIVACY_AR.md)
+[الخطة](docs/PLAN_AR.md) · [التوطين وRTL](docs/I18N_AR.md) · [قائمة تحقق الإطلاق](docs/LAUNCH_CHECKLIST_AR.md) · [سجل القياسات](docs/MEASUREMENTS_AR.md) · [شرح البنود المتبقية](docs/REMAINING_AR.md) · [البناء](docs/BUILD.md) · [الأداء والقياس](docs/PERF_AR.md) · [معالجة الأخطاء](docs/ERRORS_AR.md) · [الإصدار والتوقيع](docs/RELEASE_AR.md) · [الاختبار المغلق](docs/CLOSED_TESTING_AR.md) · [صفحة المتجر](docs/STORE_LISTING_AR.md) · [الامتثال وData safety](docs/DATA_SAFETY_AR.md) · [قرار الإطلاق](docs/GO_NO_GO_AR.md) · [الخصوصية](docs/PRIVACY_AR.md)
 
 **قادم:** قياس الأداء على جهاز ضعيف، اختبارات واجهة آلية، أذونات الكاميرا/الميكروفون، استعادة سجل الرجوع، عدّاد الحجب، إدارة التحميلات داخل التطبيق، التوقيع والنشر على Play. التفاصيل في [`docs/BUILD.md`](docs/BUILD.md).
 
