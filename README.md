@@ -14,10 +14,10 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 | الملف | الحجم | المحرك | متى تختاره |
 |---|---|---|---|
-| `sigma-lite.apk` | 1.4 MB | WebView النظامي | أسرع تنزيلًا وتثبيتًا، يعمل على كل جهاز — بلا حاجب مدمج ولا عزل Gecko |
-| `sigma-gecko-arm64-v8a.apk` | 89.3 MB | GeckoView كامل | معظم الهواتف الحديثة، الخصوصية والحاجب المدمج (موصى به) |
-| `sigma-gecko-armeabi-v7a.apk` | 86.7 MB | GeckoView كامل | أجهزة 32-بت |
-| `sigma-gecko-x86_64.apk` | 94.0 MB | GeckoView كامل | المحاكيات |
+| `sigma-lite.apk` | 1.5 MB | WebView النظامي | أسرع تنزيلًا وتثبيتًا، يعمل على كل جهاز — بلا حاجب مدمج ولا عزل Gecko |
+| `sigma-gecko-arm64-v8a.apk` | 89.4 MB | GeckoView كامل | معظم الهواتف الحديثة، الخصوصية والحاجب المدمج (موصى به) |
+| `sigma-gecko-armeabi-v7a.apk` | 86.8 MB | GeckoView كامل | أجهزة 32-بت |
+| `sigma-gecko-x86_64.apk` | 94.1 MB | GeckoView كامل | المحاكيات |
 
 **قناة التوزيع الحالية: GitHub Releases وحدها.** لا يوجد إصدار على Google Play، ولا خطة لنشره حاليًا (قرار 17 ديسمبر 2026)؛ لذلك **التحديث ليس تلقائيًا**: عُد إلى صفحة الإصدارات ونزّل APK أحدث. التفاصيل وأثر القرار في [`docs/REMAINING_AR.md`](docs/REMAINING_AR.md#٠-قرار-17-ديسمبر-2026-لا-نشر-على-google-play-حاليًا).
 
