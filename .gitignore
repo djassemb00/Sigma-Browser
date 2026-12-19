@@ -30,3 +30,7 @@ Thumbs.db
 *.ap_
 *.dex
 __pycache__/
+
+# Blocklist signing keys (docs/BLOCKLIST_AR.md)
+*.pem
+blocklist-dist/

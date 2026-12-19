@@ -40,6 +40,14 @@ else
   bad "python3 not found — the static gates cannot run"
 fi
 
+if command -v openssl >/dev/null 2>&1; then
+  python3 tools/blocklist_publish.py selftest >/tmp/sigma-blocklist-publish.log 2>&1 \
+    && ok "blocklist signing: sign → verify → tampering refused" \
+    || { bad "blocklist signing selftest failed — see /tmp/sigma-blocklist-publish.log"; tail -8 /tmp/sigma-blocklist-publish.log; }
+else
+  warn "openssl not found — blocklist signing untested (CI runs it)"
+fi
+
 if command -v node >/dev/null 2>&1; then
   node tools/blocker_test.js >/tmp/sigma-blocker.log 2>&1 && ok "blocker rules: hosts, data saver, media, scripts" \
     || { bad "blocker rules failed — see /tmp/sigma-blocker.log"; tail -8 /tmp/sigma-blocker.log; }

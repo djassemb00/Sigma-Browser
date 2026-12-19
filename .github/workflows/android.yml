@@ -43,6 +43,11 @@ jobs:
       - name: Consistency gate
         run: python3 tools/consistency_gate.py --tag "${{ github.event.inputs.tag }}"
 
+      # Signing round trip with a throwaway key: proves the published protocol
+      # still verifies, and that three ways of tampering are refused.
+      - name: Blocklist signing selftest
+        run: python3 tools/blocklist_publish.py selftest
+
   blocker-rules:
     name: Ad-blocker rules
     runs-on: ubuntu-latest

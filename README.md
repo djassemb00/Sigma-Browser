@@ -6,11 +6,11 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 ## الحالة | Status
 
-🚧 **نسخة v0.38.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8 + بوابتا إمكانية وصول وحجم + معالجة أخطاء).
+🚧 **نسخة v0.39.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8 + بوابتا إمكانية وصول وحجم + معالجة أخطاء).
 
 ## التثبيت (بناء تجريبي)
 
-نزّل APK من [الإصدار v0.35.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.38.0). هناك **نسختان من نفس الكود**:
+نزّل APK من [الإصدار v0.35.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.39.0). هناك **نسختان من نفس الكود**:
 
 | الملف | الحجم | المحرك | متى تختاره |
 |---|---|---|---|
@@ -71,7 +71,7 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 - **وضع توفير البيانات** بمفتاح محفوظ وشريحة في شريط العنوان، وطبقتين اختياريتين: حجب الفيديو، وتعطيل السكربتات (Gecko: الثلاثة · lite: الصور والسكربتات)
 - **المجموعات**: احفظ الصفحة في مجموعة من القائمة، وتصفّح المجموعات من تبويب في المكتبة (التبويبات الخاصة لا تُحفظ)
 - **فحص التحديثات** من «عن التطبيق»: طلب واحد إلى GitHub عند ضغطك فقط، يقارن الأرقام لا النصوص، ويعطيك ملف APK للمعمارية الصحيحة أو صفحة الإصدارات إن لم يوجد ملف لها
-- **مصدر قوائم حجب موقّع**: تنزيل بيان موقّع، تحقّق RSA قبل التفسير، حجم وبصمة SHA-256، تخزين ذرّي، ورفض الإصدار الأقدم — والطلب بزر فقط ([البروتوكول](docs/BLOCKLIST_AR.md))
+- **مصدر قوائم حجب موقّع**: تنزيل بيان موقّع، تحقّق RSA قبل التفسير، حجم وبصمة SHA-256، تخزين ذرّي، ورفض الإصدار الأقدم — والطلب بزر فقط ([البروتوكول والأداة](docs/BLOCKLIST_AR.md))
 - **إعدادات محرك البحث**: DuckDuckGo · Google · Bing · Startpage · Brave · Ecosia
 - واجهة Compose: شريط عنوان موحّد بنجمة المفضلة، صفحة بداية عربية، تبويبات، قائمة
 - `CrashReport` (تنقيح تقارير الانهيار) + `UrlParser` + `SearchEngine` + `ThemeMode` + `BookmarkBackup` + `CollectionNames` + حالة الواجهة و`UpdateCheck` (مقارنة الإصدارات واختيار ملف التحديث) مع **152 اختبار وحدة**
@@ -116,7 +116,7 @@ tools/                   فحوصات بنية المشروع
 | [`docs/BUILD.md`](docs/BUILD.md) | البناء، مصفوفة الإصدارات، الحالة والمتبقي |
 | [`docs/RELEASE_AR.md`](docs/RELEASE_AR.md) | التوقيع، R8، وقائمة النشر على Google Play |
 | [`docs/GECKO_API_AR.md`](docs/GECKO_API_AR.md) | جرد واجهات GeckoView المستخدمة ونقاط المخاطرة عند البناء |
-| [`docs/backlog.csv`](docs/backlog.csv) | 59 مهمة قابلة للاستيراد إلى Linear/Jira |
+| [`docs/backlog.csv`](docs/backlog.csv) | 60 مهمة قابلة للاستيراد إلى Linear/Jira |
 | [`docs/PRIVACY_AR.md`](docs/PRIVACY_AR.md) | مسودة سياسة الخصوصية |
 
 ## القرارات الأساسية | Key decisions

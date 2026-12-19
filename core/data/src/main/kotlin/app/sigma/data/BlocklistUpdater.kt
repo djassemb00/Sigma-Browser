@@ -175,7 +175,13 @@ class BlocklistUpdater(
         }
     }
 
-    private fun signatureIsValid(manifest: ByteArray, signature: ByteArray): Boolean = try {
+    private fun signatureIsValid(manifest: ByteArray, signatureResponse: ByteArray): Boolean = try {
+        // The signature file is base64 text (tools/blocklist_publish.py writes it
+        // that way, and an ASCII-only artifact survives static hosting intact).
+        val signature = Base64.decode(
+            String(signatureResponse, Charsets.UTF_8).trim(),
+            Base64.DEFAULT,
+        )
         val keyBytes = Base64.decode(publicKeyBase64, Base64.DEFAULT)
         val key = KeyFactory.getInstance("RSA").generatePublic(X509EncodedKeySpec(keyBytes))
         Signature.getInstance("SHA256withRSA").run {
