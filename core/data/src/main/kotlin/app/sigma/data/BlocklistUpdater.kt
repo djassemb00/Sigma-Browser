@@ -210,23 +210,30 @@ class BlocklistUpdater(
         runCatching { parseManifest(manifestFile.readBytes()) }.getOrNull()
 
     /** Write both files through temporary names so a reader never sees half a list. */
-    private fun store(list: ByteArray, manifest: ByteArray): Boolean = try {
-        if (!directory.isDirectory && !directory.mkdirs()) return false
-        val tempList = File(directory, "$LIST_FILE_NAME.tmp")
-        tempList.writeBytes(list)
-        if (!tempList.renameTo(listFile)) {
-            tempList.delete()
-            return false
+    private fun store(list: ByteArray, manifest: ByteArray): Boolean {
+        return try {
+            if (!directory.isDirectory && !directory.mkdirs()) {
+                false
+            } else {
+                val tempList = File(directory, "$LIST_FILE_NAME.tmp")
+                tempList.writeBytes(list)
+                if (!tempList.renameTo(listFile)) {
+                    tempList.delete()
+                    false
+                } else {
+                    val tempManifest = File(directory, "$MANIFEST_FILE_NAME.tmp")
+                    tempManifest.writeBytes(manifest)
+                    if (!tempManifest.renameTo(manifestFile)) {
+                        tempManifest.delete()
+                        false
+                    } else {
+                        true
+                    }
+                }
+            }
+        } catch (e: IOException) {
+            false
         }
-        val tempManifest = File(directory, "$MANIFEST_FILE_NAME.tmp")
-        tempManifest.writeBytes(manifest)
-        if (!tempManifest.renameTo(manifestFile)) {
-            tempManifest.delete()
-            return false
-        }
-        true
-    } catch (e: IOException) {
-        false
     }
 
     /** `<dir>/rules.txt` next to the manifest. A bare host gets `/rules.txt`. */

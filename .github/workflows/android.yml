@@ -85,22 +85,7 @@ jobs:
 
       # Flavors turn testDebugUnitTest into per-flavor tasks; `test` runs them all.
       - name: Unit tests
-        run: |
-          set -o pipefail
-          bash tools/ci_gradle.sh test 2>&1 | tee ci-unit.log
-
-      # TEMPORARY: job logs cannot be downloaded from this environment, so a
-      # failing run publishes its own output into the branch. Removed when the
-      # failure it exists for is fixed.
-      - name: Publish failure log (temporary)
-        if: failure()
-        run: |
-          set -euo pipefail
-          git config user.name "ci-diagnostics"
-          git config user.email "ci@localhost"
-          git add -f ci-unit.log
-          git commit -m "ci: unit test output [skip ci]" || exit 0
-          git push origin "HEAD:${{ github.ref_name }}" || exit 0
+        run: bash tools/ci_gradle.sh test
 
       - name: Assemble debug APK
         run: bash tools/ci_gradle.sh assembleDebug
