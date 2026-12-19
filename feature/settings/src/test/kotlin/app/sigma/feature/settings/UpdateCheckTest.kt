@@ -53,13 +53,13 @@ class UpdateCheckTest {
     // ---- comparison -----------------------------------------------------
 
     @Test
-    fun `a higher version compares greater`() {
-        assertEquals(1, UpdateCheck.compare("0.35.0", "v0.36.0"))
-    }
-
-    @Test
-    fun `an older version compares smaller`() {
-        assertEquals(-1, UpdateCheck.compare("0.36.0", "0.35.0"))
+    fun `the sign is left minus right, so a newer release compares negative`() {
+        // compare("0.35.0", "v0.36.0") answers "is what I run older than the
+        // release", and -1 is the only answer that makes the update row offer
+        // the new build. This test exists because the first version of the
+        // suite asserted the opposite and CI caught it.
+        assertEquals(-1, UpdateCheck.compare("0.35.0", "v0.36.0"))
+        assertEquals(1, UpdateCheck.compare("0.36.0", "0.35.0"))
     }
 
     @Test

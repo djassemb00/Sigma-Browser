@@ -73,7 +73,7 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 - **فحص التحديثات** من «عن التطبيق»: طلب واحد إلى GitHub عند ضغطك فقط، يقارن الأرقام لا النصوص، ويعطيك ملف APK للمعمارية الصحيحة أو صفحة الإصدارات إن لم يوجد ملف لها
 - **إعدادات محرك البحث**: DuckDuckGo · Google · Bing · Startpage · Brave · Ecosia
 - واجهة Compose: شريط عنوان موحّد بنجمة المفضلة، صفحة بداية عربية، تبويبات، قائمة
-- `CrashReport` (تنقيح تقارير الانهيار) + `UrlParser` + `SearchEngine` + `ThemeMode` + `BookmarkBackup` + `CollectionNames` + حالة الواجهة و`UpdateCheck` (مقارنة الإصدارات واختيار ملف التحديث) مع **132 اختبار وحدة**
+- `CrashReport` (تنقيح تقارير الانهيار) + `UrlParser` + `SearchEngine` + `ThemeMode` + `BookmarkBackup` + `CollectionNames` + حالة الواجهة و`UpdateCheck` (مقارنة الإصدارات واختيار ملف التحديث) مع **131 اختبار وحدة**
 - فتح روابط `http/https` من تطبيقات أخرى
 - CI: فحص بنية + تدقيق تبعيات + **تدقيق إمكانية وصول** + **ميزانية حجم** + اختبارات + بناء APK
 
