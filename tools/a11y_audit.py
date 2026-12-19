@@ -15,6 +15,10 @@ A11Y-03  `contentDescription` is never a hardcoded literal: it comes from
          `stringResource(...)` (or is null for decorative icons).
 I18N-01  `values/strings.xml` and `values-en/strings.xml` expose identical keys.
 I18N-02  No unescaped apostrophe in a string: aapt rejects it at build time.
+I18N-03  Counts are formatted with `%s`, never `%d`: `%d` renders Arabic-Indic
+         digits (١٥) under an `ar` locale, and this app keeps Latin digits.
+RTL-01   Layout padding is directional (start/end), never left/right.
+RTL-02   Arrow icons come from `Icons.AutoMirrored`, so they flip in RTL.
 
 Exit code 0 = clean, 1 = at least one error.
 """
@@ -84,6 +88,32 @@ def ui_sources() -> list[Path]:
     return files
 
 
+def check_digits(path: Path) -> None:
+    """I18N-03 — integer format specifiers break Latin digits under `ar`."""
+    for node in ET.parse(path).getroot().iter("string"):
+        name = node.get("name")
+        text = node.text or ""
+        if name and INTEGER_FORMAT.search(text):
+            errors.append(
+                f"{path.parent.parent.name}: I18N-03 '{name}' uses %d — format the"
+                " number with %s so Arabic keeps Latin digits (docs/I18N_AR.md)"
+            )
+
+
+def check_rtl(path: Path, src: str, rel: Path) -> None:
+    for line_no, line in enumerate(src.splitlines(), start=1):
+        if ABSOLUTE_PADDING.search(line):
+            errors.append(
+                f"{rel}:{line_no}: RTL-01 absolute left/right padding"
+                " — use start/end so the layout mirrors"
+            )
+        if NON_MIRRORED_ARROW.search(line):
+            errors.append(
+                f"{rel}:{line_no}: RTL-02 non-mirrored arrow icon"
+                " — use Icons.AutoMirrored.Filled"
+            )
+
+
 def check_file(path: Path) -> None:
     raw = path.read_text(encoding="utf-8")
     src = strip_comments(raw)
@@ -107,6 +137,8 @@ def check_file(path: Path) -> None:
                     break
 
     # A11Y-03 — a11y labels are localised, never inline text.
+    check_rtl(path, src, rel)
+
     for line_no, line in enumerate(raw.splitlines(), start=1):
         if CONTENT_DESC_LITERAL.search(line):
             errors.append(
@@ -126,6 +158,12 @@ def string_keys(path: Path) -> set[str]:
 
 
 APOSTROPHE = re.compile(r"(?<!\\)'")
+
+# `%d`, `%1$d`, `%02d` — any integer conversion in a translatable string.
+INTEGER_FORMAT = re.compile(r"%(?:\d+\$)?[0-9#+\-]*d")
+
+ABSOLUTE_PADDING = re.compile(r"(?:padding|absolutePadding)\s*\([^)]*\b(?:left|right)\s*=")
+NON_MIRRORED_ARROW = re.compile(r"Icons\.Default\.(?:ArrowBack|ArrowForward)")
 
 
 def check_apostrophes(path: Path) -> None:
@@ -147,6 +185,8 @@ def check_i18n() -> None:
             continue
         check_apostrophes(base)
         check_apostrophes(en)
+        check_digits(base)
+        check_digits(en)
         ar_keys = string_keys(base)
         en_keys = string_keys(en)
         module = base.parent.parent.parent.parent.relative_to(ROOT)
@@ -168,7 +208,10 @@ def main() -> int:
         print(f"\n{len(errors)} accessibility/localisation problem(s).", file=sys.stderr)
         return 1
 
-    print(f"a11y: {len(sources)} Compose files clean (labels, 48dp targets, strings).")
+    print(
+        f"a11y: {len(sources)} Compose files clean"
+        " (labels, 48dp targets, strings, RTL, digits)."
+    )
     return 0
 
 

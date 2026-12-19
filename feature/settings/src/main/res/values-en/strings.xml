@@ -24,7 +24,7 @@
     <string name="settings_export_bookmarks">Export bookmarks (HTML)</string>
     <string name="settings_import_bookmarks">Import bookmarks</string>
     <string name="settings_exported">Bookmarks exported</string>
-    <string name="settings_imported">Imported %1$d bookmarks</string>
+    <string name="settings_imported">Imported %1$s bookmarks</string>
     <string name="settings_operation_failed">Could not complete the operation</string>
 
     <string name="settings_data_saver">Data saver</string>
@@ -43,7 +43,7 @@
     <string name="settings_about_open">About · licenses and privacy</string>
     <string name="about_title">About</string>
     <string name="about_app_name">Sigma</string>
-    <string name="about_build">Version %1$s (build %2$d)</string>
+    <string name="about_build">Version %1$s (build %2$s)</string>
     <string name="about_tagline">An Arabic browser that runs on your device: no account, no tracking, and nothing about your browsing sent anywhere.</string>
     <string name="about_section_legal">Legal</string>
     <string name="about_privacy">Privacy</string>

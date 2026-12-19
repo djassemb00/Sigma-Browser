@@ -24,7 +24,7 @@
     <string name="settings_export_bookmarks">تصدير المفضلة (HTML)</string>
     <string name="settings_import_bookmarks">استيراد المفضلة</string>
     <string name="settings_exported">تم تصدير المفضلة</string>
-    <string name="settings_imported">تم استيراد %1$d مفضلة</string>
+    <string name="settings_imported">تم استيراد %1$s مفضلة</string>
     <string name="settings_operation_failed">تعذّر إكمال العملية</string>
 
     <string name="settings_data_saver">وضع توفير البيانات</string>
@@ -43,7 +43,7 @@
     <string name="settings_about_open">عن التطبيق · التراخيص والخصوصية</string>
     <string name="about_title">عن التطبيق</string>
     <string name="about_app_name">سيغما</string>
-    <string name="about_build">الإصدار %1$s (بنية %2$d)</string>
+    <string name="about_build">الإصدار %1$s (بنية %2$s)</string>
     <string name="about_tagline">متصفح عربي يعمل على جهازك: بلا حساب، بلا تتبّع، وبلا إرسال لتصفّحك إلى أي خادم.</string>
     <string name="about_section_legal">القانوني</string>
     <string name="about_privacy">الخصوصية</string>

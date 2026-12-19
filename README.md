@@ -6,11 +6,11 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 ## الحالة | Status
 
-🚧 **نسخة v0.30.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8 + بوابتا إمكانية وصول وحجم + معالجة أخطاء).
+🚧 **نسخة v0.31.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8 + بوابتا إمكانية وصول وحجم + معالجة أخطاء).
 
 ## التثبيت (بناء تجريبي)
 
-نزّل APK من [الإصدار v0.30.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.30.0). هناك **نسختان من نفس الكود**:
+نزّل APK من [الإصدار v0.31.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.31.0). هناك **نسختان من نفس الكود**:
 
 | الملف | الحجم | المحرك | متى تختاره |
 |---|---|---|---|
@@ -68,12 +68,12 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 - **المجموعات**: احفظ الصفحة في مجموعة من القائمة، وتصفّح المجموعات من تبويب في المكتبة (التبويبات الخاصة لا تُحفظ)
 - **إعدادات محرك البحث**: DuckDuckGo · Google · Bing · Startpage · Brave · Ecosia
 - واجهة Compose: شريط عنوان موحّد بنجمة المفضلة، صفحة بداية عربية، تبويبات، قائمة
-- `CrashReport` (تنقيح تقارير الانهيار) + `UrlParser` + `SearchEngine` + `ThemeMode` + `BookmarkBackup` + `CollectionNames` + حالة الواجهة مع **104 اختبار وحدة**
+- `CrashReport` (تنقيح تقارير الانهيار) + `UrlParser` + `SearchEngine` + `ThemeMode` + `BookmarkBackup` + `CollectionNames` + حالة الواجهة مع **106 اختبار وحدة**
 - فتح روابط `http/https` من تطبيقات أخرى
 - CI: فحص بنية + تدقيق تبعيات + **تدقيق إمكانية وصول** + **ميزانية حجم** + اختبارات + بناء APK
 
 **الوثائق:**
-[الخطة](docs/PLAN_AR.md) · [البناء](docs/BUILD.md) · [الأداء والقياس](docs/PERF_AR.md) · [معالجة الأخطاء](docs/ERRORS_AR.md) · [الإصدار والتوقيع](docs/RELEASE_AR.md) · [الاختبار المغلق](docs/CLOSED_TESTING_AR.md) · [صفحة المتجر](docs/STORE_LISTING_AR.md) · [الامتثال وData safety](docs/DATA_SAFETY_AR.md) · [قرار الإطلاق](docs/GO_NO_GO_AR.md) · [الخصوصية](docs/PRIVACY_AR.md)
+[الخطة](docs/PLAN_AR.md) · [التوطين وRTL](docs/I18N_AR.md) · [البناء](docs/BUILD.md) · [الأداء والقياس](docs/PERF_AR.md) · [معالجة الأخطاء](docs/ERRORS_AR.md) · [الإصدار والتوقيع](docs/RELEASE_AR.md) · [الاختبار المغلق](docs/CLOSED_TESTING_AR.md) · [صفحة المتجر](docs/STORE_LISTING_AR.md) · [الامتثال وData safety](docs/DATA_SAFETY_AR.md) · [قرار الإطلاق](docs/GO_NO_GO_AR.md) · [الخصوصية](docs/PRIVACY_AR.md)
 
 **قادم:** قياس الأداء على جهاز ضعيف، اختبارات واجهة آلية، أذونات الكاميرا/الميكروفون، استعادة سجل الرجوع، عدّاد الحجب، إدارة التحميلات داخل التطبيق، التوقيع والنشر على Play. التفاصيل في [`docs/BUILD.md`](docs/BUILD.md).
 

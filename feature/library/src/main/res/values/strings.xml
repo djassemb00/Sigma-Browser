@@ -17,5 +17,5 @@
     <string name="library_open">فتح</string>
     <string name="library_collections">المجموعات</string>
     <string name="library_empty_collections">لا توجد مجموعات بعد. احفظ صفحة من قائمة المتصفح.</string>
-    <string name="library_collection_count">%1$d عنصر</string>
+    <string name="library_collection_count">%1$s عنصر</string>
 </resources>

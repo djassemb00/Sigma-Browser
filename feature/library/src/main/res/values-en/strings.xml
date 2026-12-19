@@ -17,5 +17,5 @@
     <string name="library_open">Open</string>
     <string name="library_collections">Collections</string>
     <string name="library_empty_collections">No collections yet. Save a page from the browser menu.</string>
-    <string name="library_collection_count">%1$d items</string>
+    <string name="library_collection_count">%1$s items</string>
 </resources>

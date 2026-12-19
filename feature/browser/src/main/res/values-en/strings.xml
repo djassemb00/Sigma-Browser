@@ -75,7 +75,7 @@
     <string name="browser_quick_maps">Maps</string>
     <string name="browser_section_tools">Tools</string>
     <string name="browser_section_library">Library</string>
-    <string name="browser_tabs_count">Tabs · %1$d</string>
+    <string name="browser_tabs_count">Tabs · %1$s</string>
     <string name="browser_menu_private_hint">No history, no saved cookies</string>
 
     <string name="browser_crash_title">Sigma closed unexpectedly</string>
@@ -90,12 +90,12 @@
     <string name="browser_reader_smaller">Smaller text</string>
     <string name="browser_reader_larger">Larger text</string>
     <string name="browser_reader_failed">No readable article on this page</string>
-    <string name="browser_reader_meta">%1$s · %2$d words</string>
+    <string name="browser_reader_meta">%1$s · %2$s words</string>
 
     <string name="browser_reader_hint">Show the article alone, without menus or ads</string>
 
     <string name="browser_protection">Protection report</string>
-    <string name="browser_protection_row_hint">%1$d blocked on this page</string>
+    <string name="browser_protection_row_hint">%1$s blocked on this page</string>
     <string name="browser_protection_title">Protection report</string>
     <string name="browser_protection_count">items blocked by tracking protection on this page</string>
     <string name="browser_protection_zero">Nothing has been blocked on this page yet</string>

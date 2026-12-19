@@ -75,7 +75,7 @@
     <string name="browser_quick_maps">الخرائط</string>
     <string name="browser_section_tools">أدوات</string>
     <string name="browser_section_library">المكتبة</string>
-    <string name="browser_tabs_count">التبويبات · %1$d</string>
+    <string name="browser_tabs_count">التبويبات · %1$s</string>
     <string name="browser_menu_private_hint">بلا سجل ولا كوكيز محفوظة</string>
 
     <string name="browser_crash_title">أُغلق سيغما بشكل غير متوقع</string>
@@ -90,12 +90,12 @@
     <string name="browser_reader_smaller">تصغير الخط</string>
     <string name="browser_reader_larger">تكبير الخط</string>
     <string name="browser_reader_failed">لا يوجد مقال قابل للقراءة في هذه الصفحة</string>
-    <string name="browser_reader_meta">%1$s · %2$d كلمة</string>
+    <string name="browser_reader_meta">%1$s · %2$s كلمة</string>
 
     <string name="browser_reader_hint">اعرض المقال وحده، بلا قوائم ولا إعلانات</string>
 
     <string name="browser_protection">تقرير الحماية</string>
-    <string name="browser_protection_row_hint">%1$d عنصرًا محجوبًا في هذه الصفحة</string>
+    <string name="browser_protection_row_hint">%1$s عنصرًا محجوبًا في هذه الصفحة</string>
     <string name="browser_protection_title">تقرير الحماية</string>
     <string name="browser_protection_count">عنصرًا حجبها محرك التتبّع في هذه الصفحة</string>
     <string name="browser_protection_zero">لم يُحجب شيء في هذه الصفحة بعد</string>
