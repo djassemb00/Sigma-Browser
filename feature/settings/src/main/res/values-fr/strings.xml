@@ -15,7 +15,7 @@
     <string name="settings_cancel">Annuler</string>
     <string name="settings_about">À propos</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="settings_about_body">Sigma est un navigateur pensé d’abord pour l’arabe, construit sur GeckoView. Il ne collecte aucune donnée de navigation et bloque les publicités et les traqueurs sur l’appareil.</string>
+    <string name="settings_about_body">Sigma Web est un navigateur pensé d’abord pour l’arabe, construit sur GeckoView. Il ne collecte aucune donnée de navigation et bloque les publicités et les traqueurs sur l’appareil.</string>
     <string name="settings_history_cleared">Historique effacé</string>
     <string name="settings_bookmarks_cleared">Marque-pages effacés</string>
     <string name="settings_theme">Apparence</string>
@@ -40,14 +40,14 @@
     <string name="settings_permissions_cleared">Autorisations de sites mémorisées effacées</string>
     <string name="settings_about_open">À propos · licences et confidentialité</string>
     <string name="about_title">À propos</string>
-    <string name="about_app_name">Sigma</string>
+    <string name="about_app_name">Sigma Web</string>
     <string name="about_build">Version %1$s (build %2$s)</string>
     <string name="about_tagline">Un navigateur arabe qui tourne sur votre appareil : pas de compte, pas de pistage, et rien de votre navigation envoyé nulle part.</string>
     <string name="about_section_legal">Mentions légales</string>
     <string name="about_privacy">Confidentialité</string>
     <string name="about_privacy_hint">Ce qui reste sur votre appareil et ce que nous ne collectons jamais</string>
     <string name="about_privacy_title">Politique de confidentialité</string>
-    <string name="about_privacy_body">Sigma n’a ni compte ni serveur propre, et votre historique de navigation n’est jamais envoyé nulle part.\n\nStocké uniquement sur votre appareil : l’historique, les marque-pages, les collections, les réglages, les autorisations de sites que vous avez acceptées et l’état des onglets ouverts. Les onglets privés n’écrivent rien sur le disque.\n\nAutorisations demandées : Internet uniquement. Ni position, ni caméra, ni contacts, pas d’identifiant publicitaire, pas d’outil d’analyse.\n\nLe bloqueur de publicités fonctionne dans l’application avec des règles intégrées, ne contacte aucun serveur et ne se met pas à jour tout seul.\n\nLa politique complète est le fichier PRIVACY_AR.md du dépôt.</string>
+    <string name="about_privacy_body">Sigma Web n’a ni compte ni serveur propre, et votre historique de navigation n’est jamais envoyé nulle part.\n\nStocké uniquement sur votre appareil : l’historique, les marque-pages, les collections, les réglages, les autorisations de sites que vous avez acceptées et l’état des onglets ouverts. Les onglets privés n’écrivent rien sur le disque.\n\nAutorisations demandées : Internet uniquement. Ni position, ni caméra, ni contacts, pas d’identifiant publicitaire, pas d’outil d’analyse.\n\nLe bloqueur de publicités fonctionne dans l’application avec des règles intégrées, ne contacte aucun serveur et ne se met pas à jour tout seul.\n\nLa politique complète est le fichier PRIVACY_AR.md du dépôt.</string>
     <string name="about_licenses">Licences</string>
     <string name="about_licenses_hint">Les composants open source sur lesquels l’application est construite</string>
     <string name="about_licenses_title">Licences</string>

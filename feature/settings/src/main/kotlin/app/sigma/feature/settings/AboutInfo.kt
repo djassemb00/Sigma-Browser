@@ -49,7 +49,7 @@ object AboutInfo {
 
     val components: List<AboutComponent> = listOf(
         AboutComponent(
-            name = "Sigma",
+            name = "Sigma Web",
             license = APP_LICENSE,
             noteRes = R.string.about_component_sigma,
             linkUrl = LICENSE_URL,

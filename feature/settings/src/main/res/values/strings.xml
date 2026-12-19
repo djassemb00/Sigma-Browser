@@ -13,7 +13,7 @@
     <string name="settings_cancel">إلغاء</string>
     <string name="settings_about">حول التطبيق</string>
     <string name="settings_version">الإصدار %1$s</string>
-    <string name="settings_about_body">سيغما متصفح عربي مبني على محرك GeckoView. لا يجمع بيانات التصفح، ويحجب الإعلانات والمتتبعات على الجهاز.</string>
+    <string name="settings_about_body">سيغما ويب متصفح عربي مبني على محرك GeckoView. لا يجمع بيانات التصفح، ويحجب الإعلانات والمتتبعات على الجهاز.</string>
     <string name="settings_history_cleared">تم مسح السجل</string>
     <string name="settings_bookmarks_cleared">تم مسح المفضلة</string>
     <string name="settings_theme">المظهر</string>
@@ -42,14 +42,14 @@
     <string name="settings_permissions_cleared">مُسحت أذونات المواقع المحفوظة</string>
     <string name="settings_about_open">عن التطبيق · التراخيص والخصوصية</string>
     <string name="about_title">عن التطبيق</string>
-    <string name="about_app_name">سيغما</string>
+    <string name="about_app_name">سيغما ويب</string>
     <string name="about_build">الإصدار %1$s (بنية %2$s)</string>
     <string name="about_tagline">متصفح عربي يعمل على جهازك: بلا حساب، بلا تتبّع، وبلا إرسال لتصفّحك إلى أي خادم.</string>
     <string name="about_section_legal">القانوني</string>
     <string name="about_privacy">الخصوصية</string>
     <string name="about_privacy_hint">ما يُحفظ على جهازك وما لا نجمعه</string>
     <string name="about_privacy_title">سياسة الخصوصية</string>
-    <string name="about_privacy_body">لا يوجد في سيغما حساب ولا خادم خاص به، ولا يُرسل سجل تصفّحك إلى أي جهة.\n\nيُحفظ على جهازك فقط: السجل، المفضلة، المجموعات، إعداداتك، أذونات المواقع التي وافقت عليها، وحالة التبويبات المفتوحة. التبويبات الخاصة لا تكتب شيئًا على القرص.\n\nالأذونات المطلوبة: الإنترنت فقط. لا إذن موقع ولا كاميرا ولا جهات اتصال، ولا معرّف إعلاني، ولا أدوات تحليل.\n\nحاجب الإعلانات يعمل داخل التطبيق بقواعد مدمجة ولا يتصل بخادم، ولا يُحدَّث تلقائيًا.\n\nالنص الكامل للسياسة في ملف PRIVACY_AR.md داخل المستودع.</string>
+    <string name="about_privacy_body">لا يوجد في سيغما ويب حساب ولا خادم خاص به، ولا يُرسل سجل تصفّحك إلى أي جهة.\n\nيُحفظ على جهازك فقط: السجل، المفضلة، المجموعات، إعداداتك، أذونات المواقع التي وافقت عليها، وحالة التبويبات المفتوحة. التبويبات الخاصة لا تكتب شيئًا على القرص.\n\nالأذونات المطلوبة: الإنترنت فقط. لا إذن موقع ولا كاميرا ولا جهات اتصال، ولا معرّف إعلاني، ولا أدوات تحليل.\n\nحاجب الإعلانات يعمل داخل التطبيق بقواعد مدمجة ولا يتصل بخادم، ولا يُحدَّث تلقائيًا.\n\nالنص الكامل للسياسة في ملف PRIVACY_AR.md داخل المستودع.</string>
     <string name="about_licenses">التراخيص</string>
     <string name="about_licenses_hint">المكوّنات مفتوحة المصدر التي بُني عليها التطبيق</string>
     <string name="about_licenses_title">التراخيص</string>

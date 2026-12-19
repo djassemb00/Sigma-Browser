@@ -13,7 +13,7 @@
     <string name="settings_cancel">Cancel</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="settings_about_body">Sigma is an Arabic-first browser built on GeckoView. It does not collect browsing data and blocks ads and trackers on-device.</string>
+    <string name="settings_about_body">Sigma Web is an Arabic-first browser built on GeckoView. It does not collect browsing data and blocks ads and trackers on-device.</string>
     <string name="settings_history_cleared">History cleared</string>
     <string name="settings_bookmarks_cleared">Bookmarks cleared</string>
     <string name="settings_theme">Appearance</string>
@@ -42,14 +42,14 @@
     <string name="settings_permissions_cleared">Remembered site permissions cleared</string>
     <string name="settings_about_open">About · licenses and privacy</string>
     <string name="about_title">About</string>
-    <string name="about_app_name">Sigma</string>
+    <string name="about_app_name">Sigma Web</string>
     <string name="about_build">Version %1$s (build %2$s)</string>
     <string name="about_tagline">An Arabic browser that runs on your device: no account, no tracking, and nothing about your browsing sent anywhere.</string>
     <string name="about_section_legal">Legal</string>
     <string name="about_privacy">Privacy</string>
     <string name="about_privacy_hint">What stays on your device and what we never collect</string>
     <string name="about_privacy_title">Privacy policy</string>
-    <string name="about_privacy_body">Sigma has no account and no server of its own, and your browsing history is never sent anywhere.\n\nStored on your device only: history, bookmarks, collections, settings, the site permissions you approved, and the state of open tabs. Private tabs write nothing to disk.\n\nPermissions requested: internet only. No location, camera or contacts, no advertising id, no analytics.\n\nThe ad blocker runs inside the app with bundled rules, contacts no server, and does not update itself.\n\nThe full policy is the PRIVACY_AR.md file in the repository.</string>
+    <string name="about_privacy_body">Sigma Web has no account and no server of its own, and your browsing history is never sent anywhere.\n\nStored on your device only: history, bookmarks, collections, settings, the site permissions you approved, and the state of open tabs. Private tabs write nothing to disk.\n\nPermissions requested: internet only. No location, camera or contacts, no advertising id, no analytics.\n\nThe ad blocker runs inside the app with bundled rules, contacts no server, and does not update itself.\n\nThe full policy is the PRIVACY_AR.md file in the repository.</string>
     <string name="about_licenses">Licenses</string>
     <string name="about_licenses_hint">The open-source components this app is built on</string>
     <string name="about_licenses_title">Licenses</string>

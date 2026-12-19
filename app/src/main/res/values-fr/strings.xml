@@ -2,5 +2,5 @@
 <!-- Traduction francaise initiale (brouillon). A relire par un traducteur
      avant publication sur le Play Store : voir docs/I18N_AR.md. -->
 <resources>
-    <string name="app_name">Sigma</string>
+    <string name="app_name">Sigma Web</string>
 </resources>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproducible Play Store artwork for Sigma Browser.
+"""Reproducible Play Store artwork for Sigma Web.
 
 Generates exactly two files, both required by Google Play:
 

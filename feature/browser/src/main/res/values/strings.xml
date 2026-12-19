@@ -60,7 +60,7 @@
     <string name="browser_dismiss">إغلاق</string>
     <string name="browser_search_in">ابحث في %1$s</string>
     <string name="browser_home">الصفحة الرئيسية</string>
-    <string name="browser_brand_name">سيغما</string>
+    <string name="browser_brand_name">سيغما ويب</string>
     <string name="browser_brand_subtitle">متصفح عربي يحترم خصوصيتك</string>
     <string name="browser_home_greeting">إلى أين الآن؟</string>
     <string name="browser_privacy_pill">محمي</string>
@@ -78,7 +78,7 @@
     <string name="browser_tabs_count">التبويبات · %1$s</string>
     <string name="browser_menu_private_hint">بلا سجل ولا كوكيز محفوظة</string>
 
-    <string name="browser_crash_title">أُغلق سيغما بشكل غير متوقع</string>
+    <string name="browser_crash_title">أُغلق سيغما ويب بشكل غير متوقع</string>
     <string name="browser_crash_body">لا شيء أُرسل من تلقاء نفسه. التقرير مُنقّح من الروابط والبريد، ويمكنك نسخه لمشاركته إن أردت.</string>
     <string name="browser_crash_copy">نسخ التقرير</string>
     <string name="browser_crash_dismiss">تجاهل</string>
@@ -100,7 +100,7 @@
     <string name="browser_protection_count">عنصرًا حجبها محرك التتبّع في هذه الصفحة</string>
     <string name="browser_protection_zero">لم يُحجب شيء في هذه الصفحة بعد</string>
     <string name="browser_protection_note_local">الحجب يحدث داخل المحرك على جهازك: لا خادم وسيط، ولا شيء يُرسل إلى أي جهة.</string>
-    <string name="browser_protection_note_layers">هذا الرقم من حماية التتبّع المدمجة في المحرك. قائمة سيغما تحجب شبكات الإعلانات المعروفة كطبقة منفصلة، ولا تُحتسب هنا.</string>
+    <string name="browser_protection_note_layers">هذا الرقم من حماية التتبّع المدمجة في المحرك. قائمة سيغما ويب تحجب شبكات الإعلانات المعروفة كطبقة منفصلة، ولا تُحتسب هنا.</string>
     <string name="browser_protection_close">إغلاق</string>
 
     <string name="downloads_title">التحميلات</string>
@@ -118,17 +118,17 @@
     <string name="downloads_cancel">إلغاء</string>
     <string name="downloads_remove">حذف</string>
     <string name="downloads_no_app">لا يوجد تطبيق على جهازك يفتح هذا النوع من الملفات</string>
-    <string name="downloads_note">نظام أندرويد هو من يحمّل الملفات ويحفظها في مجلد التنزيلات؛ سيغما يعرضها فقط ولا يرسلها إلى أي جهة.</string>
+    <string name="downloads_note">نظام أندرويد هو من يحمّل الملفات ويحفظها في مجلد التنزيلات؛ سيغما ويب يعرضها فقط ولا يرسلها إلى أي جهة.</string>
 
     <string name="browser_data_saver_chip">وضع توفير البيانات مفعّل</string>
 
     <string name="browser_protection_blocker_off">حجب الإعلانات متوقف الآن من الإعدادات، فلا تُحتسب شبكات الإعلانات في هذا الرقم.</string>
 
     <string name="private_lock_title">التبويبات الخاصة مقفلة</string>
-    <string name="private_lock_hint">افتح القفل برمز جهازك أو ببصمتك. سيغما لا يعرف الرمز ولا يخزّنه.</string>
+    <string name="private_lock_hint">افتح القفل برمز جهازك أو ببصمتك. سيغما ويب لا يعرف الرمز ولا يخزّنه.</string>
     <string name="private_lock_unlock">فتح القفل</string>
     <string name="private_lock_system_title">فتح التبويبات الخاصة</string>
-    <string name="private_lock_system_description">أكّد أنه أنت لعرض التبويبات الخاصة في سيغما</string>
+    <string name="private_lock_system_description">أكّد أنه أنت لعرض التبويبات الخاصة في سيغما ويب</string>
 
     <string name="browser_permission_remember">تذكّر قراري لهذا الموقع (%1$s)</string>
 </resources>

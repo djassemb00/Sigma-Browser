@@ -62,7 +62,7 @@
     <string name="browser_dismiss">Fermer</string>
     <string name="browser_search_in">Rechercher avec %1$s</string>
     <string name="browser_home">Accueil</string>
-    <string name="browser_brand_name">Sigma</string>
+    <string name="browser_brand_name">Sigma Web</string>
     <string name="browser_brand_subtitle">Un navigateur privé, pensé d’abord pour l’arabe</string>
     <string name="browser_home_greeting">Où aller ?</string>
     <string name="browser_privacy_pill">Protégé</string>
@@ -79,7 +79,7 @@
     <string name="browser_section_library">Bibliothèque</string>
     <string name="browser_tabs_count">Onglets · %1$s</string>
     <string name="browser_menu_private_hint">Aucun historique, aucun cookie enregistré</string>
-    <string name="browser_crash_title">Sigma s’est fermé de façon inattendue</string>
+    <string name="browser_crash_title">Sigma Web s’est fermé de façon inattendue</string>
     <string name="browser_crash_body">Rien n’a été envoyé nulle part. Le rapport est nettoyé des liens et des adresses e-mail, et c’est vous qui décidez de le partager.</string>
     <string name="browser_crash_copy">Copier le rapport</string>
     <string name="browser_crash_dismiss">Fermer</string>
@@ -98,7 +98,7 @@
     <string name="browser_protection_count">éléments bloqués par la protection contre le pistage sur cette page</string>
     <string name="browser_protection_zero">Rien n’a encore été bloqué sur cette page</string>
     <string name="browser_protection_note_local">Le blocage a lieu dans le moteur, sur votre appareil : pas de proxy, rien n’est envoyé.</string>
-    <string name="browser_protection_note_layers">Ce nombre vient de la protection contre le pistage intégrée au moteur. La liste Sigma bloque les réseaux publicitaires connus dans une couche séparée et n’est pas comptée ici.</string>
+    <string name="browser_protection_note_layers">Ce nombre vient de la protection contre le pistage intégrée au moteur. La liste Sigma Web bloque les réseaux publicitaires connus dans une couche séparée et n’est pas comptée ici.</string>
     <string name="browser_protection_close">Fermer</string>
     <string name="downloads_title">Téléchargements</string>
     <string name="downloads_close">Fermer</string>
@@ -115,13 +115,13 @@
     <string name="downloads_cancel">Annuler</string>
     <string name="downloads_remove">Supprimer</string>
     <string name="downloads_no_app">Aucune application de cet appareil ne peut ouvrir ce type de fichier</string>
-    <string name="downloads_note">Android télécharge les fichiers et les range dans le dossier Téléchargements ; Sigma ne fait que les lister et ne les envoie nulle part.</string>
+    <string name="downloads_note">Android télécharge les fichiers et les range dans le dossier Téléchargements ; Sigma Web ne fait que les lister et ne les envoie nulle part.</string>
     <string name="browser_data_saver_chip">Économiseur de données activé</string>
     <string name="browser_protection_blocker_off">Le blocage des publicités est désactivé dans les paramètres : les réseaux publicitaires ne sont donc pas comptés ici.</string>
     <string name="private_lock_title">Les onglets privés sont verrouillés</string>
-    <string name="private_lock_hint">Déverrouillez avec le code ou l’empreinte de l’appareil. Sigma ne le voit ni ne le stocke.</string>
+    <string name="private_lock_hint">Déverrouillez avec le code ou l’empreinte de l’appareil. Sigma Web ne le voit ni ne le stocke.</string>
     <string name="private_lock_unlock">Déverrouiller</string>
     <string name="private_lock_system_title">Déverrouiller les onglets privés</string>
-    <string name="private_lock_system_description">Confirmez votre identité pour afficher les onglets privés dans Sigma</string>
+    <string name="private_lock_system_description">Confirmez votre identité pour afficher les onglets privés dans Sigma Web</string>
     <string name="browser_permission_remember">Mémoriser mon choix pour ce site (%1$s)</string>
 </resources>

@@ -60,7 +60,7 @@
     <string name="browser_dismiss">Dismiss</string>
     <string name="browser_search_in">Search with %1$s</string>
     <string name="browser_home">Home</string>
-    <string name="browser_brand_name">Sigma</string>
+    <string name="browser_brand_name">Sigma Web</string>
     <string name="browser_brand_subtitle">An Arabic-first private browser</string>
     <string name="browser_home_greeting">Where to?</string>
     <string name="browser_privacy_pill">Protected</string>
@@ -78,7 +78,7 @@
     <string name="browser_tabs_count">Tabs · %1$s</string>
     <string name="browser_menu_private_hint">No history, no saved cookies</string>
 
-    <string name="browser_crash_title">Sigma closed unexpectedly</string>
+    <string name="browser_crash_title">Sigma Web closed unexpectedly</string>
     <string name="browser_crash_body">Nothing was sent anywhere. The report is scrubbed of links and e-mail, and you decide whether to share it.</string>
     <string name="browser_crash_copy">Copy report</string>
     <string name="browser_crash_dismiss">Dismiss</string>
@@ -100,7 +100,7 @@
     <string name="browser_protection_count">items blocked by tracking protection on this page</string>
     <string name="browser_protection_zero">Nothing has been blocked on this page yet</string>
     <string name="browser_protection_note_local">Blocking happens inside the engine on your device: no proxy, nothing sent anywhere.</string>
-    <string name="browser_protection_note_layers">This number comes from the built-in tracking protection of the engine. The Sigma list blocks known ad networks as a separate layer and is not counted here.</string>
+    <string name="browser_protection_note_layers">This number comes from the built-in tracking protection of the engine. The Sigma Web list blocks known ad networks as a separate layer and is not counted here.</string>
     <string name="browser_protection_close">Close</string>
 
     <string name="downloads_title">Downloads</string>
@@ -118,17 +118,17 @@
     <string name="downloads_cancel">Cancel</string>
     <string name="downloads_remove">Delete</string>
     <string name="downloads_no_app">No app on your device can open this kind of file</string>
-    <string name="downloads_note">Android downloads the files and stores them in the Downloads folder; Sigma only lists them and sends them nowhere.</string>
+    <string name="downloads_note">Android downloads the files and stores them in the Downloads folder; Sigma Web only lists them and sends them nowhere.</string>
 
     <string name="browser_data_saver_chip">Data saver is on</string>
 
     <string name="browser_protection_blocker_off">Ad blocking is currently off in settings, so ad networks are not counted in this number.</string>
 
     <string name="private_lock_title">Private tabs are locked</string>
-    <string name="private_lock_hint">Unlock with your device PIN or fingerprint. Sigma never sees or stores it.</string>
+    <string name="private_lock_hint">Unlock with your device PIN or fingerprint. Sigma Web never sees or stores it.</string>
     <string name="private_lock_unlock">Unlock</string>
     <string name="private_lock_system_title">Unlock private tabs</string>
-    <string name="private_lock_system_description">Confirm it is you to show the private tabs in Sigma</string>
+    <string name="private_lock_system_description">Confirm it is you to show the private tabs in Sigma Web</string>
 
     <string name="browser_permission_remember">Remember my choice for this site (%1$s)</string>
 </resources>

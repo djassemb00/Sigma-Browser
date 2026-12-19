@@ -28,7 +28,7 @@
             </intent-filter>
 
             <!-- Browser role: open links from other apps and let the user pick
-                 Sigma as their default browser. -->
+                 Sigma Web as their default browser. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

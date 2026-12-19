@@ -22,7 +22,7 @@ class AboutInfoTest {
 
     @Test
     fun `the app lists itself with the license the repository ships`() {
-        assertEquals(AboutInfo.APP_LICENSE, AboutInfo.componentFor("Sigma")?.license)
+        assertEquals(AboutInfo.APP_LICENSE, AboutInfo.componentFor("Sigma Web")?.license)
         assertEquals("MPL 2.0", AboutInfo.APP_LICENSE)
         assertTrue(AboutInfo.LICENSE_URL.endsWith("/LICENSE"))
     }
@@ -61,7 +61,7 @@ class AboutInfoTest {
                 component.licenseText != null || component.linkUrl != null,
             )
         }
-        assertEquals(AboutInfo.LICENSE_URL, AboutInfo.componentFor("Sigma")?.linkUrl)
+        assertEquals(AboutInfo.LICENSE_URL, AboutInfo.componentFor("Sigma Web")?.linkUrl)
         AboutInfo.components.mapNotNull { it.linkUrl }.forEach { url ->
             assertTrue("not https: $url", url.startsWith("https://"))
         }
