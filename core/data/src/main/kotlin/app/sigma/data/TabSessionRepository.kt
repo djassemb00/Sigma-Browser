@@ -17,15 +17,16 @@ data class SavedTab(
 )
 
 /**
- * Which tabs may carry a session state, and whether a restored tab still needs
- * its URL loaded. Both rules exist to prevent a double load and a private leak.
+ * Which tabs may carry a session state.
+ *
+ * Whether the URL still has to be loaded is decided by the engine itself: it
+ * applies the state while the session is closed and falls back to the URL when
+ * that fails. Keeping a second copy of that rule here is how the two drift apart.
  */
 object TabRestore {
 
     fun stateFor(isPrivate: Boolean, sessionState: String?): String? =
         if (isPrivate) null else sessionState?.takeIf { it.isNotBlank() }
-
-    fun shouldLoadUrl(restored: Boolean): Boolean = !restored
 }
 
 interface TabSessionRepository {

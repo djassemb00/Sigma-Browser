@@ -16,6 +16,8 @@ data class AboutComponent(
     @StringRes val noteRes: Int,
     /** Full license text when the license requires shipping it with the binary. */
     val licenseText: String? = null,
+    /** Where to read it when it is too long to ship, or lives in the repository. */
+    val linkUrl: String? = null,
 )
 
 /**
@@ -46,6 +48,7 @@ object AboutInfo {
             name = "Sigma",
             license = APP_LICENSE,
             noteRes = R.string.about_component_sigma,
+            linkUrl = LICENSE_URL,
         ),
         AboutComponent(
             name = "GeckoView",

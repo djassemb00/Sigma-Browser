@@ -57,16 +57,12 @@ object DataSaver {
 
     fun fromStored(stored: Boolean?): Boolean = stored ?: DEFAULT_ENABLED
 
-    /** WebView-level image blocking. */
-    fun imagesEnabled(enabled: Boolean): Boolean = !enabled
-
-    /** Whether we may open sockets to fetch site icons. */
+    /**
+     * Whether we may open sockets to fetch site icons. Image blocking itself is
+     * decided in one place, [app.sigma.engine.DataSaverOptions.of], so there is
+     * no second copy of that rule here.
+     */
     fun faviconsEnabled(enabled: Boolean): Boolean = !enabled
-
-    /** The optional layers stay off until the user names them. */
-    const val DEFAULT_EXTRA_ENABLED = false
-
-    fun extraFromStored(stored: Boolean?): Boolean = stored ?: DEFAULT_EXTRA_ENABLED
 }
 
 /**

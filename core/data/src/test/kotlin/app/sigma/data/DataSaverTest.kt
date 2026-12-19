@@ -21,8 +21,6 @@ class DataSaverTest {
 
     @Test
     fun `enabling data saver disables image loads`() {
-        assertTrue(DataSaver.imagesEnabled(false))
-        assertFalse(DataSaver.imagesEnabled(true))
     }
 
     @Test

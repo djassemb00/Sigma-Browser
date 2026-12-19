@@ -210,11 +210,19 @@ fun AboutScreen(
                         .verticalScroll(rememberScrollState()),
                 ) {
                     AboutInfo.components.forEach { component ->
+                        val readable = component.licenseText != null || component.linkUrl != null
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable(enabled = component.licenseText != null) {
-                                    licenseText = component
+                                .clickable(enabled = readable) {
+                                    val text = component.licenseText
+                                    if (text != null) {
+                                        licenseText = component
+                                    } else {
+                                        // Too long to ship inside the APK, so it
+                                        // opens where it is published.
+                                        component.linkUrl?.let(openLink)
+                                    }
                                 }
                                 .padding(vertical = 8.dp),
                         ) {
@@ -227,7 +235,7 @@ fun AboutScreen(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            if (component.licenseText != null) {
+                            if (readable) {
                                 Text(
                                     text = stringResource(R.string.about_license_open),
                                     style = MaterialTheme.typography.labelMedium,

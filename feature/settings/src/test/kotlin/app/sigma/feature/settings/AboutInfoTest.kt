@@ -52,6 +52,19 @@ class AboutInfoTest {
     }
 
     @Test
+    fun `every component can be read from the dialog`() {
+        // A row that shows a license but cannot open it is a dead end: each one
+        // either carries its full text or points at where it is published.
+        AboutInfo.components.forEach { component ->
+            assertTrue(
+                "${component.name} has neither a license text nor a link",
+                component.licenseText != null || component.linkUrl != null,
+            )
+        }
+        assertEquals(AboutInfo.LICENSE_URL, AboutInfo.componentFor("Sigma")?.linkUrl)
+    }
+
+    @Test
     fun `version label shows the version and the build number`() {
         assertEquals("0.30.0 (31)", AboutInfo.versionLabel("0.30.0", 31))
     }
