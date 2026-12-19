@@ -1,7 +1,7 @@
 ID,Title,Description,Phase,Priority,EstimateDays,Labels,Status
 SIG-001,مقابلات المستخدمين,10-15 مقابلة، سؤال محوري: ما أكثر شيء يزعجك في متصفحك؟,0,P0,2,research,TODO
 SIG-002,تحليل المنافسين,مصفوفة 5 منافسين (Chrome/Firefox/Brave/DuckDuckGo/Opera Mini) بأرقام من صفحات Play بتاريخ القراءة وشكاوى حقيقية وخلاصة تموضع — docs/COMPETITORS_AR.md,0,P0,1,research,DONE
-SIG-003,تدقيق الاسم والعلامة,التحقق من عدم تعارض Sigma Browser مع علامات مسجلة في فئة البرمجيات,0,P0,0.5,legal,TODO
+SIG-003,تدقيق الاسم والعلامة,تدقيق السوق أُنجز: يوجد متصفح قائم «Sigma AI Browser» من SigmaBrowser OU على Play وmacOS وiOS ونطاق sigmabrowser.com — تعارض في الفئة والاسم (docs/BRAND_CHECK_AR.md). ينقص: قرار الاسم وبحث العلامة الرسمي,0,P0,0.5,legal,PARTIAL
 SIG-004,حسابات المنصات,Play Console، GitHub Org، Supabase، Vercel، Sentry,0,P0,0.5,setup,TODO
 SIG-005,قوالب المستودع,قوالب بلاغ خطأ وطلب ميزة وقالب Pull Request مع فحص خصوصية إلزامي,0,P1,1,setup,DONE
 SIG-006,نموذج Figma أولي,7 شاشات: Home، Browser، Tabs، Bookmarks، Settings، Downloads، Reader,0,P0,2,design,TODO
