@@ -120,9 +120,13 @@ object BlocklistUpdate {
         val value = line.lowercase()
         if (value.length < 3) return null
         if (value.indexOf('.') <= 0 || value.endsWith('.')) return null
-        if (value.contains("..")) return null
-        if (value.startsWith('-') || value.endsWith('-')) return null
         if (!value.all { it in 'a'..'z' || it in '0'..'9' || it == '.' || it == '-' }) return null
+        // Per label, not per string: "bad-.example" starts with a letter and ends
+        // with one, yet its middle label is invalid — a rule the matcher cannot
+        // reason about is a rule that silently never fires.
+        val labels = value.split('.')
+        if (labels.any { it.isEmpty() || it.length > 63 }) return null
+        if (labels.any { it.startsWith('-') || it.endsWith('-') }) return null
         return value
     }
 

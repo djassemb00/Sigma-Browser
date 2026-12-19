@@ -157,12 +157,13 @@ async function downloadedHostsCases() {
   check('https://www.google-analytics.com/analytics.js', true, 'bundled rules survive an empty reply');
 
   // A dotless host is not a domain and must be dropped.
-  nativeHostsReply = { version: 9, hosts: ['nodot', 'ok.example'] };
+  nativeHostsReply = { version: 9, hosts: ['nodot', 'bad-.example', 'ok.example'] };
   refreshHosts();
   await tick();
   await tick();
   check('https://ok.example/x', true, 'a valid entry in a messy reply still applies');
   check('https://nodot/x', false, 'a dotless host is not a rule');
+  check('https://sub.bad-.example/x', false, 'a label starting or ending with a dash is not a rule');
 
   // Before any answer arrives, a top-level navigation retries the request.
   hostsVersion = 0;

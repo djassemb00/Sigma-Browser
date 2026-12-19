@@ -135,6 +135,15 @@ function sanitizeRule(rule) {
   if (!HOST_RULE.test(value) || value.indexOf(".") === -1) {
     return null;
   }
+  // Per label: "bad-.example" passes the whole-string pattern but its label is
+  // invalid, and a rule the matcher cannot reason about never fires.
+  var labels = value.split(".");
+  for (var i = 0; i < labels.length; i++) {
+    var label = labels[i];
+    if (!label || label.length > 63 || label.charAt(0) === "-" || label.charAt(label.length - 1) === "-") {
+      return null;
+    }
+  }
   return value;
 }
 
