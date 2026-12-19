@@ -19,6 +19,8 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 | `sigma-gecko-armeabi-v7a.apk` | 86.7 MB | GeckoView كامل | أجهزة 32-بت |
 | `sigma-gecko-x86_64.apk` | 94.0 MB | GeckoView كامل | المحاكيات |
 
+**قناة التوزيع الحالية: GitHub Releases وحدها.** لا يوجد إصدار على Google Play، ولا خطة لنشره حاليًا (قرار 17 ديسمبر 2026)؛ لذلك **التحديث ليس تلقائيًا**: عُد إلى صفحة الإصدارات ونزّل APK أحدث. التفاصيل وأثر القرار في [`docs/REMAINING_AR.md`](docs/REMAINING_AR.md#٠-قرار-17-ديسمبر-2026-لا-نشر-على-google-play-حاليًا).
+
 النسختان تُثبَّتان معًا (معرّف Lite هو `app.sigma.browser.lite` واسمه «سيغما ويب لايت»)، فتقدر تقارن بينهما على نفس الجهاز.
 
 **عن إمكانية الوصول:** أزرار لا تنزل تحت **48dp**، وكل أيقونة لها وصف منطوق، وكل بطاقة عقدة واحدة يقرأها TalkBack كاملة، وإعداد «إزالة الحركة» في النظام يوقف حركة الظهور والتبديل والتأثيرات. هذه الشروط يفرضها `tools/a11y_audit.py` في CI، فلا تتراجع بالخطأ.
