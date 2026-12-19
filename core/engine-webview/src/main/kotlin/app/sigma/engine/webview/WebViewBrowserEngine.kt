@@ -19,6 +19,7 @@ import android.webkit.WebView
 import org.json.JSONTokener
 import android.webkit.WebViewClient
 import app.sigma.engine.BrowserEngine
+import app.sigma.engine.DataSaverOptions
 import app.sigma.engine.PermissionRequest
 import app.sigma.engine.SitePermission
 import app.sigma.engine.TabListener
