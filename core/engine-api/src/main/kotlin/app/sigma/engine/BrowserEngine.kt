@@ -78,6 +78,16 @@ interface BrowserEngine {
     /** Switches the tab between desktop and mobile user agents, then reloads. */
     fun setDesktopMode(tabId: String, enabled: Boolean)
 
+    /**
+     * Supplies the blocklist rules the app downloaded and verified.
+     *
+     * A provider, not a list, so the engine reads the file on the thread that
+     * asks for it (the extension's message thread) instead of the main thread at
+     * start-up. Called at most once per process; a new list applies on next
+     * launch. Engines that cannot apply foreign rules ignore this.
+     */
+    fun setDownloadedBlockHostsProvider(provider: () -> Pair<Int, List<String>>) {}
+
     /** Grants or denies a previously emitted [PermissionRequest]. */
     fun resolvePermission(requestId: Long, allow: Boolean)
 

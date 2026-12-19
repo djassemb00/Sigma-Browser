@@ -58,6 +58,17 @@ class BlocklistUpdater(
         return runCatching { countRules(listFile.readText()) }.getOrNull()?.takeIf { it > 0 }
     }
 
+    /**
+     * Host rules from the installed list, or empty when only the bundled list
+     * exists. Blocking on an I/O error would be worse than using bundled rules,
+     * so a failure degrades to "no downloaded rules".
+     */
+    fun installedHosts(maxRules: Int = BlocklistUpdate.MAX_HOST_RULES): List<String> {
+        if (!listFile.isFile) return emptyList()
+        return runCatching { BlocklistUpdate.parseHosts(listFile.readText(), maxRules) }
+            .getOrDefault(emptyList())
+    }
+
     fun lastCheckedAt(): Long? = prefs.getLong(KEY_LAST_CHECK, 0L).takeIf { it > 0L }
 
     sealed interface UpdateResult {

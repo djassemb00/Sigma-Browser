@@ -1,6 +1,8 @@
 const fs = require('fs');
 let listener = null;
 let nativeReply = { dataSaver: false };
+// Answers to `{type: "hosts"}`: the app owns the downloaded list.
+let nativeHostsReply = { version: 0, hosts: [] };
 let nativeCalls = 0;
 global.browser = {
   webRequest: {
@@ -13,7 +15,7 @@ global.browser = {
     sendNativeMessage: (app, msg) => {
       nativeCalls++;
       if (app !== 'sigma') throw new Error('wrong native app id: ' + app);
-      return Promise.resolve(nativeReply);
+      return Promise.resolve(msg && msg.type === 'hosts' ? nativeHostsReply : nativeReply);
     }
   }
 };
@@ -107,8 +109,68 @@ async function dataSaverCases() {
   if (nativeCalls < 2) { failed++; console.log('FAIL extension never asked the app for the flag'); }
   else console.log('ok   asked the app for the flag (' + nativeCalls + ' calls)');
 
+  await downloadedHostsCases();
+
   console.log(failed === 0 ? 'ALL BLOCKER CASES PASS' : failed + ' failures');
   process.exit(failed === 0 ? 0 : 1);
+}
+
+/**
+ * Downloaded rules (docs/BLOCKLIST_AR.md): the app validates and signs the list,
+ * the extension only applies it — and still re-sanitises every entry.
+ */
+async function downloadedHostsCases() {
+  const check = (url, expected, label) => {
+    const res = listener({ url });
+    const blocked = !!(res && res.cancel);
+    if (blocked !== expected) {
+      failed++;
+      console.log('FAIL', label, '·', url, 'expected', expected, 'got', blocked);
+    } else {
+      console.log('ok  ', blocked ? 'BLOCK' : 'allow', label, '·', url);
+    }
+  };
+
+  nativeHostsReply = {
+    version: 7,
+    // Mixed case, a URL, a number and an empty string: the extension must keep
+    // only real host names.
+    hosts: ['ads.example', 'Tracker.Example', 'https://evil.example/x', 42, ''],
+  };
+  refreshHosts();
+  await tick();
+  await tick();
+
+  check('https://ads.example/banner.js', true, 'downloaded rule blocks');
+  check('https://sub.tracker.example/pixel.gif', true, 'downloaded rule, subdomain, lower-cased');
+  check('https://www.google-analytics.com/analytics.js', true, 'bundled rule survives the merge');
+  check('https://news.example/app.js', false, 'unrelated host stays allowed');
+  check('https://notads.example/x.js', false, 'a suffix match is not a rule');
+  check('https://evil.example/x', false, 'a URL sent as a rule is ignored');
+
+  // An empty list must remove the downloaded rules, not freeze them in place.
+  nativeHostsReply = { version: 8, hosts: [] };
+  refreshHosts();
+  await tick();
+  await tick();
+  check('https://ads.example/banner.js', false, 'an empty list drops the downloaded rules');
+  check('https://www.google-analytics.com/analytics.js', true, 'bundled rules survive an empty reply');
+
+  // A dotless host is not a domain and must be dropped.
+  nativeHostsReply = { version: 9, hosts: ['nodot', 'ok.example'] };
+  refreshHosts();
+  await tick();
+  await tick();
+  check('https://ok.example/x', true, 'a valid entry in a messy reply still applies');
+  check('https://nodot/x', false, 'a dotless host is not a rule');
+
+  // Before any answer arrives, a top-level navigation retries the request.
+  hostsVersion = 0;
+  nativeHostsReply = { version: 10, hosts: ['late.example'] };
+  listener({ url: 'https://news.example/', type: 'main_frame' });
+  await tick();
+  await tick();
+  check('https://late.example/x', true, 'a navigation retries while no answer has arrived');
 }
 
 dataSaverCases().catch((error) => {

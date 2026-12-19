@@ -15,6 +15,7 @@ import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.WebExtension
 import org.mozilla.geckoview.WebExtensionController
 import org.mozilla.geckoview.WebResponse
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
@@ -96,6 +97,26 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
     @Volatile
     private var dataSaverOptions: DataSaverOptions = DataSaverOptions.OFF
 
+    /** Downloaded rules, read at most once per process (see the interface docs). */
+    @Volatile
+    private var hostsProvider: (() -> Pair<Int, List<String>>)? = null
+
+    @Volatile
+    private var hostsCache: Pair<Int, List<String>>? = null
+
+    override fun setDownloadedBlockHostsProvider(provider: () -> Pair<Int, List<String>>) {
+        hostsProvider = provider
+    }
+
+    /** Empty when no list is installed, or when reading it failed. */
+    private fun downloadedHosts(): Pair<Int, List<String>> {
+        hostsCache?.let { return it }
+        val provider = hostsProvider ?: return 0 to emptyList()
+        val value = runCatching { provider() }.getOrDefault(0 to emptyList<String>())
+        hostsCache = value
+        return value
+    }
+
     private val dataSaverDelegate = object : WebExtension.MessageDelegate {
         override fun onMessage(
             nativeApp: String,
@@ -108,6 +129,14 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
                 .put("dataSaver", dataSaverOptions.images)
                 .put("media", dataSaverOptions.media)
                 .put("scripts", dataSaverOptions.scripts)
+            // Downloaded rules travel in the same reply the extension already
+            // asks for. They are omitted, not sent empty, when none are installed:
+            // an empty array would tell the extension to drop its downloaded set.
+            val (version, hosts) = downloadedHosts()
+            if (hosts.isNotEmpty()) {
+                reply.put("version", version)
+                reply.put("hosts", JSONArray(hosts))
+            }
             return GeckoResult.fromValue<Any>(reply)
         }
     }

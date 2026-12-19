@@ -40,6 +40,13 @@ class MainActivity : ComponentActivity() {
             ),
         )[BrowserViewModel::class.java]
 
+        // Downloaded blocklist rules, wired lazily: the engine reads the file on
+        // the extension's thread when it asks, not here on the main thread.
+        sigmaApp.engine.setDownloadedBlockHostsProvider {
+            val version = sigmaApp.blocklistUpdater.installedVersion() ?: 0
+            version to sigmaApp.blocklistUpdater.installedHosts()
+        }
+
         // The crash file is read once, then deleted. No report, no banner.
         browserViewModel.offerCrashReport(CrashGuard.consume(this))
 

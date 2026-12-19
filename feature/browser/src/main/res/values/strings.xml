@@ -100,7 +100,7 @@
     <string name="browser_protection_count">عنصرًا حجبها محرك التتبّع في هذه الصفحة</string>
     <string name="browser_protection_zero">لم يُحجب شيء في هذه الصفحة بعد</string>
     <string name="browser_protection_note_local">الحجب يحدث داخل المحرك على جهازك: لا خادم وسيط، ولا شيء يُرسل إلى أي جهة.</string>
-    <string name="browser_protection_note_layers">هذا الرقم من حماية التتبّع المدمجة في المحرك. قائمة سيغما ويب تحجب شبكات الإعلانات المعروفة كطبقة منفصلة، ولا تُحتسب هنا.</string>
+    <string name="browser_protection_note_layers">هذا الرقم من حماية التتبّع المدمجة في المحرك. قائمة سيغما ويب (المدمجة أو المنزّلة الموقّعة) تحجب شبكات الإعلانات المعروفة كطبقة منفصلة، ولا تُحتسب هنا.</string>
     <string name="browser_protection_close">إغلاق</string>
 
     <string name="downloads_title">التحميلات</string>

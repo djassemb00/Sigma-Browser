@@ -38,6 +38,13 @@ object BlocklistUpdate {
     /** One attempt per day is enough for a list that changes weekly at most. */
     const val MIN_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
 
+    /**
+     * Ceiling on rules handed to the blocker. A list is matched on every request
+     * of every page, on phones with 2 GB of RAM: 50k hosts is already a lot of
+     * memory for a matcher, and the seed list is under a hundred entries.
+     */
+    const val MAX_HOST_RULES = 50_000
+
     /** `https://host/path` with a host, no credentials, no spaces. */
     fun isHttps(url: String): Boolean {
         val trimmed = url.trim()
@@ -83,6 +90,41 @@ object BlocklistUpdate {
     /** True when the declared size matches what arrived, and fits the cap. */
     fun listSizeIsValid(manifest: BlocklistManifest, actualBytes: Int): Boolean =
         actualBytes in 1..MAX_LIST_BYTES && actualBytes == manifest.listBytes
+
+    /**
+     * Turns a downloaded list into host rules the blocker can match.
+     *
+     * Accepts one host per line and the EasyList `||host^` form, rejects
+     * everything else. The list is signed, but signing says who wrote it, not
+     * that it is well formed — and a rule like `../` is nonsense to a matcher.
+     */
+    fun parseHosts(text: String, maxRules: Int = MAX_HOST_RULES): List<String> {
+        val rules = LinkedHashSet<String>()
+        for (line in text.lineSequence()) {
+            if (rules.size >= maxRules) break
+            val host = normalizeHost(line) ?: continue
+            rules.add(host)
+        }
+        return rules.toList()
+    }
+
+    /** `ads.example`, `||ads.example^`, `  ADS.Example  ` → `ads.example`; else null. */
+    private fun normalizeHost(raw: String): String? {
+        var line = raw.trim()
+        if (line.isEmpty() || line.startsWith("#") || line.startsWith("!")) return null
+        if (line.startsWith("||")) {
+            line = line.removePrefix("||")
+            if (line.endsWith("^")) line = line.dropLast(1)
+        }
+        if (line.length > 253) return null
+        val value = line.lowercase()
+        if (value.length < 3) return null
+        if (value.indexOf('.') <= 0 || value.endsWith('.')) return null
+        if (value.contains("..")) return null
+        if (value.startsWith('-') || value.endsWith('-')) return null
+        if (!value.all { it in 'a'..'z' || it in '0'..'9' || it == '.' || it == '-' }) return null
+        return value
+    }
 
     /**
      * Whether an automatic attempt is due. A clock that moved backwards counts

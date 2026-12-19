@@ -128,10 +128,67 @@ class BlocklistUpdateTest {
         assertTrue(BlocklistUpdate.shouldCheck(lastCheckedAtMillis = 9_000L, nowMillis = 1_000L))
     }
 
+    // ---- turning a downloaded list into rules --------------------------
+
+    @Test
+    fun `a plain host per line becomes a rule`() {
+        val text = """
+            ads.example
+            tracker.example
+        """.trimIndent()
+        assertEquals(listOf("ads.example", "tracker.example"), BlocklistUpdate.parseHosts(text))
+    }
+
+    @Test
+    fun `comments, blanks and duplicates are dropped in order`() {
+        val text = """
+            # a comment
+            ! an adblock comment
+
+            ads.example
+            ADS.example
+            ads.example
+        """.trimIndent()
+        assertEquals(listOf("ads.example"), BlocklistUpdate.parseHosts(text))
+    }
+
+    @Test
+    fun `the easylist host form is accepted`() {
+        assertEquals(
+            listOf("ads.example", "tracker.example"),
+            BlocklistUpdate.parseHosts("||ads.example^\n||tracker.example^\n"),
+        )
+    }
+
+    @Test
+    fun `anything that is not a host name is refused`() {
+        val text = """
+            https://evil.example/path
+            ads.example/banner.js
+            not a host
+            nodot
+            .leading
+            trailing.
+            a..b
+            -bad.example
+            bad-.example
+            ok.example
+        """.trimIndent()
+        assertEquals(listOf("ok.example"), BlocklistUpdate.parseHosts(text))
+    }
+
+    @Test
+    fun `the rule count is capped so a huge list cannot exhaust a weak phone`() {
+        val text = (1..50).joinToString("\n") { "host$it.example" }
+        assertEquals(5, BlocklistUpdate.parseHosts(text, maxRules = 5).size)
+        assertEquals(50, BlocklistUpdate.parseHosts(text).size)
+    }
+
     @Test
     fun `the caps are the ones the documentation states`() {
         assertEquals(4 * 1024 * 1024, BlocklistUpdate.MAX_LIST_BYTES)
         assertEquals(64 * 1024, BlocklistUpdate.MAX_MANIFEST_BYTES)
         assertEquals(24L * 60L * 60L * 1000L, BlocklistUpdate.MIN_CHECK_INTERVAL_MS)
+        assertEquals(50_000, BlocklistUpdate.MAX_HOST_RULES)
     }
 }

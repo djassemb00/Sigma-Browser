@@ -92,8 +92,8 @@ function hostMatches(host, rule) {
 function isBlocked(url) {
   try {
     var host = new URL(url).hostname.toLowerCase();
-    for (var i = 0; i < BLOCKED_HOSTS.length; i++) {
-      if (hostMatches(host, BLOCKED_HOSTS[i])) {
+    for (var i = 0; i < activeRules.length; i++) {
+      if (hostMatches(host, activeRules[i])) {
         return true;
       }
     }
@@ -101,6 +101,84 @@ function isBlocked(url) {
     return false;
   }
   return false;
+}
+
+/*
+ * Downloaded rules.
+ *
+ * The bundled list above only changes with a new APK. Signed lists that the app
+ * downloaded (docs/BLOCKLIST_AR.md) arrive through the same native-messaging
+ * channel the data saver already uses: one message, `{type: "hosts"}`, answered
+ * with `{version, hosts}`. The app validates and signs them; this file still
+ * re-sanitises every entry, because a bug in the app must not become a rule
+ * like "bank.example/../".
+ *
+ * Rules are fetched once at startup and retried on a top-level navigation while
+ * no answer has arrived; after that the set is stable until the extension is
+ * reloaded. A page load therefore costs no extra message once the list is known.
+ */
+var HOST_RULE = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/;
+
+var remoteHosts = [];
+var hostsVersion = 0;
+var hostsInFlight = false;
+var activeRules = BLOCKED_HOSTS;
+
+function sanitizeRule(rule) {
+  if (typeof rule !== "string") {
+    return null;
+  }
+  var value = rule.trim().toLowerCase();
+  if (!value || value.length > 253) {
+    return null;
+  }
+  if (!HOST_RULE.test(value) || value.indexOf(".") === -1) {
+    return null;
+  }
+  return value;
+}
+
+function rebuildRules() {
+  var seen = Object.create(null);
+  var merged = [];
+  var all = BLOCKED_HOSTS.concat(remoteHosts);
+  for (var i = 0; i < all.length; i++) {
+    var rule = sanitizeRule(all[i]);
+    if (!rule || seen[rule]) {
+      continue;
+    }
+    seen[rule] = true;
+    merged.push(rule);
+  }
+  activeRules = merged;
+}
+
+function refreshHosts() {
+  if (hostsInFlight || !browser.runtime || !browser.runtime.sendNativeMessage) {
+    return;
+  }
+  hostsInFlight = true;
+  try {
+    Promise.resolve(browser.runtime.sendNativeMessage(NATIVE_APP, { type: "hosts" }))
+      .then(function (reply) {
+        var version = (reply && typeof reply.version === "number") ? reply.version : 0;
+        var hosts = (reply && reply.hosts && reply.hosts.length) ? reply.hosts : [];
+        if (version === hostsVersion && hosts.length === remoteHosts.length) {
+          return;
+        }
+        hostsVersion = version;
+        remoteHosts = hosts;
+        rebuildRules();
+      })
+      .catch(function () {
+        // No answer means bundled rules only: never block on a failed handshake.
+      })
+      .then(function () {
+        hostsInFlight = false;
+      });
+  } catch (e) {
+    hostsInFlight = false;
+  }
 }
 
 /*
@@ -145,7 +223,10 @@ function refreshDataSaver() {
 
 browser.webRequest.onBeforeRequest.addListener(
   function (details) {
-    if (details.type === "main_frame") refreshDataSaver();
+    if (details.type === "main_frame") {
+      refreshDataSaver();
+      if (hostsVersion === 0) refreshHosts();
+    }
     if (dataSaver && details.type === "image") return { cancel: true };
     // Video/audio and scripts are opt-in layers on top of the master switch:
     // they save the most data and break the most pages, so they are never on
@@ -171,3 +252,6 @@ browser.webRequest.onBeforeRequest.addListener(
   },
   ["blocking"]
 );
+
+// Ask once now, so the first page already uses the downloaded list if any.
+refreshHosts();
