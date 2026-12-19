@@ -17,6 +17,8 @@ I18N-01  `values/strings.xml` and `values-en/strings.xml` expose identical keys.
 I18N-02  No unescaped apostrophe in a string: aapt rejects it at build time.
 I18N-03  Counts are formatted with `%s`, never `%d`: `%d` renders Arabic-Indic
          digits (١٥) under an `ar` locale, and this app keeps Latin digits.
+I18N-04  Every translation keeps the format arguments of the base string, so a
+         translator cannot drop %2$s and crash the screen at runtime.
 RTL-01   Layout padding is directional (start/end), never left/right.
 RTL-02   Arrow icons come from `Icons.AutoMirrored`, so they flip in RTL.
 
@@ -159,6 +161,8 @@ def string_keys(path: Path) -> set[str]:
 
 APOSTROPHE = re.compile(r"(?<!\\)'")
 
+FORMAT_ARG = re.compile(r"%(\d+\$)?[sd]")
+
 # `%d`, `%1$d`, `%02d` — any integer conversion in a translatable string.
 INTEGER_FORMAT = re.compile(r"%(?:\d+\$)?[0-9#+\-]*d")
 
@@ -178,22 +182,41 @@ def check_apostrophes(path: Path) -> None:
             )
 
 
+def format_args(text: str) -> list[str]:
+    return sorted(FORMAT_ARG.findall(text or ""))
+
+
 def check_i18n() -> None:
+    """I18N-01/02/03 — every locale keeps exactly the base keys, escaped and digit-safe."""
     for base in sorted(ROOT.glob("**/src/main/res/values/strings.xml")):
-        en = base.parent.parent / "values-en" / "strings.xml"
-        if not en.exists():
-            continue
+        res_dir = base.parent.parent
         check_apostrophes(base)
-        check_apostrophes(en)
         check_digits(base)
-        check_digits(en)
-        ar_keys = string_keys(base)
-        en_keys = string_keys(en)
-        module = base.parent.parent.parent.parent.relative_to(ROOT)
-        for key in sorted(ar_keys - en_keys):
-            errors.append(f"{module}: I18N-01 '{key}' missing from values-en")
-        for key in sorted(en_keys - ar_keys):
-            errors.append(f"{module}: I18N-01 '{key}' missing from values")
+        base_keys = string_keys(base)
+        module = res_dir.parent.parent.parent.relative_to(ROOT)
+        # Adding values-fr must not be a way to ship half a translation: any new
+        # locale is held to the same key set as the Arabic base.
+        for locale_dir in sorted(res_dir.glob("values-*")):
+            other = locale_dir / "strings.xml"
+            if not other.exists():
+                continue
+            check_apostrophes(other)
+            check_digits(other)
+            base_texts = {n.get("name"): (n.text or "") for n in ET.parse(base).getroot().iter("string")}
+            for node in ET.parse(other).getroot().iter("string"):
+                key = node.get("name")
+                expected = format_args(base_texts.get(key, ""))
+                found = format_args(node.text or "")
+                if expected != found:
+                    errors.append(
+                        f"{module}: I18N-04 '{key}' in {locale_dir.name} has format"
+                        f" arguments {found}, the base has {expected}"
+                    )
+            keys = string_keys(other)
+            for key in sorted(base_keys - keys):
+                errors.append(f"{module}: I18N-01 '{key}' missing from {locale_dir.name}")
+            for key in sorted(keys - base_keys):
+                errors.append(f"{module}: I18N-01 '{key}' in {locale_dir.name} is not in values")
 
 
 def main() -> int:

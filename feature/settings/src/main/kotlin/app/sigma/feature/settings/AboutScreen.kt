@@ -223,7 +223,7 @@ fun AboutScreen(
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                             Text(
-                                text = "${component.license} · ${component.note}",
+                                text = "${component.license} · ${stringResource(component.noteRes)}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

@@ -61,4 +61,10 @@
     <string name="about_source">Source code</string>
     <string name="about_close">Close</string>
     <string name="about_open_failed">Could not open the link</string>
+    <string name="about_component_sigma">The license of the app itself; the full text is the LICENSE file</string>
+    <string name="about_component_gecko">The rendering engine of the full Gecko edition</string>
+    <string name="about_component_androidx">The UI and app lifecycle</string>
+    <string name="about_component_kotlin">The app language and its concurrency library</string>
+    <string name="about_component_font">The Arabic UI typeface</string>
+    <string name="about_component_blocker">Blocking rules ship with the app and contact no server</string>
 </resources>

@@ -61,4 +61,10 @@
     <string name="about_source">الكود المصدري</string>
     <string name="about_close">إغلاق</string>
     <string name="about_open_failed">تعذّر فتح الرابط</string>
+    <string name="about_component_sigma">رخصة التطبيق نفسه، ونصها الكامل في ملف LICENSE</string>
+    <string name="about_component_gecko">محرك العرض في نسخة Gecko الكاملة</string>
+    <string name="about_component_androidx">الواجهة ودورة حياة التطبيق</string>
+    <string name="about_component_kotlin">لغة التطبيق ومكتبة التزامن</string>
+    <string name="about_component_font">خط الواجهة العربية</string>
+    <string name="about_component_blocker">قواعد الحجب تُشحن مع التطبيق ولا تتصل بأي خادم</string>
 </resources>

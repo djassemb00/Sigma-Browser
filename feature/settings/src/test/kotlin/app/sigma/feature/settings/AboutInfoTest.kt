@@ -11,12 +11,20 @@ class AboutInfoTest {
         assertTrue(AboutInfo.components.isNotEmpty())
         AboutInfo.components.forEach { component ->
             assertTrue(component.name.isNotBlank())
-            assertTrue(component.note.isNotBlank())
+            // A resource, not a hardcoded Arabic sentence: the screen is translated.
+            assertTrue(component.noteRes != 0)
             assertTrue(
                 "unexpected license for ${component.name}: ${component.license}",
                 component.license in AboutInfo.knownLicenses,
             )
         }
+    }
+
+    @Test
+    fun `the app lists itself with the license the repository ships`() {
+        assertEquals(AboutInfo.APP_LICENSE, AboutInfo.componentFor("Sigma")?.license)
+        assertEquals("MPL 2.0", AboutInfo.APP_LICENSE)
+        assertTrue(AboutInfo.LICENSE_URL.endsWith("/LICENSE"))
     }
 
     @Test

@@ -1,5 +1,7 @@
 package app.sigma.feature.settings
 
+import androidx.annotation.StringRes
+
 /**
  * One third-party component as the About screen states it.
  *
@@ -10,7 +12,8 @@ package app.sigma.feature.settings
 data class AboutComponent(
     val name: String,
     val license: String,
-    val note: String,
+    /** Why it is in the build. A resource: the About screen exists in three languages. */
+    @StringRes val noteRes: Int,
     /** Full license text when the license requires shipping it with the binary. */
     val licenseText: String? = null,
 )
@@ -21,6 +24,10 @@ data class AboutComponent(
  * the invariants below can be tested on the JVM.
  */
 object AboutInfo {
+
+    /** The app's own license: the LICENSE file at the repository root. */
+    const val APP_LICENSE = "MPL 2.0"
+    const val LICENSE_URL = "https://github.com/djassemb00/Sigma-Browser/blob/main/LICENSE"
 
     const val SOURCE_URL = "https://github.com/djassemb00/Sigma-Browser"
     const val ISSUES_URL = "https://github.com/djassemb00/Sigma-Browser/issues"
@@ -36,30 +43,35 @@ object AboutInfo {
 
     val components: List<AboutComponent> = listOf(
         AboutComponent(
+            name = "Sigma",
+            license = APP_LICENSE,
+            noteRes = R.string.about_component_sigma,
+        ),
+        AboutComponent(
             name = "GeckoView",
             license = "MPL 2.0",
-            note = "محرك العرض في نسخة Gecko الكاملة",
+            noteRes = R.string.about_component_gecko,
         ),
         AboutComponent(
-            name = "AndroidX و Jetpack Compose",
+            name = "AndroidX · Jetpack Compose",
             license = "Apache 2.0",
-            note = "الواجهة ودورة حياة التطبيق",
+            noteRes = R.string.about_component_androidx,
         ),
         AboutComponent(
-            name = "Kotlin و kotlinx.coroutines",
+            name = "Kotlin · kotlinx.coroutines",
             license = "Apache 2.0",
-            note = "لغة التطبيق ومكتبة التزامن",
+            noteRes = R.string.about_component_kotlin,
         ),
         AboutComponent(
             name = "IBM Plex Sans Arabic",
             license = "SIL OFL 1.1",
-            note = "خط الواجهة العربية",
+            noteRes = R.string.about_component_font,
             licenseText = OFL_TEXT,
         ),
         AboutComponent(
-            name = "Sigma Blocker (WebExtension مدمج)",
+            name = "Sigma Blocker (WebExtension)",
             license = "Sigma",
-            note = "قواعد الحجب تُشحن مع التطبيق ولا تتصل بأي خادم",
+            noteRes = R.string.about_component_blocker,
         ),
     )
 

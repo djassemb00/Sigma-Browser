@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Traduction francaise initiale (brouillon). A relire par un traducteur
+     avant publication sur le Play Store : voir docs/I18N_AR.md. -->
+<resources>
+    <string name="library_history">Historique</string>
+    <string name="library_bookmarks">Marque-pages</string>
+    <string name="library_search_hint">Rechercher dans l’historique et les marque-pages</string>
+    <string name="library_empty_history">Aucun historique</string>
+    <string name="library_empty_bookmarks">Aucune page enregistrée</string>
+    <string name="library_empty_hint">Les pages que vous visitez apparaîtront ici</string>
+    <string name="library_clear_title">Effacer les données</string>
+    <string name="library_clear_history_message">Tout l’historique de navigation de cet appareil sera définitivement supprimé.</string>
+    <string name="library_clear_bookmarks_message">Tous les marque-pages de cet appareil seront définitivement supprimés.</string>
+    <string name="library_clear">Tout effacer</string>
+    <string name="library_clear_confirm">Effacer</string>
+    <string name="library_cancel">Annuler</string>
+    <string name="library_back">Retour</string>
+    <string name="library_delete">Supprimer</string>
+    <string name="library_open">Ouvrir</string>
+    <string name="library_collections">Collections</string>
+    <string name="library_empty_collections">Aucune collection. Enregistrez une page depuis le menu du navigateur.</string>
+    <string name="library_collection_count">%1$s éléments</string>
+</resources>

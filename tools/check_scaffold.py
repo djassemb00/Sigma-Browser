@@ -95,6 +95,8 @@ def _declared_functions(sources: dict[Path, str]) -> dict[str, set[str]]:
             names = set()
             for part in _split_top_level(raw):
                 name = part.strip().split(":")[0].strip()
+                # Annotations may precede the modifier: "@StringRes val noteRes".
+                name = re.sub(r"^(?:@\w+(?:\([^)]*\))?\s*)+", "", name)
                 for prefix in ("vararg ", "noinline ", "crossinline ", "private ", "val ", "var "):
                     name = name.replace(prefix, "")
                 if re.fullmatch(r"\w+", name):
@@ -299,6 +301,16 @@ for path, imp in imports:
             f"{path.relative_to(ROOT)}: imports '{imp}' from {owner} "
             f"but {current}/build.gradle.kts has no {project_path} dependency"
         )
+
+# The About screen tells the user the app is under MPL 2.0. If the LICENSE file
+# is missing or replaced, that sentence becomes a lie, so the repository has to
+# agree with the UI.
+LICENSE_FILE = ROOT / "LICENSE"
+LICENSE_HEADER = "Mozilla Public License Version 2.0"
+if not LICENSE_FILE.exists():
+    errors.append("LICENSE: missing, but the About screen claims MPL 2.0")
+elif LICENSE_HEADER not in LICENSE_FILE.read_text(encoding="utf-8")[:400]:
+    errors.append(f"LICENSE: does not start with '{LICENSE_HEADER}'")
 
 declared_functions = _declared_functions(sources)
 for path, src in sources.items():
