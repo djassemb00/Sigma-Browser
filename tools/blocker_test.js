@@ -70,6 +70,31 @@ async function dataSaverCases() {
   res = listener({ url: 'https://pagead2.googlesyndication.com/x.png', type: 'image' });
   if (!(res && res.cancel)) { failed++; console.log('FAIL ad host allowed with data saver on'); }
 
+  // Media and scripts are separate opt-in layers: images on does not imply them.
+  nativeReply = { dataSaver: true, media: true, scripts: true };
+  listener({ url: 'https://example.com/', type: 'main_frame' });
+  await tick();
+  await tick();
+
+  res = listener({ url: 'https://example.com/clip.mp4', type: 'media' });
+  if (!(res && res.cancel)) { failed++; console.log('FAIL media not blocked when asked'); }
+  else console.log('ok   BLOCK media when the layer is on');
+
+  res = listener({ url: 'https://example.com/app.js', type: 'script' });
+  if (!(res && res.cancel)) { failed++; console.log('FAIL script not blocked when asked'); }
+  else console.log('ok   BLOCK script when the layer is on');
+
+  // Turning the master switch off must bring everything back, even if the
+  // sub-switches were left on.
+  nativeReply = { dataSaver: false, media: true, scripts: true };
+  listener({ url: 'https://example.com/', type: 'main_frame' });
+  await tick();
+  await tick();
+
+  res = listener({ url: 'https://example.com/clip.mp4', type: 'media' });
+  if (res && res.cancel) { failed++; console.log('FAIL media blocked while data saver is off'); }
+  else console.log('ok   allow media while data saver is off');
+
   nativeReply = { dataSaver: false };
   listener({ url: 'https://example.com/', type: 'main_frame' });
   await tick();

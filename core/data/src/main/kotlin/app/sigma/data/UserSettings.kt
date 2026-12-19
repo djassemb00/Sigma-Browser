@@ -62,6 +62,11 @@ object DataSaver {
 
     /** Whether we may open sockets to fetch site icons. */
     fun faviconsEnabled(enabled: Boolean): Boolean = !enabled
+
+    /** The optional layers stay off until the user names them. */
+    const val DEFAULT_EXTRA_ENABLED = false
+
+    fun extraFromStored(stored: Boolean?): Boolean = stored ?: DEFAULT_EXTRA_ENABLED
 }
 
 /**
@@ -132,6 +137,26 @@ class UserSettings(context: Context) {
         _dataSaver.value = enabled
     }
 
+    /**
+     * Optional layers under the data saver. Both are off by default: the master
+     * switch alone must not break a page, and blocking every script will.
+     */
+    private val _blockMedia = MutableStateFlow(prefs.getBoolean(KEY_BLOCK_MEDIA, false))
+    val blockMedia: StateFlow<Boolean> = _blockMedia.asStateFlow()
+
+    fun setBlockMedia(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_BLOCK_MEDIA, enabled).apply()
+        _blockMedia.value = enabled
+    }
+
+    private val _blockScripts = MutableStateFlow(prefs.getBoolean(KEY_BLOCK_SCRIPTS, false))
+    val blockScripts: StateFlow<Boolean> = _blockScripts.asStateFlow()
+
+    fun setBlockScripts(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_BLOCK_SCRIPTS, enabled).apply()
+        _blockScripts.value = enabled
+    }
+
     private val _adBlocking = MutableStateFlow(
         AdBlocking.fromStored(
             if (prefs.contains(KEY_AD_BLOCKING)) prefs.getBoolean(KEY_AD_BLOCKING, true) else null,
@@ -161,6 +186,8 @@ class UserSettings(context: Context) {
         const val KEY_SEARCH_ENGINE = "search_engine"
         const val KEY_THEME = "theme"
         const val KEY_DATA_SAVER = "data_saver"
+        const val KEY_BLOCK_MEDIA = "block_media"
+        const val KEY_BLOCK_SCRIPTS = "block_scripts"
         const val KEY_AD_BLOCKING = "ad_blocking"
         const val KEY_PRIVATE_LOCK = "private_tab_lock"
     }

@@ -67,4 +67,9 @@
     <string name="about_component_kotlin">لغة التطبيق ومكتبة التزامن</string>
     <string name="about_component_font">خط الواجهة العربية</string>
     <string name="about_component_blocker">قواعد الحجب تُشحن مع التطبيق ولا تتصل بأي خادم</string>
+    <string name="settings_block_media">حجب الفيديو</string>
+    <string name="settings_block_media_hint">يمنع تحميل الفيديو والصوت المدمجين من الشبكة</string>
+    <string name="settings_block_scripts">تعطيل السكربتات</string>
+    <string name="settings_block_scripts_hint">أقصى توفير للبيانات، وأكثر ما يُعطّل الصفحات: بعض المواقع لن تعمل</string>
+    <string name="settings_block_media_unavailable">حجب الفيديو غير متاح في النسخة الخفيفة: محرك النظام لا يوفّر مفتاحًا له</string>
 </resources>

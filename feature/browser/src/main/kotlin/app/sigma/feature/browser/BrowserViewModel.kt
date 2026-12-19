@@ -19,6 +19,7 @@ import app.sigma.data.TabRestore
 import app.sigma.data.TabSessionRepository
 import app.sigma.data.UserSettings
 import app.sigma.engine.BrowserEngine
+import app.sigma.engine.DataSaverOptions
 import app.sigma.engine.PermissionRequest
 import app.sigma.engine.TabListener
 import app.sigma.designsystem.theme.FaviconCache
@@ -28,6 +29,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -152,11 +154,19 @@ class BrowserViewModel(
         loadRecentHistory()
         viewModelScope.launch {
             // Applied once at start and on every change, before any page load
-            // can slip through with images enabled.
-            settings.dataSaver.collect { enabled ->
-                _state.update { it.copy(dataSaver = enabled) }
-                engine.setDataSaver(enabled)
-                FaviconCache.networkEnabled = DataSaver.faviconsEnabled(enabled)
+            // can slip through with images enabled. The three switches are
+            // combined here, not in the engine, so OFF always means everything
+            // loads: DataSaverOptions.of owns that rule.
+            combine(
+                settings.dataSaver,
+                settings.blockMedia,
+                settings.blockScripts,
+            ) { enabled, media, scripts ->
+                DataSaverOptions.of(enabled, media, scripts)
+            }.collect { options ->
+                _state.update { it.copy(dataSaver = options.images) }
+                engine.setDataSaver(options)
+                FaviconCache.networkEnabled = DataSaver.faviconsEnabled(options.images)
             }
         }
         viewModelScope.launch {

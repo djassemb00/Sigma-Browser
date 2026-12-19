@@ -57,8 +57,11 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
     private var released = false
 
     /** Data saver: WebView can stop image loads, so this engine honours it. */
+    // The lite engine can stop images and scripts (WebSettings has both
+    // switches); it has no per-type media switch, so `media` is ignored here and
+    // supportsStrictDataSaver stays false.
     @Volatile
-    private var dataSaver = false
+    private var dataSaverOptions: DataSaverOptions = DataSaverOptions.OFF
 
     private class WebViewTab(
         val id: String,
@@ -76,8 +79,9 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
         val callback: GeolocationPermissions.Callback,
     )
 
-    override fun setDataSaver(enabled: Boolean) {
-        dataSaver = enabled
+    override fun setDataSaver(options: DataSaverOptions) {
+        if (dataSaverOptions == options) return
+        dataSaverOptions = options
         mainHandler.post {
             tabs.values.forEach { tab -> applyDataSaver(tab) }
         }
@@ -86,8 +90,9 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
     private fun applyDataSaver(tab: WebViewTab) {
         val view = tab.view ?: return
         runCatching {
-            view.settings.loadsImagesAutomatically = !dataSaver
-            view.settings.blockNetworkImage = dataSaver
+            view.settings.loadsImagesAutomatically = !dataSaverOptions.images
+            view.settings.blockNetworkImage = dataSaverOptions.images
+            view.settings.javaScriptEnabled = !dataSaverOptions.scripts
         }
         // Reloading is what makes the change visible: a page keeps the images
         // it already fetched, and an empty frame after a flip would look broken.
@@ -152,7 +157,7 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
         tab.view = view
 
         view.settings.apply {
-            javaScriptEnabled = true
+            javaScriptEnabled = !dataSaverOptions.scripts
             domStorageEnabled = true
             databaseEnabled = true
             loadWithOverviewMode = true
@@ -163,8 +168,8 @@ class WebViewBrowserEngine(context: Context) : BrowserEngine {
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             cacheMode = if (tab.isPrivate) WebSettings.LOAD_NO_CACHE else WebSettings.LOAD_DEFAULT
             userAgentString = if (tab.desktopMode) DESKTOP_USER_AGENT else null
-            loadsImagesAutomatically = !dataSaver
-            blockNetworkImage = dataSaver
+            loadsImagesAutomatically = !dataSaverOptions.images
+            blockNetworkImage = dataSaverOptions.images
         }
 
         if (tab.isPrivate) {

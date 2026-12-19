@@ -94,7 +94,7 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
     }
 
     @Volatile
-    private var dataSaverEnabled = false
+    private var dataSaverOptions: DataSaverOptions = DataSaverOptions.OFF
 
     private val dataSaverDelegate = object : WebExtension.MessageDelegate {
         override fun onMessage(
@@ -104,7 +104,10 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
         ): GeckoResult<Any> {
             // Nothing secret crosses here: the reply is one boolean. The sender
             // is our own built-in extension, and the flag is the user's choice.
-            val reply = JSONObject().put("dataSaver", dataSaverEnabled)
+            val reply = JSONObject()
+                .put("dataSaver", dataSaverOptions.images)
+                .put("media", dataSaverOptions.media)
+                .put("scripts", dataSaverOptions.scripts)
             return GeckoResult.fromValue<Any>(reply)
         }
     }
@@ -130,9 +133,11 @@ class GeckoBrowserEngine(context: Context) : BrowserEngine {
     override fun captureSessionState(tabId: String): String? =
         synchronized(sessionStates) { sessionStates[tabId] }
 
-    override fun setDataSaver(enabled: Boolean) {
-        if (dataSaverEnabled == enabled) return
-        dataSaverEnabled = enabled
+    override val supportsStrictDataSaver: Boolean = true
+
+    override fun setDataSaver(options: DataSaverOptions) {
+        if (dataSaverOptions == options) return
+        dataSaverOptions = options
         // The extension re-reads the flag on the next navigation. Reload the
         // open tabs so the change is visible now, like the lite engine does.
         mainHandler.post {

@@ -65,4 +65,9 @@
     <string name="about_component_kotlin">Le langage de l’application et sa bibliothèque de concurrence</string>
     <string name="about_component_font">La police de l’interface arabe</string>
     <string name="about_component_blocker">Les règles de blocage sont livrées avec l’application et ne contactent aucun serveur</string>
+    <string name="settings_block_media">Bloquer la vidéo</string>
+    <string name="settings_block_media_hint">Empêche le téléchargement des vidéos et audios intégrés</string>
+    <string name="settings_block_scripts">Désactiver les scripts</string>
+    <string name="settings_block_scripts_hint">Le plus économe en données et le plus susceptible de casser des pages : certains sites ne fonctionneront pas</string>
+    <string name="settings_block_media_unavailable">Le blocage vidéo n’est pas disponible dans l’édition lite : le moteur du système n’a pas d’option pour cela</string>
 </resources>

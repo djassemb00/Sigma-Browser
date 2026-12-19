@@ -20,6 +20,30 @@ data class PermissionRequest(
     val permission: SitePermission,
 )
 
+/**
+ * What the data saver should stop loading right now.
+ *
+ * The extras only mean something with [images] on: a user who turned the master
+ * switch off expects the whole page back, whatever the sub-switches were left
+ * at. [of] is the only place that rule lives, so both engines and the UI agree.
+ */
+data class DataSaverOptions(
+    val images: Boolean,
+    val media: Boolean,
+    val scripts: Boolean,
+) {
+    companion object {
+        val OFF = DataSaverOptions(images = false, media = false, scripts = false)
+
+        fun of(enabled: Boolean, blockMedia: Boolean, blockScripts: Boolean): DataSaverOptions =
+            if (!enabled) {
+                OFF
+            } else {
+                DataSaverOptions(images = true, media = blockMedia, scripts = blockScripts)
+            }
+    }
+}
+
 interface BrowserEngine {
 
     /**
@@ -84,12 +108,17 @@ interface BrowserEngine {
     fun setAdBlockingEnabled(enabled: Boolean) {}
 
     /**
-     * Allows or blocks image loads, in engines that expose such a switch.
+     * Applies the data saver. An engine that cannot do part of it ignores that
+     * part; [supportsStrictDataSaver] tells the UI whether media blocking is
+     * real before it offers the switch.
      *
      * Default is a no-op: GeckoView 150 cannot stop image loads from the app
      * side, and pretending otherwise would ship a switch that does nothing.
      */
-    fun setDataSaver(enabled: Boolean) {}
+    fun setDataSaver(options: DataSaverOptions) {}
+
+    /** True when the engine can stop video/media loads too, not only images. */
+    val supportsStrictDataSaver: Boolean get() = false
 
     fun extractArticle(tabId: String, onResult: (String?) -> Unit)
 

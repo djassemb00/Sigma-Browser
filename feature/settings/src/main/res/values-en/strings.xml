@@ -67,4 +67,9 @@
     <string name="about_component_kotlin">The app language and its concurrency library</string>
     <string name="about_component_font">The Arabic UI typeface</string>
     <string name="about_component_blocker">Blocking rules ship with the app and contact no server</string>
+    <string name="settings_block_media">Block video</string>
+    <string name="settings_block_media_hint">Stops embedded video and audio from downloading</string>
+    <string name="settings_block_scripts">Disable scripts</string>
+    <string name="settings_block_scripts_hint">The biggest saving and the most likely to break pages: some sites will not work</string>
+    <string name="settings_block_media_unavailable">Video blocking is not available in the lite edition: the system engine has no switch for it</string>
 </resources>

@@ -112,6 +112,8 @@ function isBlocked(url) {
  * one tiny message per page load instead of one per request.
  */
 var dataSaver = false;
+var blockMedia = false;
+var blockScripts = false;
 var configInFlight = false;
 
 function refreshDataSaver() {
@@ -121,10 +123,14 @@ function refreshDataSaver() {
     Promise.resolve(browser.runtime.sendNativeMessage(NATIVE_APP, { type: "config" }))
       .then(function (reply) {
         dataSaver = !!(reply && reply.dataSaver);
+        blockMedia = !!(reply && reply.media);
+        blockScripts = !!(reply && reply.scripts);
       })
       .catch(function () {
         // No answer means no data saver: never block on a failed handshake.
         dataSaver = false;
+        blockMedia = false;
+        blockScripts = false;
       })
       .then(function () {
         configInFlight = false;
@@ -132,6 +138,8 @@ function refreshDataSaver() {
   } catch (e) {
     configInFlight = false;
     dataSaver = false;
+    blockMedia = false;
+    blockScripts = false;
   }
 }
 
@@ -139,6 +147,11 @@ browser.webRequest.onBeforeRequest.addListener(
   function (details) {
     if (details.type === "main_frame") refreshDataSaver();
     if (dataSaver && details.type === "image") return { cancel: true };
+    // Video/audio and scripts are opt-in layers on top of the master switch:
+    // they save the most data and break the most pages, so they are never on
+    // unless the user asked for them by name.
+    if (dataSaver && blockMedia && details.type === "media") return { cancel: true };
+    if (dataSaver && blockScripts && details.type === "script") return { cancel: true };
     return isBlocked(details.url) ? { cancel: true } : {};
   },
   {

@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
                     collectionRepository = sigmaApp.collectionRepository,
                     permissionMemory = sigmaApp.permissionMemory,
                     adBlockingAvailable = sigmaApp.engine.supportsAdBlocking,
+                    strictDataSaverAvailable = sigmaApp.engine.supportsStrictDataSaver,
                     settings = sigmaApp.settings,
                 )
             }

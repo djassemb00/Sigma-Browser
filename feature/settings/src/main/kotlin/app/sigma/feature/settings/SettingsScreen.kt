@@ -75,6 +75,7 @@ fun SettingsRoute(
     permissionMemory: PermissionMemory,
     versionName: String,
     versionCode: Int,
+    strictDataSaverAvailable: Boolean,
     onBack: () -> Unit,
 ) {
     // The About screen replaces settings rather than stacking on it: one back
@@ -95,6 +96,8 @@ fun SettingsRoute(
     val selectedEngine by settings.searchEngine.collectAsStateWithLifecycle()
     val selectedTheme by settings.theme.collectAsStateWithLifecycle()
     val dataSaver by settings.dataSaver.collectAsStateWithLifecycle()
+    val blockMedia by settings.blockMedia.collectAsStateWithLifecycle()
+    val blockScripts by settings.blockScripts.collectAsStateWithLifecycle()
     val adBlocking by settings.adBlocking.collectAsStateWithLifecycle()
     val privateLock by settings.privateTabLock.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<ConfirmAction?>(null) }
@@ -337,6 +340,33 @@ fun SettingsRoute(
                 )
             }
 
+            // The two layers only exist under the master switch: offering them
+            // while it is off would suggest a behaviour that cannot happen.
+            if (dataSaver && strictDataSaverAvailable) {
+                SubOptionRow(
+                    label = stringResource(R.string.settings_block_media),
+                    hint = stringResource(R.string.settings_block_media_hint),
+                    checked = blockMedia,
+                    onCheckedChange = { settings.setBlockMedia(it) },
+                )
+            }
+            if (dataSaver) {
+                SubOptionRow(
+                    label = stringResource(R.string.settings_block_scripts),
+                    hint = stringResource(R.string.settings_block_scripts_hint),
+                    checked = blockScripts,
+                    onCheckedChange = { settings.setBlockScripts(it) },
+                )
+                if (!strictDataSaverAvailable) {
+                    Text(
+                        text = stringResource(R.string.settings_block_media_unavailable),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    )
+                }
+            }
+
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
             SectionHeader(stringResource(R.string.settings_privacy))
@@ -465,6 +495,37 @@ private fun SectionHeader(text: String) {
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
     )
+}
+
+/**
+ * A setting that only exists under another one: indented, smaller, and with a
+ * warning where the choice can break pages.
+ */
+@Composable
+private fun SubOptionRow(
+    label: String,
+    hint: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(start = 36.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = label, style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = hint,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
 }
 
 @Composable
