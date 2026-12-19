@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import app.sigma.data.BlocklistUpdater
 import app.sigma.data.BookmarkRepository
 import app.sigma.data.CollectionRepository
 import app.sigma.data.HistoryRepository
@@ -35,6 +36,7 @@ fun SigmaApp(
     bookmarkRepository: BookmarkRepository,
     collectionRepository: CollectionRepository,
     settings: UserSettings,
+    blocklistUpdater: BlocklistUpdater,
     permissionMemory: PermissionMemory,
     adBlockingAvailable: Boolean,
     strictDataSaverAvailable: Boolean,
@@ -83,6 +85,7 @@ fun SigmaApp(
             historyRepository = historyRepository,
             bookmarkRepository = bookmarkRepository,
             // Single source of truth for the version, straight from Gradle.
+            blocklistUpdater = blocklistUpdater,
             versionName = BuildConfig.VERSION_NAME,
             versionCode = BuildConfig.VERSION_CODE,
             // The flavor decides which APK the update check offers; the ABI

@@ -35,8 +35,18 @@ android {
         applicationId = "app.sigma.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = 38
-        versionName = "0.37.0"
+        versionCode = 39
+        versionName = "0.38.0"
+
+        // Blocklist update source. Empty in every ordinary build, and then the
+        // settings row says "no source configured" instead of downloading from
+        // nowhere. Supply both to enable it:
+        //   -PsigmaBlocklistUrl=https://…/manifest.json -PsigmaBlocklistKey=<base64 X.509 RSA>
+        // See docs/BLOCKLIST_AR.md.
+        val blocklistUrl = (project.findProperty("sigmaBlocklistUrl") as String?).orEmpty()
+        val blocklistKey = (project.findProperty("sigmaBlocklistKey") as String?).orEmpty()
+        buildConfigField("String", "BLOCKLIST_URL", "\"$blocklistUrl\"")
+        buildConfigField("String", "BLOCKLIST_PUBLIC_KEY", "\"$blocklistKey\"")
 
         // The app ships Arabic and English only. Without this, every AndroidX
         // and Material string in other languages is packaged and never shown.

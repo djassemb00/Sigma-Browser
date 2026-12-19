@@ -84,4 +84,22 @@
     <string name="about_update_failed_title">Vérification impossible</string>
     <string name="about_update_failed_network">GitHub n’a pas répondu : vérifiez votre connexion et réessayez. L’application n’a envoyé que la requête elle-même.</string>
     <string name="about_update_failed_version">GitHub a renvoyé un numéro de version illisible, donc je n’ai pas pu décider s’il est plus récent. La page des versions est dans Code source.</string>
+
+    <string name="settings_blocklist">Listes de blocage</string>
+    <string name="settings_blocklist_row">Source des règles de blocage</string>
+    <string name="settings_blocklist_unconfigured">Aucune source de mise à jour dans cette compilation — règles intégrées seulement</string>
+    <string name="settings_blocklist_bundled">Règles intégrées seulement, aucune copie mise à jour stockée</string>
+    <string name="settings_blocklist_installed">Règles mises à jour stockées : version %1$s</string>
+    <string name="settings_blocklist_title">Source des règles de blocage</string>
+    <string name="settings_blocklist_why_unconfigured">Cette compilation n’a ni URL de source ni clé de vérification, donc rien ne sera téléchargé. Pour l’activer, il faut compiler avec sigmaBlocklistUrl et sigmaBlocklistKey (voir docs/BLOCKLIST_AR.md).</string>
+    <string name="settings_blocklist_why_ready">Une mise à jour télécharge un manifeste signé puis les règles : la signature est vérifiée d’abord, puis la taille et l’empreinte, et seulement ensuite le stockage. La requête n’a lieu qu’à votre appui, ne porte aucun identifiant, et au plus une fois par jour.
+
+Dit clairement : les règles téléchargées sont stockées et leur version affichée, mais leur connexion au moteur de blocage n’est pas encore branchée.</string>
+    <string name="settings_blocklist_check">Vérifier maintenant</string>
+    <string name="settings_blocklist_checking">Vérification…</string>
+    <string name="settings_blocklist_updated">Règles mises à jour : version %1$s, %2$s lignes.</string>
+    <string name="settings_blocklist_uptodate">Rien de nouveau : la version stockée est la plus récente sur la source.</string>
+    <string name="settings_blocklist_failed_network">La source est inaccessible. Vérifiez votre connexion et réessayez.</string>
+    <string name="settings_blocklist_failed_signature">Mise à jour refusée : signature invalide. Rien n’a été stocké.</string>
+    <string name="settings_blocklist_failed_content">Mise à jour refusée : le manifeste, l’empreinte ou la taille ne correspondent pas. Rien n’a été stocké.</string>
 </resources>

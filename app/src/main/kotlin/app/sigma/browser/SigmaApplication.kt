@@ -11,6 +11,7 @@ import app.sigma.data.AndroidPermissionMemory
 import app.sigma.data.DownloadRepository
 import app.sigma.data.PermissionMemory
 import app.sigma.data.SigmaDatabase
+import app.sigma.data.BlocklistUpdater
 import app.sigma.data.SqliteBookmarkRepository
 import app.sigma.data.SqliteCollectionRepository
 import app.sigma.data.SqliteHistoryRepository
@@ -72,4 +73,13 @@ class SigmaApplication : Application() {
     val permissionMemory: PermissionMemory by lazy { AndroidPermissionMemory(this) }
 
     val settings: UserSettings by lazy { UserSettings(this) }
+
+    /**
+     * Signed blocklist source, compiled in from Gradle properties. When the
+     * build supplies neither a URL nor a key this stays unconfigured, and the
+     * settings screen says exactly that rather than pretending to check.
+     */
+    val blocklistUpdater: BlocklistUpdater by lazy {
+        BlocklistUpdater(this, BuildConfig.BLOCKLIST_URL, BuildConfig.BLOCKLIST_PUBLIC_KEY)
+    }
 }

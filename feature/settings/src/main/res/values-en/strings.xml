@@ -86,4 +86,22 @@
     <string name="about_update_failed_title">Could not check</string>
     <string name="about_update_failed_network">GitHub did not answer: check your connection and try again. The app sent nothing but the request itself.</string>
     <string name="about_update_failed_version">GitHub returned a version I cannot read, so I did not decide whether it is newer. The releases page is in Source code.</string>
+
+    <string name="settings_blocklist">Blocklists</string>
+    <string name="settings_blocklist_row">Blocklist rules source</string>
+    <string name="settings_blocklist_unconfigured">No update source in this build — bundled rules only</string>
+    <string name="settings_blocklist_bundled">Bundled rules only, no updated copy stored</string>
+    <string name="settings_blocklist_installed">Stored updated rules: version %1$s</string>
+    <string name="settings_blocklist_title">Blocklist rules source</string>
+    <string name="settings_blocklist_why_unconfigured">This build was compiled without a source URL and a verification key, so nothing will be downloaded. Enabling it needs a build that passes sigmaBlocklistUrl and sigmaBlocklistKey (see docs/BLOCKLIST_AR.md).</string>
+    <string name="settings_blocklist_why_ready">An update downloads a signed manifest and then the rules: the signature is checked first, then the size and the hash, and only then is anything stored. The request happens only when you press, carries no identifier, and at most once a day.
+
+Stated plainly: downloaded rules are stored and their version is shown, but connecting them to the blocking engine is not wired yet.</string>
+    <string name="settings_blocklist_check">Check now</string>
+    <string name="settings_blocklist_checking">Checking…</string>
+    <string name="settings_blocklist_updated">Rules updated: version %1$s, %2$s lines.</string>
+    <string name="settings_blocklist_uptodate">Nothing new: the stored version is the newest on the source.</string>
+    <string name="settings_blocklist_failed_network">The source could not be reached. Check your connection and try again.</string>
+    <string name="settings_blocklist_failed_signature">Update rejected: the signature is invalid. Nothing was stored.</string>
+    <string name="settings_blocklist_failed_content">Update rejected: the manifest, hash or size do not match what arrived. Nothing was stored.</string>
 </resources>

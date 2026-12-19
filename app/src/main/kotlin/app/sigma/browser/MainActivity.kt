@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
                     bookmarkRepository = sigmaApp.bookmarkRepository,
                     collectionRepository = sigmaApp.collectionRepository,
                     permissionMemory = sigmaApp.permissionMemory,
+                    blocklistUpdater = sigmaApp.blocklistUpdater,
                     adBlockingAvailable = sigmaApp.engine.supportsAdBlocking,
                     strictDataSaverAvailable = sigmaApp.engine.supportsStrictDataSaver,
                     settings = sigmaApp.settings,

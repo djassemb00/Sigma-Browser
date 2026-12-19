@@ -86,4 +86,22 @@
     <string name="about_update_failed_title">تعذّر الفحص</string>
     <string name="about_update_failed_network">لم يصل رد من GitHub: تحقّق من الاتصال ثم أعد المحاولة. لم يُرسل التطبيق شيئًا سوى عنوان الطلب.</string>
     <string name="about_update_failed_version">ردّ GitHub برقم إصدار لا أستطيع قراءته، فلم أحكم إن كان أحدث. صفحة الإصدارات مفتوحة لك في «الكود المصدري».</string>
+
+    <string name="settings_blocklist">قوائم الحجب</string>
+    <string name="settings_blocklist_row">مصدر قواعد الحجب</string>
+    <string name="settings_blocklist_unconfigured">لا مصدر تحديث في هذا البناء — القواعد المدمجة فقط</string>
+    <string name="settings_blocklist_bundled">القواعد المدمجة فقط، ولا نسخة محدّثة محفوظة</string>
+    <string name="settings_blocklist_installed">قواعد محدّثة محفوظة: النسخة %1$s</string>
+    <string name="settings_blocklist_title">مصدر قواعد الحجب</string>
+    <string name="settings_blocklist_why_unconfigured">لم يُبنَ هذا التطبيق بعنوان مصدر ومفتاح تحقّق، فلن يُنزَّل شيء. تفعيله يحتاج بناءً يمرّر sigmaBlocklistUrl وsigmaBlocklistKey (انظر docs/BLOCKLIST_AR.md).</string>
+    <string name="settings_blocklist_why_ready">التحديث ينزّل بيانًا موقّعًا ثم قائمة قواعد: يتحقّق من التوقيع أولًا، ثم من الحجم والبصمة، ثم يخزّنها. الطلب يحدث عند ضغطك فقط، وبلا أي معرّف عنك، ومرة واحدة يوميًا كحدّ أقصى.
+
+تنبيه صريح: القواعد المنزّلة تُخزَّن ويُعرض رقم نسختها، لكن ربطها بمحرّك الحجب لم يُفعَّل بعد.</string>
+    <string name="settings_blocklist_check">تحقّق الآن</string>
+    <string name="settings_blocklist_checking">جارٍ التحقق…</string>
+    <string name="settings_blocklist_updated">حُدِّثت القواعد: النسخة %1$s، %2$s سطرًا.</string>
+    <string name="settings_blocklist_uptodate">لا جديد: النسخة المحفوظة هي الأحدث على المصدر.</string>
+    <string name="settings_blocklist_failed_network">تعذّر الوصول إلى المصدر. تحقّق من اتصالك ثم أعد المحاولة.</string>
+    <string name="settings_blocklist_failed_signature">رُفض التحديث: التوقيع غير صالح. لم يُخزَّن شيء.</string>
+    <string name="settings_blocklist_failed_content">رُفض التحديث: البيان أو البصمة أو الحجم لا يطابق ما وصل. لم يُخزَّن شيء.</string>
 </resources>

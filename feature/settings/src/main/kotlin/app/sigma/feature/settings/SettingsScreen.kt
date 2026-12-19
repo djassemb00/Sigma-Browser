@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
@@ -57,6 +58,7 @@ import app.sigma.data.PermissionMemory
 import app.sigma.data.SearchEngine
 import app.sigma.data.ThemeMode
 import app.sigma.data.UserSettings
+import app.sigma.data.BlocklistUpdater
 import app.sigma.designsystem.AdaptiveLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -73,6 +75,7 @@ fun SettingsRoute(
     historyRepository: HistoryRepository,
     bookmarkRepository: BookmarkRepository,
     permissionMemory: PermissionMemory,
+    blocklistUpdater: BlocklistUpdater,
     versionName: String,
     versionCode: Int,
     isLite: Boolean,
@@ -105,6 +108,12 @@ fun SettingsRoute(
     val adBlocking by settings.adBlocking.collectAsStateWithLifecycle()
     val privateLock by settings.privateTabLock.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<ConfirmAction?>(null) }
+    // Blocklist source state: the version that is installed, whether an attempt
+    // is running, and what the last attempt answered.
+    var blocklistVisible by remember { mutableStateOf(false) }
+    var blocklistBusy by remember { mutableStateOf(false) }
+    var blocklistVersion by remember { mutableStateOf(blocklistUpdater.installedVersion()) }
+    var blocklistResult by remember { mutableStateOf<BlocklistUpdater.UpdateResult?>(null) }
     var feedbackMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val historyCleared = stringResource(R.string.settings_history_cleared)
@@ -405,6 +414,30 @@ fun SettingsRoute(
                 onClick = { importLauncher.launch(arrayOf("*/*")) },
             )
 
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+            SectionHeader(stringResource(R.string.settings_blocklist))
+            ActionRow(
+                icon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                label = stringResource(R.string.settings_blocklist_row),
+                onClick = { blocklistVisible = true },
+            )
+            Text(
+                text = when {
+                    !blocklistUpdater.isConfigured ->
+                        stringResource(R.string.settings_blocklist_unconfigured)
+                    blocklistVersion != null ->
+                        stringResource(
+                            R.string.settings_blocklist_installed,
+                            blocklistVersion.toString(),
+                        )
+                    else -> stringResource(R.string.settings_blocklist_bundled)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+            )
+
             feedbackMessage?.let { message ->
                 Text(
                     text = message,
@@ -436,6 +469,44 @@ fun SettingsRoute(
 
             Spacer(Modifier.height(32.dp))
         }
+    }
+
+    if (blocklistVisible) {
+        AlertDialog(
+            onDismissRequest = { blocklistVisible = false },
+            title = { Text(stringResource(R.string.settings_blocklist_title)) },
+            text = {
+                Text(
+                    text = blocklistMessage(
+                        busy = blocklistBusy,
+                        result = blocklistResult,
+                        configured = blocklistUpdater.isConfigured,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    // Nothing to check in a build with no source and no key:
+                    // a button that fails every time is worse than a disabled one.
+                    enabled = blocklistUpdater.isConfigured && !blocklistBusy,
+                    onClick = {
+                        blocklistBusy = true
+                        blocklistResult = null
+                        scope.launch {
+                            blocklistResult = blocklistUpdater.check(force = true)
+                            blocklistVersion = blocklistUpdater.installedVersion()
+                            blocklistBusy = false
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.settings_blocklist_check))
+                }
+                TextButton(onClick = { blocklistVisible = false }) {
+                    Text(stringResource(R.string.settings_cancel))
+                }
+            },
+        )
     }
 
     val action = confirm
@@ -490,6 +561,54 @@ private fun themeLabel(mode: ThemeMode): String = stringResource(
         ThemeMode.DARK -> R.string.settings_theme_dark
     },
 )
+
+/**
+ * What the blocklist dialog says. One composable so the outcomes and the two
+ * "not configured" states cannot drift away from their strings.
+ */
+@Composable
+private fun blocklistMessage(
+    busy: Boolean,
+    result: BlocklistUpdater.UpdateResult?,
+    configured: Boolean,
+): String {
+    if (busy) return stringResource(R.string.settings_blocklist_checking)
+    return when (result) {
+        null -> stringResource(
+            if (configured) {
+                R.string.settings_blocklist_why_ready
+            } else {
+                R.string.settings_blocklist_why_unconfigured
+            },
+        )
+
+        is BlocklistUpdater.UpdateResult.Updated -> stringResource(
+            R.string.settings_blocklist_updated,
+            result.version.toString(),
+            result.rules.toString(),
+        )
+
+        is BlocklistUpdater.UpdateResult.Failed -> when (result.reason) {
+            BlocklistUpdater.Reason.BAD_SIGNATURE ->
+                stringResource(R.string.settings_blocklist_failed_signature)
+
+            BlocklistUpdater.Reason.BAD_MANIFEST,
+            BlocklistUpdater.Reason.BAD_CHECKSUM,
+            BlocklistUpdater.Reason.TOO_LARGE ->
+                stringResource(R.string.settings_blocklist_failed_content)
+
+            BlocklistUpdater.Reason.NOT_HTTPS,
+            BlocklistUpdater.Reason.NETWORK ->
+                stringResource(R.string.settings_blocklist_failed_network)
+        }
+
+        is BlocklistUpdater.UpdateResult.UpToDate ->
+            stringResource(R.string.settings_blocklist_uptodate)
+
+        is BlocklistUpdater.UpdateResult.NotConfigured ->
+            stringResource(R.string.settings_blocklist_why_unconfigured)
+    }
+}
 
 @Composable
 private fun SectionHeader(text: String) {
