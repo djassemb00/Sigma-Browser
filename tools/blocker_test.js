@@ -19,10 +19,15 @@ global.browser = {
     }
   }
 };
-const src = fs.readFileSync('core/engine/src/main/assets/blocker/background.js', 'utf8');
+// BLOCKER_JS lets the importer's selftest run these same cases against a
+// rewritten copy instead of the file in the repository.
+const target = process.env.BLOCKER_JS || 'core/engine/src/main/assets/blocker/background.js';
+const src = fs.readFileSync(target, 'utf8');
 eval(src);
 if (!listener) { console.error('FAIL: listener not registered'); process.exit(1); }
 const cases = [
+  // An imported host, asserted only when the importer's selftest asks for it.
+  ...(process.env.BLOCKER_EXTRA_HOST ? [[`https://${process.env.BLOCKER_EXTRA_HOST}/x.js`, true]] : []),
   ['https://www.google-analytics.com/analytics.js', true],
   ['https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js', true],
   ['https://ads.doubleclick.net/pixel', true],

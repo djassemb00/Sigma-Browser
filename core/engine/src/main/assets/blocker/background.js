@@ -11,7 +11,10 @@
 
 var NATIVE_APP = "sigma";
 
-var BLOCKED_HOSTS = [
+// Curated seed: maintained by hand, with the reason each group is here.
+// tools/blocklist_bundled.py never touches this array — it only rewrites
+// IMPORTED_HOSTS below, so a bulk import cannot erase the reasoning.
+var CURATED_HOSTS = [
   // Google advertising & analytics
   "doubleclick.net",
   "googleadservices.com",
@@ -81,6 +84,12 @@ var BLOCKED_HOSTS = [
   "kochava.com",
   "singular.net"
 ];
+
+// BEGIN GENERATED: tools/blocklist_bundled.py (do not edit by hand)
+var IMPORTED_HOSTS = [];
+// END GENERATED
+
+var BLOCKED_HOSTS = CURATED_HOSTS.concat(IMPORTED_HOSTS);
 
 function hostMatches(host, rule) {
   if (rule.indexOf("/") !== -1) {

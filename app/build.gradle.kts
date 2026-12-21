@@ -35,8 +35,8 @@ android {
         applicationId = "app.sigma.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = 41
-        versionName = "0.40.0"
+        versionCode = 42
+        versionName = "0.41.0"
 
         // Blocklist update source. Empty in every ordinary build, and then the
         // settings row says "no source configured" instead of downloading from

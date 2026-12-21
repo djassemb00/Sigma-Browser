@@ -48,6 +48,13 @@ jobs:
       - name: Blocklist signing selftest
         run: python3 tools/blocklist_publish.py selftest
 
+      # The bundled list is a generated block inside the extension; this proves
+      # an import keeps it well formed and that the matcher still works.
+      - name: Bundled blocklist import check
+        run: |
+          python3 tools/blocklist_bundled.py check
+          python3 tools/blocklist_bundled.py selftest
+
   blocker-rules:
     name: Ad-blocker rules
     runs-on: ubuntu-latest

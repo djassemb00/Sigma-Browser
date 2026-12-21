@@ -6,11 +6,11 @@ An Android web browser built with Kotlin and GeckoView, focused on privacy, data
 
 ## الحالة | Status
 
-🚧 **نسخة v0.40.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8 + بوابتا إمكانية وصول وحجم + معالجة أخطاء).
+🚧 **نسخة v0.41.0** — متصفح يعمل محليًا بميزات MVP الأساسية. ✅ **يُبنى بنجاح على GitHub Actions** (اختبارات + APK + R8 + بوابتا إمكانية وصول وحجم + معالجة أخطاء).
 
 ## التثبيت (بناء تجريبي)
 
-نزّل APK من [الإصدار v0.35.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.40.0). هناك **نسختان من نفس الكود**:
+نزّل APK من [الإصدار v0.35.0](https://github.com/djassemb00/Sigma-Browser/releases/tag/v0.41.0). هناك **نسختان من نفس الكود**:
 
 | الملف | الحجم | المحرك | متى تختاره |
 |---|---|---|---|
@@ -116,7 +116,7 @@ tools/                   فحوصات بنية المشروع
 | [`docs/BUILD.md`](docs/BUILD.md) | البناء، مصفوفة الإصدارات، الحالة والمتبقي |
 | [`docs/RELEASE_AR.md`](docs/RELEASE_AR.md) | التوقيع، R8، وقائمة النشر على Google Play |
 | [`docs/GECKO_API_AR.md`](docs/GECKO_API_AR.md) | جرد واجهات GeckoView المستخدمة ونقاط المخاطرة عند البناء |
-| [`docs/backlog.csv`](docs/backlog.csv) | 60 مهمة قابلة للاستيراد إلى Linear/Jira |
+| [`docs/backlog.csv`](docs/backlog.csv) | 61 مهمة قابلة للاستيراد إلى Linear/Jira |
 | [`docs/PRIVACY_AR.md`](docs/PRIVACY_AR.md) | مسودة سياسة الخصوصية |
 
 ## القرارات الأساسية | Key decisions

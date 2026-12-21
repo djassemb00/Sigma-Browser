@@ -40,6 +40,15 @@ else
   bad "python3 not found — the static gates cannot run"
 fi
 
+if command -v node >/dev/null 2>&1; then
+  python3 tools/blocklist_bundled.py check >/tmp/sigma-bundled.log 2>&1 \
+    && python3 tools/blocklist_bundled.py selftest >>/tmp/sigma-bundled.log 2>&1 \
+    && ok "bundled blocklist: generated block valid, import round trip green" \
+    || { bad "bundled blocklist check failed — see /tmp/sigma-bundled.log"; tail -8 /tmp/sigma-bundled.log; }
+else
+  warn "node not found — bundled blocklist import untested (CI runs it)"
+fi
+
 if command -v openssl >/dev/null 2>&1; then
   python3 tools/blocklist_publish.py selftest >/tmp/sigma-blocklist-publish.log 2>&1 \
     && ok "blocklist signing: sign → verify → tampering refused" \
